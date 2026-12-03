@@ -372,9 +372,9 @@ test('chế độ tiếng Trung nạp đủ 11.000 từ HSK 1–9 (7 cấp độ
   const { vocab, progress } = Minna.core;
   assert.strictEqual(vocab.all.length, 11000);
   assert.strictEqual(vocab.groups.length, 7);
-  assert.deepStrictEqual(
-    vocab.groups.map((g) => vocab.wordsOf(g.lessons).length),
-    [300, 200, 500, 1000, 1600, 1800, 5600]
+  assert.strictEqual(
+    JSON.stringify(vocab.groups.map((g) => vocab.wordsOf(g.lessons).length)),
+    JSON.stringify([300, 200, 500, 1000, 1600, 1800, 5600])
   );
   assert.strictEqual(vocab.label(1001), 'Bài 1');
   assert.strictEqual(vocab.label(4001), 'HSK4-1');
