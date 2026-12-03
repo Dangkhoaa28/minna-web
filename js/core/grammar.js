@@ -8,9 +8,11 @@
   const n3 = window.GRAMMAR_N3 || [];
   const n2 = window.GRAMMAR_N2 || [];
   const zhHsk1 = window.GRAMMAR_ZH_HSK1 || [];
+  const zhHsk2 = window.GRAMMAR_ZH_HSK2 || [];
+  const zhHsk3 = window.GRAMMAR_ZH_HSK3 || [];
 
   /** Các bộ ngữ pháp, mỗi bộ gồm nhiều nhóm. */
-  const sets = isZh ? { hsk1: [] } : { minna1: [], minna: [], n3: [], n2: [] };
+  const sets = isZh ? { hsk1: [], hsk2: [], hsk3: [] } : { minna1: [], minna: [], n3: [], n2: [] };
   const all = [];
   const byId = {};
   const byGroup = {};
@@ -39,6 +41,8 @@
   const next = (key) => (counters[key] = (counters[key] || 0) + 1) - 1;
   if (isZh) {
     for (const raw of zhHsk1) add('hsk1', `hsk1-${raw.l}`, `Bài ${raw.l}`, raw, next(`hsk1-${raw.l}`));
+    for (const raw of zhHsk2) add('hsk2', `hsk2-${raw.l}`, `Bài ${raw.l}`, raw, next(`hsk2-${raw.l}`));
+    for (const raw of zhHsk3) add('hsk3', `hsk3-${raw.l}`, `Bài ${raw.l}`, raw, next(`hsk3-${raw.l}`));
   } else {
     for (const raw of minna1) add('minna1', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
     for (const raw of minna) add('minna', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));

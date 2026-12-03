@@ -204,7 +204,9 @@
     if (isZh) {
       byId('g-set').innerHTML = [
         '<button role="tab" class="tab" data-set="hsk1">HSK 1</button>',
-        '<button role="tab" class="tab opacity-40" disabled title="Sắp ra mắt">HSK 2–9</button>',
+        '<button role="tab" class="tab" data-set="hsk2">HSK 2</button>',
+        '<button role="tab" class="tab" data-set="hsk3">HSK 3</button>',
+        '<button role="tab" class="tab opacity-40" disabled title="Sắp ra mắt">HSK 4–9</button>',
       ].join('');
       const furiLabel = byId('g-furi').closest('label');
       if (furiLabel && furiLabel.lastChild) furiLabel.lastChild.textContent = ' Hiện pinyin trong câu ví dụ';

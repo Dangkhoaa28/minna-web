@@ -390,31 +390,33 @@ test('chế độ tiếng Trung nạp đủ 300 từ HSK 1, 200 từ HSK 2 và 5
   }
 });
 
-test('data/hanzi-zh.js đủ 248 chữ Hán HSK 1 kèm pinyin, Hán Việt, bộ thủ và nét viết', () => {
+test('data/hanzi-zh.js đủ 655 chữ Hán HSK 1–3 kèm pinyin, Hán Việt, bộ thủ và nét viết', () => {
   const { Minna, ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
   const H = ctx.HANZI_ZH;
   const expectedChars = new Set();
-  for (const w of Minna.core.vocab.all.filter((x) => x.lesson < 2000)) {
+  for (const w of Minna.core.vocab.all) {
     for (const ch of w.kanji) {
       if (ch >= '\u4e00' && ch <= '\u9fff') expectedChars.add(ch);
     }
   }
-  assert.strictEqual(expectedChars.size, 248);
-  assert.strictEqual(Object.keys(H).length, 248);
+  assert.strictEqual(expectedChars.size, 655);
+  assert.strictEqual(Object.keys(H).length, 655);
   for (const ch of expectedChars) {
     const d = H[ch];
-    assert.ok(d && d.hv && d.vi && d.py && d.rad && d.lv === 1 && Array.isArray(d.p) && d.p.length > 0, ch);
+    assert.ok(d && d.hv && d.vi && d.py && d.rad && [1, 2, 3].includes(d.lv) && Array.isArray(d.p) && d.p.length > 0, ch);
   }
 });
 
-test('chế độ tiếng Trung nạp đủ ngữ pháp HSK 1 (15 bài, mỗi mẫu 2–3 ví dụ có pinyin)', () => {
+test('chế độ tiếng Trung nạp đủ ngữ pháp HSK 1–3 (15+15+20 bài, mỗi mẫu có ví dụ pinyin)', () => {
   const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
   const { grammar, progress } = Minna.core;
   assert.strictEqual(grammar.sets.hsk1.length, 15);
+  assert.strictEqual(grammar.sets.hsk2.length, 15);
+  assert.strictEqual(grammar.sets.hsk3.length, 20);
   assert.strictEqual(progress.config.grammarSet, 'hsk1');
   assert.strictEqual(progress.config.grammarGroup, 'hsk1-1');
-  assert.ok(grammar.all.length >= 28);
+  assert.ok(grammar.all.length >= 60);
   for (const item of grammar.all) {
     assert.ok(item.pattern && item.meaning && item.form, item.id);
     assert.ok(item.examples.length >= 2 && item.examples.length <= 3, item.id);
