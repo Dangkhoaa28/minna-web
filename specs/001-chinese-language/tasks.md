@@ -41,8 +41,8 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 ## Giai đoạn 4: Ngữ pháp HSK 1 (bước 4)
 
-- [ ] T023 [US4] `data/zh/grammar-hsk1.js`: mẫu, nghĩa, cách ghép, ví dụ có pinyin
-- [ ] T024 [US4] `views/grammar.js` đọc bộ ngữ pháp theo gói
+- [x] T023 [US4] `data/zh/grammar-hsk1.js`: mẫu, nghĩa, cách ghép, ví dụ có pinyin
+- [x] T024 [US4] `views/grammar.js` đọc bộ ngữ pháp theo gói
 
 ## Giai đoạn 5: Mở rộng (bước 5)
 

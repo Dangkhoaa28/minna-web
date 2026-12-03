@@ -219,6 +219,7 @@ Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang c
 - **Kiểm tra gõ pinyin (`js/core/pinyin.js`)**: chấp nhận cả pinyin có dấu (`nǐhǎo`), số thanh (`ni3hao3`) và không dấu (`nihao`).
 - **Phát âm**: đọc bằng giọng `zh-CN` của trình duyệt.
 - **Chữ Hán (`data/hanzi-zh.js`)**: 248 chữ Hán giản thể trong HSK 1 kèm pinyin, âm Hán Việt, nghĩa, bộ thủ và hoạt hình thứ tự nét.
+- **Ngữ pháp (`data/grammar-zh.js`)**: các điểm ngữ pháp HSK 3.0 cấp 1 chia theo 15 bài, giải thích tiếng Việt, 2–3 ví dụ tự viết có pinyin và kiểm tra nhanh.
 - **Nguồn dữ liệu & giấy phép**:
   - Danh sách 300 từ HSK 1 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
   - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (giấy phép MIT); 18 từ thiếu được điền tay và đối chiếu với CC-CEDICT.
