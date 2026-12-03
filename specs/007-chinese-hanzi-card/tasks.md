@@ -16,9 +16,9 @@ Commit nhỏ tiếng Việt. KHÔNG push. Chỉ tiếng Trung.
 - [x] T009 Rà HSK 2, HSK 3; chạy script; test SC-001
 
 ## Giai đoạn 3: Chữ HSK 4–6 (US3)
-- [ ] T010 Danh sách chữ mới HSK 4–6; sửa `build-hanzi-libs.js` nhận nhiều cấp; sinh dữ liệu nét + makemeahanzi
-- [ ] T011 Âm Hán Việt + nghĩa + Cách nhớ cho chữ HSK 4–6 (rà tay chữ hay gặp); nạp theo cấp
-- [ ] T012 Báo cáo số chữ, dung lượng
+- [x] T010 Danh sách chữ mới HSK 4–6; sửa `build-hanzi-libs.js` nhận nhiều cấp; sinh dữ liệu nét + makemeahanzi
+- [x] T011 Âm Hán Việt + nghĩa + Cách nhớ cho chữ HSK 4–6 (rà tay chữ hay gặp); nạp theo cấp
+- [x] T012 Báo cáo số chữ, dung lượng
 
 ## Giai đoạn 4: Chữ HSK 7–9 (US4, làm sau cùng)
 - [ ] T013 Như T010–T011 cho HSK 7–9, chia đợt, mỗi đợt báo cáo
