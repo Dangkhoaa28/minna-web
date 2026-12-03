@@ -40,9 +40,12 @@
   const counters = {};
   const next = (key) => (counters[key] = (counters[key] || 0) + 1) - 1;
   if (isZh) {
-    for (const raw of zhHsk1) add('hsk1', `hsk1-${raw.l}`, `Bài ${raw.l}`, raw, next(`hsk1-${raw.l}`));
-    for (const raw of zhHsk2) add('hsk2', `hsk2-${raw.l}`, `Bài ${raw.l}`, raw, next(`hsk2-${raw.l}`));
-    for (const raw of zhHsk3) add('hsk3', `hsk3-${raw.l}`, `Bài ${raw.l}`, raw, next(`hsk3-${raw.l}`));
+    const lbl = (offset, n) => (Minna.core.vocab && Minna.core.vocab.lessonLabel
+      ? Minna.core.vocab.lessonLabel(offset + n, { short: true }).main
+      : `Bài ${n}`);
+    for (const raw of zhHsk1) add('hsk1', `hsk1-${raw.l}`, lbl(1000, raw.l), raw, next(`hsk1-${raw.l}`));
+    for (const raw of zhHsk2) add('hsk2', `hsk2-${raw.l}`, lbl(2000, raw.l), raw, next(`hsk2-${raw.l}`));
+    for (const raw of zhHsk3) add('hsk3', `hsk3-${raw.l}`, lbl(3000, raw.l), raw, next(`hsk3-${raw.l}`));
   } else {
     for (const raw of minna1) add('minna1', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
     for (const raw of minna) add('minna', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));

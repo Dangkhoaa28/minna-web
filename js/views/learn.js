@@ -89,7 +89,7 @@
           ${vocab.groups.map((g) => `<option value="${esc(g.key)}" ${g.key === group.key ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
         </select>
         <select id="lz-lesson" class="select select-sm flex-1 min-w-[180px]" aria-label="Chọn bài học">
-          ${group.lessons.map((l) => `<option value="${l}" ${l === lesson ? 'selected' : ''}>${esc(vocab.title(l))}</option>`).join('')}
+          ${group.lessons.map((l) => `<option value="${l}" ${l === lesson ? 'selected' : ''}>${esc(vocab.lessonLabel(l, { short: true }).main)}</option>`).join('')}
         </select>
         <button type="button" id="lz-cfg-btn" class="btn btn-sm btn-outline" aria-expanded="${cfgOpen}" title="Tuỳ chọn học">⚙ Tuỳ chọn</button>
       </div>
@@ -153,6 +153,7 @@
     const nextBatch = Math.min(prog.remaining, canContinue ? left : chunkSize, chunkSize);
     const learnedInLesson = vocab.wordsOf([lesson]).filter((w) => progress.cardOf(w.id)).map((w) => w.id);
 
+    const heroLbl = lesson ? vocab.lessonLabel(lesson) : { main: '', sub: '' };
     wrap.innerHTML = `
       ${topBar}
       <div class="card bg-base-100 shadow-md lz-hero">
@@ -161,7 +162,8 @@
             <span class="badge badge-primary badge-soft font-semibold">${esc(group.name)}</span>
             <span class="text-sm opacity-70">Bài đang học</span>
           </div>
-          <h1 class="text-2xl font-bold mt-1">${esc(vocab.title(lesson))}</h1>
+          <h1 class="text-2xl font-bold mt-1">${esc(heroLbl.main)}</h1>
+          ${heroLbl.sub ? `<p class="text-sm opacity-70">${esc(heroLbl.sub)}</p>` : ''}
           <div class="mt-3">
             <div class="flex justify-between text-sm mb-1">
               <span>Đã học <b>${prog.learned}</b> / ${prog.total} từ</span>

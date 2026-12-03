@@ -42,21 +42,41 @@
   const isN2 = (lesson) => !isZh && lesson > N2_OFFSET;
   const isN3 = (lesson) => !isZh && lesson > N3_OFFSET && !isN2(lesson);
 
-  /** Tên hiển thị: "Bài 25", "N3-1", "N2-1" hoặc "Bài 1" / "Bổ sung 1" (HSK). */
+  /** Tên hiển thị: "Bài 25", "N3-1", "N2-1" hoặc "Bài 1" (HSK, số liên tục). */
   const label = (lesson) => {
-    if (isZh) {
-      if (lesson >= 7000) return `HSK7-9-${lesson - 7000}`;
-      if (lesson >= 6000) return `HSK6-${lesson - 6000}`;
-      if (lesson >= 5000) return `HSK5-${lesson - 5000}`;
-      if (lesson >= 4000) return `HSK4-${lesson - 4000}`;
-      const n = lesson % 1000;
-      const stdCount = lesson >= 3000 ? 20 : 15;
-      return n <= stdCount ? `Bài ${n}` : `Bổ sung ${n - stdCount}`;
-    }
+    if (isZh) return `Bài ${lesson % 1000}`;
     return isN2(lesson) ? `N2-${lesson - N2_OFFSET}` : isN3(lesson) ? `N3-${lesson - N3_OFFSET}` : `Bài ${lesson}`;
   };
 
-  const title = (lesson) => (isZh ? (zhTitles[lesson] || label(lesson)) : label(lesson));
+  function zhLevelName(lesson) {
+    if (lesson >= 7000) return 'HSK 7–9';
+    return `HSK ${Math.floor(lesson / 1000)}`;
+  }
+
+  /** Nhãn đồng nhất cho mọi bài zh: { main, sub, vi, kind, pending }. */
+  function lessonLabel(lesson, { short = false } = {}) {
+    if (!isZh) {
+      const m = label(lesson);
+      return { main: m, sub: '', vi: '', kind: 'sach', pending: false };
+    }
+    const n = lesson % 1000;
+    const raw = zhTitles[lesson];
+    const meta = (raw && typeof raw === 'object')
+      ? raw
+      : { vi: typeof raw === 'string' ? raw : '', kind: 'chu-de' };
+    const lvName = zhLevelName(lesson);
+    const vi = meta.pending ? 'Đang dịch' : (meta.vi || '');
+    const prefix = short ? `Bài ${n}` : `${lvName} · Bài ${n}`;
+    const main = vi ? `${prefix} · ${vi}` : prefix;
+    let sub = '';
+    if (meta.pending) sub = 'Đang dịch';
+    else if (meta.kind === 'sach' && meta.zh) sub = meta.py ? `${meta.zh} · ${meta.py}` : meta.zh;
+    else if (meta.kind === 'mo-rong') sub = 'Mở rộng (từ không có trong sách)';
+    else if (meta.kind === 'chu-de') sub = 'Chủ đề';
+    return { main, sub, vi, kind: meta.kind || 'chu-de', pending: Boolean(meta.pending) };
+  }
+
+  const title = (lesson) => (isZh ? lessonLabel(lesson).main : label(lesson));
 
   /** Các cấp độ để chia tab chọn bài. */
   const groups = (isZh
@@ -85,5 +105,5 @@
     return [...lessonList].sort((a, b) => a - b).flatMap((l) => byLesson[l] || []);
   }
 
-  Minna.core.vocab = { lessons, groups, groupOf, byLesson, byId, all, wordsOf, isN3, isN2, label, title };
+  Minna.core.vocab = { lessons, groups, groupOf, byLesson, byId, all, wordsOf, isN3, isN2, label, title, lessonLabel };
 })(window.Minna);

@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -377,10 +377,10 @@ test('chế độ tiếng Trung nạp đủ 11.000 từ HSK 1–9 (7 cấp độ
     JSON.stringify([300, 200, 500, 1000, 1600, 1800, 5600])
   );
   assert.strictEqual(vocab.label(1001), 'Bài 1');
-  assert.strictEqual(vocab.label(4001), 'HSK4-1');
-  assert.strictEqual(vocab.label(5001), 'HSK5-1');
-  assert.strictEqual(vocab.label(6001), 'HSK6-1');
-  assert.strictEqual(vocab.label(7001), 'HSK7-9-1');
+  assert.strictEqual(vocab.label(4001), 'Bài 1');
+  assert.strictEqual(vocab.label(5001), 'Bài 1');
+  assert.strictEqual(vocab.label(6001), 'Bài 1');
+  assert.strictEqual(vocab.label(7001), 'Bài 1');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(progress.config.learnLessons)), [1001]);
   assert.strictEqual(progress.config.lessonLevel, 'hsk1');
   for (const w of vocab.all) {
@@ -825,6 +825,22 @@ test('resolveAudioSrc tra đúng file mp3 từ, chữ đơn → âm tiết, và 
   const { ctx: jaCtx, Minna: jaMinna } = loadApp();
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/components.js'), 'utf8'), jaCtx, { filename: 'js/ui/components.js' });
   assert.strictEqual(jaMinna.ui.components.resolveAudioSrc({ kanji: '愛', reading: 'あい' }), null);
+});
+
+test('SC-001 (006): mọi bài zh có tên đồng nhất và không còn "HSK n bổ sung"', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { vocab } = Minna.core;
+  for (const l of vocab.lessons) {
+    const lbl = vocab.lessonLabel(l);
+    assert.ok(/^HSK (1|2|3|4|5|6|7–9) · Bài \d+/.test(lbl.main), `Sai mẫu tên bài ${l}: ${lbl.main}`);
+    assert.ok(!/bổ sung/i.test(lbl.main), `Còn chữ bổ sung ở bài ${l}: ${lbl.main}`);
+  }
+  const l3 = vocab.lessonLabel(1003);
+  assert.strictEqual(l3.main, 'HSK 1 · Bài 3 · Bạn tên là gì?');
+  assert.ok(l3.sub.includes('你叫什么名字'));
+  const l16 = vocab.lessonLabel(1016);
+  assert.strictEqual(l16.main, 'HSK 1 · Bài 16 · Đại từ & từ chỉ định');
+  assert.ok(l16.sub.includes('Mở rộng'));
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
