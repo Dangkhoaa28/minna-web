@@ -185,15 +185,17 @@
 <section class="view" id="v-session">
   <div class="layout-with-panel">
     <div>
-      <div class="flex justify-between items-center mb-3 max-w-[620px] mx-auto">
+      <div class="flex justify-between items-center mb-3 max-w-[720px] mx-auto">
         <span class="font-semibold" id="s-title">Ôn tập</span>
-        <span class="badge badge-outline" id="s-count"></span>
+        <div class="flex items-center gap-2">
+          <span class="badge badge-outline" id="s-count"></span>
+          <button type="button" class="btn btn-ghost btn-sm btn-circle" id="s-close" aria-label="Dừng học">✕</button>
+        </div>
       </div>
       <div class="stage" id="s-stage"></div>
-      <div id="s-btns" class="max-w-[620px] mx-auto"></div>
+      <div id="s-btns" class="max-w-[720px] mx-auto"></div>
       <div class="flex flex-wrap justify-center gap-2 mt-4">
         <button class="btn btn-ghost btn-sm" id="s-say">🔊 Nghe phát âm (A)</button>
-        <button class="btn btn-ghost btn-sm" id="s-exit">Dừng và về trang Hôm nay</button>
       </div>
     </div>
     <aside class="card bg-base-100 shadow-md kp" id="s-kp"></aside>
@@ -541,6 +543,7 @@
 <script src="js/core/srs.js?v=20261202r"></script>
 <script src="js/core/progress.js?v=20261202r"></script>
 <script src="js/core/learnflow.js?v=20261202r"></script>
+<script src="js/core/guided-state.js?v=20261202r"></script>
 <script src="vendor/supabase.js?v=20261202r"></script>
 <script src="js/core/cloud.js?v=20261202r"></script>
 <!-- Thành phần giao diện dùng chung -->

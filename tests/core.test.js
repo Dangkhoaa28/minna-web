@@ -17,7 +17,7 @@ function loadApp(initialStorage = {}) {
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
   for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
-    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/cloud.js']) {
+    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return { Minna: ctx.Minna, store, ctx };
@@ -733,6 +733,46 @@ test('SC-002: zhAutoChars tắt (mặc định) chỉ ôn từ đã học; bật
   assert.ok(progress.dueIds().includes('k:好'));
   const expectedChars = new Set(fiveWords.flatMap((w) => [...(w.kanji || '')].filter((c) => ctx.HANZI_ZH[c])));
   for (const ch of expectedChars) assert.ok(progress.cardOf(progress.kanjiId(ch)));
+});
+
+test('SC-003: guidedState lưu và khôi phục đúng bài, nhóm, bước, vị trí từ sessionStorage', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const sStore = {};
+  ctx.sessionStorage = {
+    getItem: (k) => (k in sStore ? sStore[k] : null),
+    setItem: (k, v) => { sStore[k] = String(v); },
+    removeItem: (k) => { delete sStore[k]; },
+  };
+  const { vocab, guidedState } = Minna.core;
+  const chunk = vocab.wordsOf([1001]).slice(0, 5);
+  guidedState.save({
+    lesson: 1001,
+    ignoreQuota: false,
+    chunk,
+    chunkNum: 2,
+    totalChunks: 3,
+    step: 'intro',
+    idx: 3,
+    chars: ['你', '好'],
+    charIdx: 0,
+    quizQueue: [],
+    misses: {},
+    answered: null,
+    totalWords: 5,
+    totalNewChars: 0,
+    totalWrong: 1,
+  });
+
+  const loaded = guidedState.load();
+  assert.strictEqual(loaded.lesson, 1001);
+  assert.strictEqual(loaded.chunkNum, 2);
+  assert.strictEqual(loaded.step, 'intro');
+  assert.strictEqual(loaded.idx, 3);
+  assert.strictEqual(loaded.chunk.length, 5);
+  assert.strictEqual(loaded.chunk[3].id, chunk[3].id);
+
+  guidedState.clear();
+  assert.strictEqual(guidedState.load(), null);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

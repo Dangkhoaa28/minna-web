@@ -11,7 +11,7 @@
   'use strict';
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
-  const { progress, vocab, srs, learnflow } = Minna.core;
+  const { progress, vocab, srs, learnflow, guidedState, lang } = Minna.core;
   const { flashcard, japaneseFace, answerFace, emptyState, speak, isSpeakKey } = Minna.ui.components;
   const { Grade } = srs;
 
@@ -98,11 +98,21 @@
         totalWrong: 0,
       },
     };
+    if (guidedState) guidedState.save(session.guided);
     Minna.router.go('session');
   }
 
+  function restore() {
+    if (session) return true;
+    if (!lang || lang.getCode() !== 'zh' || !guidedState) return false;
+    const saved = guidedState.load();
+    if (!saved) return false;
+    session = { kind: 'guided', from: 'learn', guided: saved };
+    return true;
+  }
+
   function isActive() {
-    return !!session;
+    return !!session || restore();
   }
 
   function renderGuidedSteps(g) {
@@ -130,6 +140,7 @@
       g.chars = chars.filter((c) => hw.hasData(c));
       g.step = 'write';
       g.charIdx = 0;
+      if (guidedState) guidedState.save(g);
       renderGuided();
       return;
     }
@@ -150,6 +161,7 @@
     });
     g.step = 'quiz';
     g.answered = null;
+    if (guidedState) guidedState.save(g);
     renderGuided();
   }
 
@@ -176,7 +188,12 @@
 
   function finishGuided(g, { hasMore = false } = {}) {
     lastFrom = 'learn';
-    if (!hasMore) session = null;
+    if (!hasMore) {
+      session = null;
+      if (guidedState) guidedState.clear();
+    } else if (guidedState) {
+      guidedState.save(g);
+    }
     byId('s-title').textContent = hasMore ? `Xong nhóm ${g.chunkNum}` : 'Hoàn thành!';
     byId('s-count').textContent = '';
     byId('s-stage').innerHTML = emptyState(`
@@ -421,6 +438,7 @@
     const g = session.guided;
     if (g.idx + 1 < g.chunk.length) {
       g.idx += 1;
+      if (guidedState) guidedState.save(g);
       renderGuided();
     } else {
       enterGuidedWriteOrQuiz(g);
@@ -442,6 +460,7 @@
       g.totalWrong += 1;
     }
     g.answered = { ok, picked };
+    if (guidedState) guidedState.save(g);
     renderGuided();
   }
 
@@ -451,7 +470,41 @@
     const q = g.quizQueue.shift();
     if (!g.answered.ok) g.quizQueue.push(q);
     g.answered = null;
+    if (guidedState) guidedState.save(g);
     renderGuided();
+  }
+
+  function exitSession() {
+    const back = origin();
+    lastFrom = back;
+    session = null;
+    if (guidedState) guidedState.clear();
+    Minna.router.go(back);
+  }
+
+  function confirmExit() {
+    if (!session) return exitSession();
+    let dlg = document.getElementById('s-exit-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 's-exit-modal';
+      dlg.className = 'modal';
+      dlg.innerHTML = `<div class="modal-box max-w-sm">
+        <h3 class="font-bold text-lg">Dừng học?</h3>
+        <p class="py-2 opacity-80">Các nhóm đã xong vẫn được lưu.</p>
+        <div class="modal-action">
+          <form method="dialog"><button class="btn btn-primary">Học tiếp</button></form>
+          <button type="button" class="btn btn-outline" id="s-exit-confirm">Dừng</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button>close</button></form>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector('#s-exit-confirm').addEventListener('click', () => {
+        if (dlg.close) dlg.close();
+        exitSession();
+      });
+    }
+    if (dlg.showModal) dlg.showModal();
   }
 
   function init() {
@@ -464,8 +517,11 @@
         if (gAct === 'next-intro') advanceGuidedIntro();
         else if (gAct === 'skip-write' || gAct === 'next-write') {
           const g = session.guided;
-          if (gAct === 'next-write' && g.charIdx + 1 < g.chars.length) { g.charIdx += 1; renderGuided(); }
-          else startGuidedQuiz(g);
+          if (gAct === 'next-write' && g.charIdx + 1 < g.chars.length) {
+            g.charIdx += 1;
+            if (guidedState) guidedState.save(g);
+            renderGuided();
+          } else startGuidedQuiz(g);
         } else if (gAct === 'next-quiz') advanceGuidedQuiz();
         return;
       }
@@ -498,6 +554,7 @@
           return;
         }
         session = null;
+        if (guidedState) guidedState.clear();
         const lessonParam = gfin.dataset.lesson || '';
         if (dest === 'grammar') Minna.router.go('grammar', lessonParam);
         else if (dest === 'cards') Minna.router.go('learn', lessonParam ? `cards/${lessonParam}` : 'cards');
@@ -515,9 +572,10 @@
       if (e.target.closest('[data-action="home"]')) Minna.router.go(origin());
       else if (e.target.closest('[data-action="quiz"]')) Minna.views.quiz.startWith(quizIds);
     });
-    byId('s-exit').addEventListener('click', () => { const back = origin(); lastFrom = back; session = null; Minna.router.go(back); });
+    const closeBtn = byId('s-close');
+    if (closeBtn) closeBtn.addEventListener('click', confirmExit);
     byId('s-say').addEventListener('click', () => speak(session && session.kind === 'guided' ? session.guided.chunk[session.guided.idx] : currentWord()));
   }
 
-  Minna.views.session = { init, render, start, isActive, onKey, dailyCount, origin };
+  Minna.views.session = { init, render, start, isActive, restore, onKey, dailyCount, origin };
 })(window.Minna);

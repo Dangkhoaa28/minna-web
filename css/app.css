@@ -500,6 +500,7 @@ body {
   border-bottom: 1px dashed color-mix(in oklab, currentColor 35%, transparent);
 }
 .hanzi-char-btn:hover { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+#v-session.on { overscroll-behavior: contain; }
 @media (max-width: 640px) {
   .lz-topbar .select { font-size: .875rem; }
 }

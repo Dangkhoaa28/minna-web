@@ -15,11 +15,11 @@ Mỗi lỗi commit riêng, tiếng Việt (fix:/style:/test:/docs:). KHÔNG push
 
 ## Lỗi 3: Văng ra khỏi phiên (US3) ⚠ báo cáo trước
 - [x] T007 [US3] Thử tái hiện các nguyên nhân a–d (và tìm thêm), viết `specs/004-chinese-learn-fixes/bao-cao-loi-3.md`, gửi chủ dự án. **DỪNG, đợi đồng ý**
-- [ ] T008 [US3] Bộ thủ hiện tại chỗ khi đang trong phiên/hộp chi tiết
-- [ ] T009 [US3] Nút ✕ góc trên + hộp xác nhận daisyUI, bỏ `#s-exit`
-- [ ] T010 [US3] Lưu/khôi phục phiên guided bằng `sessionStorage`; router khôi phục `#session`; test SC-003
-- [ ] T011 [US3] `touch-action: none` vùng viết, `overscroll-behavior: contain` trang phiên
-- [ ] T012 [US3] Sửa thêm các nguyên nhân khác ghi trong báo cáo (nếu có)
+- [x] T008 [US3] Bộ thủ hiện tại chỗ khi đang trong phiên/hộp chi tiết
+- [x] T009 [US3] Nút ✕ góc trên + hộp xác nhận daisyUI, bỏ `#s-exit`
+- [x] T010 [US3] Lưu/khôi phục phiên guided bằng `sessionStorage`; router khôi phục `#session`; test SC-003
+- [x] T011 [US3] `touch-action: none` vùng viết, `overscroll-behavior: contain` trang phiên
+- [x] T012 [US3] Sửa thêm các nguyên nhân khác ghi trong báo cáo (nếu có)
 
 ## Lỗi 4: Khung học từ to và cân xứng (US4)
 - [ ] T013 [US4] Bỏ nút "Xem chữ"

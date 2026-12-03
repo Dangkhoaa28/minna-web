@@ -170,10 +170,20 @@
           this.startQuiz(this.currentChar);
         } else {
           const radBtn = e.target.closest('[data-open-radical]');
-          if (radBtn && Minna.views.radicals && Minna.views.radicals.openRadical) {
-            const dlg = document.getElementById('hanzi-modal');
-            if (dlg && dlg.open && dlg.close) dlg.close();
-            Minna.views.radicals.openRadical(radBtn.dataset.openRadical);
+          if (radBtn) {
+            const rad = radBtn.dataset.openRadical;
+            const inSession = (Minna.router && Minna.router.current === 'session') || this.el.closest('#hanzi-modal');
+            if (inSession) {
+              const list = window.RADICALS_ZH || window.RADICALS || [];
+              const found = list.find((r) => r.c === rad || r.sv === rad || (r.v && r.v.includes(rad)));
+              const box = this.el.querySelector('#kp-rad-inline');
+              if (box && found) {
+                box.hidden = false;
+                box.innerHTML = `<span><b>Bộ ${esc(found.c)}${found.sv ? ` (${esc(found.sv)})` : ''} · ${esc(found.hv)}</b>: ${esc(found.vi)}${found.s ? ` — ${esc(found.s)}` : ''}</span>`;
+              }
+            } else if (Minna.views.radicals && Minna.views.radicals.openRadical) {
+              Minna.views.radicals.openRadical(rad);
+            }
           }
         }
       });
@@ -227,6 +237,7 @@
               <p class="rd"><b>Số nét</b> ${d.p.length}</p>
             </div>
           </div>
+          <div id="kp-rad-inline" class="alert mt-2 text-sm" hidden></div>
           <div class="mt-3 flex flex-wrap gap-2">
             ${useHw
               ? '<button class="btn btn-sm btn-outline" data-action="hw-anim">▶ Xem nét</button><button class="btn btn-sm btn-primary" data-action="hw-quiz">✍ Luyện viết</button>'
