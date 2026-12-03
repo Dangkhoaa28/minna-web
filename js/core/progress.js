@@ -11,7 +11,7 @@
   const STORAGE_KEY = (lang && lang.current().storageKey) || 'mnn-app';
   const LEGACY_KNOWN_KEY = 'mnn-known';
   const LEGACY_SELECTION_KEY = 'mnn-sel';
-  const SCHEMA_VERSION = 3; // 3: thêm state.writing lưu kết quả luyện viết chữ Hán
+  const SCHEMA_VERSION = 4; // 4: gộp cấu hình bài và tuỳ chọn học tiếng Trung (zhLessons, zhCurrent, zhChunk, zhWriteStep, zhQuizMode)
 
   /** Trạng thái của một từ. */
   const Status = Object.freeze({ NEW: 'new', LEARNING: 'learn', KNOWN: 'known' });
@@ -37,6 +37,13 @@
       radicalGroup: 'common',
       radicalPerDay: 5,
       updatedAt: 0,
+      ...(isZh ? {
+        zhLessons: [1001],
+        zhCurrent: null,
+        zhChunk: 5,
+        zhWriteStep: true,
+        zhQuizMode: 'mix',
+      } : {}),
     };
   }
 
@@ -113,7 +120,19 @@
         },
       };
     }
-    return { ...emptyState(), ...saved, v: SCHEMA_VERSION, writing: (saved && saved.writing) || {}, config: { ...defaultConfig(), ...saved.config } };
+    const mergedConfig = { ...defaultConfig(), ...saved.config };
+    if (LANG_CODE === 'zh' && (saved.v || 0) < 4) {
+      const hasZhLessons = Array.isArray(saved.config?.zhLessons) && saved.config.zhLessons.length;
+      if (!hasZhLessons) {
+        const combined = [...new Set([
+          ...(saved.config?.learnLessons || []),
+          ...(saved.config?.quizLessons || []),
+          ...(saved.config?.cardLessons || []),
+        ].filter((l) => typeof l === 'number' && l > 0))].sort((a, b) => a - b);
+        if (combined.length) mergedConfig.zhLessons = combined;
+      }
+    }
+    return { ...emptyState(), ...saved, v: SCHEMA_VERSION, writing: (saved && saved.writing) || {}, config: mergedConfig };
   }
 
   const savedState = storage.read(STORAGE_KEY, null);
