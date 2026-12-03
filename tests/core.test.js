@@ -383,4 +383,22 @@ test('chế độ tiếng Trung nạp đủ 300 từ HSK 1, chia 15 bài + bổ 
   }
 });
 
+test('data/hanzi-zh.js đủ 248 chữ Hán HSK 1 kèm pinyin, Hán Việt, bộ thủ và nét viết', () => {
+  const { Minna, ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
+  const H = ctx.HANZI_ZH;
+  const expectedChars = new Set();
+  for (const w of Minna.core.vocab.all) {
+    for (const ch of w.kanji) {
+      if (ch >= '\u4e00' && ch <= '\u9fff') expectedChars.add(ch);
+    }
+  }
+  assert.strictEqual(expectedChars.size, 248);
+  assert.strictEqual(Object.keys(H).length, 248);
+  for (const ch of expectedChars) {
+    const d = H[ch];
+    assert.ok(d && d.hv && d.vi && d.py && d.rad && d.lv === 1 && Array.isArray(d.p) && d.p.length > 0, ch);
+  }
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
