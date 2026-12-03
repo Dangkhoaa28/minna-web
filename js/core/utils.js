@@ -83,5 +83,20 @@
     return escapeHtml(marked).replace(/\{([^|{}]+)\|([^{}]+)\}/g, '<ruby>$1<rt>$2</rt></ruby>');
   }
 
-  Minna.core.utils = { furigana, escapeHtml, byId, shuffle, toDateKey, todayKey, addDays, shortDate, dayStart, timeUntil };
+  /**
+   * Câu tiếng Trung kèm pinyin nhỏ phía trên từng chữ Hán (dùng thư viện pinyin-pro).
+   * Tắt biến điệu thanh (toneSandhi: false) để khớp pinyin gốc trong từ vựng/giáo trình.
+   */
+  function pinyinRuby(text) {
+    const str = String(text ?? '');
+    const pp = window.pinyinPro;
+    if (!pp || typeof pp.pinyin !== 'function') return escapeHtml(str);
+    return pp.pinyin(str, { type: 'all', toneSandhi: false }).map((it) => (
+      it.isZh && it.pinyin
+        ? `<ruby>${escapeHtml(it.origin)}<rt>${escapeHtml(it.pinyin)}</rt></ruby>`
+        : escapeHtml(it.origin)
+    )).join('');
+  }
+
+  Minna.core.utils = { furigana, pinyinRuby, escapeHtml, byId, shuffle, toDateKey, todayKey, addDays, shortDate, dayStart, timeUntil };
 })(window.Minna);

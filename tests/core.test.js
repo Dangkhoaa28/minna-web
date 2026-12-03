@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -448,6 +448,17 @@ test('data/radicals-zh.js ánh xạ đủ 214 bộ thủ giản thể và liên 
   const yan = ctx.RADICALS_ZH.find((r) => r.c === '言');
   assert.strictEqual(yan.sv, '讠');
   assert.ok(yan.ks.includes('谢') && yan.ks.includes('说'));
+});
+
+test('pinyinRuby chuyển đúng 多音字, giữ nguyên dấu câu/số/chữ Latinh và thoát HTML', () => {
+  const { pinyinRuby } = loadApp().Minna.core.utils;
+  assert.ok(pinyinRuby('银行').includes('<ruby>行<rt>háng</rt></ruby>'));
+  assert.ok(pinyinRuby('行不行').includes('<ruby>行<rt>xíng</rt></ruby>'));
+  assert.ok(pinyinRuby('长大').includes('<ruby>长<rt>zhǎng</rt></ruby>'));
+  assert.ok(pinyinRuby('很长').includes('<ruby>长<rt>cháng</rt></ruby>'));
+  assert.ok(pinyinRuby('觉得').includes('<ruby>觉<rt>jué</rt></ruby>'));
+  assert.ok(pinyinRuby('睡觉').includes('<ruby>觉<rt>jiào</rt></ruby>'));
+  assert.strictEqual(pinyinRuby('A1：<tag>'), 'A1：&lt;tag&gt;');
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
