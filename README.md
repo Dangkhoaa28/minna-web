@@ -222,6 +222,7 @@ Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang c
 - **Pinyin trên chữ (`vendor/pinyin-pro.js`)**: tự động hiện pinyin nhỏ phía trên từng chữ Hán trong câu ví dụ Ngữ pháp và Luyện nghe (tắt/bật bằng công tắc "Hiện pinyin").
 - **Chữ Hán & Bộ thủ (`data/hanzi-zh.js`, `data/radicals-zh.js`, `vendor/hanzi-writer.min.js`)**: 2 tab **Chữ** (655 chữ Hán HSK 1–3, lọc trạng thái, tìm theo chữ/pinyin/Hán Việt, **💡 Cách nhớ**, **▶ Xem nét**, **✍ Luyện viết** trên lưới 田) và **Bộ thủ** (214 bộ thủ Khang Hy kèm biến thể giản thể).
 - **Ngữ pháp & Nghe (`data/grammar-zh.js`, `data/listening-zh.js`)**: gộp thành 2 tab **Ngữ pháp** (HSK 1–3, tự mở bài đang học) và **Nghe** (giọng `zh-CN`: nghe câu chọn tranh & nghe hội thoại).
+- **Giọng đọc người thật (`audio/zh/`, `data/audio-zh.js`)**: phát âm từ và chữ đơn tiếng Trung bằng file `.mp3` cục bộ bản `24k-abr` từ [hugolpz/audio-cmn](https://github.com/hugolpz/audio-cmn) (CC BY-SA 4.0, xem `vendor/audio-cmn.LICENSE.md`), chạy hoàn toàn offline; từ chưa có file tự động chuyển về giọng trình duyệt. Sinh lại bằng `node tools/hsk/build-audio.js`.
 - **Nguồn dữ liệu & giấy phép**:
   - Danh sách từ HSK 1–9 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
   - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT); từ thiếu điền tay hoặc ghép từ MakeMeAHanzi.
