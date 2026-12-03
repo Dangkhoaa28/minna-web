@@ -22,9 +22,9 @@ Mỗi lỗi commit riêng, tiếng Việt (fix:/style:/test:/docs:). KHÔNG push
 - [x] T012 [US3] Sửa thêm các nguyên nhân khác ghi trong báo cáo (nếu có)
 
 ## Lỗi 4: Khung học từ to và cân xứng (US4)
-- [ ] T013 [US4] Bỏ nút "Xem chữ"
-- [ ] T014 [US4] Bố cục thẻ Làm quen + Kiểm tra nhanh: cỡ chữ, kích thước thẻ, 2 cột máy tính / dọc điện thoại, chữ bấm được không viền
+- [x] T013 [US4] Bỏ nút "Xem chữ"
+- [x] T014 [US4] Bố cục thẻ Làm quen + Kiểm tra nhanh: cỡ chữ, kích thước thẻ, 2 cột máy tính / dọc điện thoại, chữ bấm được không viền
 
 ## Hoàn thiện
-- [ ] T015 Chạy `node tests/core.test.js`; thử tay SC-004, SC-005 trên máy tính và điện thoại, cả 2 ngôn ngữ
-- [ ] T016 Báo cáo cho chủ dự án. KHÔNG push
+- [x] T015 Chạy `node tests/core.test.js`; thử tay SC-004, SC-005 trên máy tính và điện thoại, cả 2 ngôn ngữ
+- [x] T016 Báo cáo cho chủ dự án. KHÔNG push
