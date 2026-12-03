@@ -35,9 +35,9 @@ Mỗi việc một commit nhỏ tiếng Việt. KHÔNG push. Chỉ implement khi
 
 ## Giai đoạn 5: Chữ Hán + Bộ thủ, Ngữ pháp + Nghe (US4, US5)
 
-- [ ] T018 [US4] `js/views/kanji.js`: tab Chữ | Bộ thủ, lọc trạng thái, ô tìm (chữ / pinyin không dấu / Hán Việt không dấu); bỏ nút học/ôn chữ riêng ở zh
-- [ ] T019 [US4] `js/views/radicals.js`: `render(container)` để chạy trong tab; bỏ học/ôn bộ thủ ở zh; bấm bộ thủ trong chi tiết chữ → mở đúng bộ
-- [ ] T020 [P] [US5] `js/views/grammar.js` + `js/views/listen.js`: tab Ngữ pháp | Nghe, ô chọn cấp/bài chung, Ngữ pháp mở bài đang học
+- [x] T018 [US4] `js/views/kanji.js`: tab Chữ | Bộ thủ, lọc trạng thái, ô tìm (chữ / pinyin không dấu / Hán Việt không dấu); bỏ nút học/ôn chữ riêng ở zh
+- [x] T019 [US4] `js/views/radicals.js`: `render(container)` để chạy trong tab; bỏ học/ôn bộ thủ ở zh; bấm bộ thủ trong chi tiết chữ → mở đúng bộ
+- [x] T020 [P] [US5] `js/views/grammar.js` + `js/views/listen.js`: tab Ngữ pháp | Nghe, ô chọn cấp/bài chung, Ngữ pháp mở bài đang học
 
 ## Giai đoạn 6: Sửa lỗi hiển thị (US6)
 
