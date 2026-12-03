@@ -7,9 +7,12 @@
   'use strict';
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
-  const { progress, vocab, lang, pinyin } = Minna.core;
+  const { progress, vocab, lang, pinyin, learnflow } = Minna.core;
   const { lessonChips, bindLessonChips, speak, isSpeakKey } = Minna.ui.components;
   const isZh = lang && lang.getCode() === 'zh';
+  const activeLessons = () => (isZh && learnflow
+    ? [learnflow.currentLesson()].filter(Boolean)
+    : progress.config.quizLessons);
 
   const OPTION_COUNT = 4;
   const AUTO_NEXT_MS = 900;
@@ -32,6 +35,26 @@
     return { id: word.id, options: shuffle([word.meaning, ...distractors]), picked: null };
   }
 
+  /** Tạo câu hỏi ngược: hiện nghĩa tiếng Việt, chọn 1 trong 4 từ (chữ Hán). */
+  function makeReverseQuestion(word) {
+    const labelOf = (w) => w.kanji || w.reading;
+    const answer = labelOf(word);
+    const used = new Set([answer]);
+    const distractors = [];
+    const pools = [shuffle(vocab.byLesson[word.lesson].slice()), shuffle(vocab.all.slice())];
+    for (const pool of pools) {
+      for (const other of pool) {
+        if (distractors.length >= OPTION_COUNT - 1) break;
+        const lbl = labelOf(other);
+        if (!used.has(lbl)) {
+          used.add(lbl);
+          distractors.push(lbl);
+        }
+      }
+    }
+    return { id: word.id, options: shuffle([answer, ...distractors]), answer, picked: null };
+  }
+
   /* ---------- gõ cách đọc ---------- */
 
   const kana = window.wanakana;
@@ -52,10 +75,13 @@
 
   const typeable = (word) => (isZh ? Boolean(word.reading && word.reading.trim()) : readingsOf(word).length > 0);
 
+  const checkTypeAnswer = (word, input) => (isZh
+    ? pinyin.matches(input || '', word.reading)
+    : readingsOf(word).includes(clean(kana.toKana(input || ''))));
+
   const isCorrect = (q) => {
     if (q.mode !== 'type') return q.picked === vocab.byId[q.id].meaning;
-    if (isZh) return pinyin.matches(q.picked || '', vocab.byId[q.id].reading);
-    return readingsOf(vocab.byId[q.id]).includes(clean(kana.toKana(q.picked || '')));
+    return checkTypeAnswer(vocab.byId[q.id], q.picked || '');
   };
 
   /* ---------- màn hình chọn đề ---------- */
@@ -69,7 +95,11 @@
 
   function render() {
     if (quiz) return;
-    byId('q-chips').innerHTML = lessonChips(progress.config.quizLessons, 'known');
+    const lessons = activeLessons();
+    byId('q-chips').hidden = isZh;
+    const tabs = document.querySelector('#q-setup [role="tablist"]');
+    if (tabs) tabs.hidden = isZh;
+    if (!isZh) byId('q-chips').innerHTML = lessonChips(lessons, 'known');
     byId('q-n').value = String(progress.config.quizSize);
     const mode = progress.config.quizMode === 'type' ? 'type' : 'choice';
     document.querySelectorAll('input[name=qmode]').forEach((r) => { r.checked = r.value === mode; });
@@ -77,13 +107,14 @@
 
   function startFromSetup() {
     const cfg = progress.config;
+    const lessons = activeLessons();
     const source = document.querySelector('input[name=qsrc]:checked').value;
     const msg = byId('q-msg');
-    if (!cfg.quizLessons.length) {
+    if (!lessons.length) {
       msg.textContent = 'Chọn ít nhất một bài.';
       return;
     }
-    let pool = vocab.wordsOf(cfg.quizLessons);
+    let pool = vocab.wordsOf(lessons);
     if (source === 'learned') pool = pool.filter((w) => progress.cardOf(w.id));
     const mode = cfg.quizMode === 'type' ? 'type' : 'choice';
     if (mode === 'type') pool = pool.filter(typeable);
@@ -309,5 +340,5 @@
     });
   }
 
-  Minna.views.quiz = { init, render, onKey, startWith };
+  Minna.views.quiz = { init, render, onKey, startWith, makeQuestion, makeReverseQuestion, checkTypeAnswer, typeable };
 })(window.Minna);

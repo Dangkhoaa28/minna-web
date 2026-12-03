@@ -11,7 +11,7 @@
   'use strict';
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
-  const { progress, vocab, srs } = Minna.core;
+  const { progress, vocab, srs, learnflow } = Minna.core;
   const { flashcard, japaneseFace, answerFace, emptyState, speak, isSpeakKey } = Minna.ui.components;
   const { Grade } = srs;
 
@@ -49,6 +49,7 @@
   }
 
   function start(kind, ids = []) {
+    if (kind === 'guided') return startGuided(ids && typeof ids === 'object' ? ids : {});
     const queue = buildQueue(kind, ids);
     if (!queue.length) return;
     const newIds = new Set(queue.filter((id) => !progress.cardOf(id)));
@@ -57,11 +58,240 @@
     Minna.router.go('session');
   }
 
+  function startGuided({ lesson = learnflow.currentLesson(), ignoreQuota = false } = {}) {
+    if (!lesson || !learnflow) return;
+    const chunkSize = progress.config.zhChunk || 5;
+    const chunk = learnflow.nextChunk(chunkSize, { lesson, ignoreQuota });
+    if (!chunk.length) return;
+    const avail = ignoreQuota
+      ? learnflow.lessonProgress(lesson).remaining
+      : Math.min(learnflow.lessonProgress(lesson).remaining, progress.newLeftToday());
+    const totalChunks = Math.max(1, Math.ceil(avail / chunkSize));
+    session = {
+      kind: 'guided',
+      from: 'learn',
+      guided: {
+        lesson,
+        ignoreQuota: Boolean(ignoreQuota),
+        chunk,
+        chunkNum: 1,
+        totalChunks,
+        step: 'intro',
+        idx: 0,
+        chars: [],
+        charIdx: 0,
+        quizQueue: [],
+        misses: {},
+        answered: null,
+        totalWords: 0,
+        totalNewChars: 0,
+        totalWrong: 0,
+      },
+    };
+    Minna.router.go('session');
+  }
+
   function isActive() {
     return !!session;
   }
 
+  function renderGuidedSteps(g) {
+    const hasWrite = progress.config.zhWriteStep !== false && g.chars.length > 0;
+    const steps = [
+      { key: 'intro', label: 'Làm quen' },
+      ...(hasWrite ? [{ key: 'write', label: 'Viết' }] : []),
+      { key: 'quiz', label: 'Kiểm tra' },
+    ];
+    const curIdx = steps.findIndex((s) => s.key === g.step);
+    return `<ul class="steps steps-horizontal w-full mb-4 text-xs">${steps.map((s, i) => `<li class="step ${i <= curIdx ? 'step-primary' : ''}">${s.label}</li>`).join('')}</ul>`;
+  }
+
+  function enterGuidedWriteOrQuiz(g) {
+    const seen = new Set();
+    const chars = [];
+    for (const w of g.chunk) {
+      for (const ch of learnflow.newCharsOf(w)) {
+        if (!seen.has(ch)) { seen.add(ch); chars.push(ch); }
+      }
+    }
+    g.chars = chars;
+    const hw = Minna.ui.hanziWriter;
+    if (progress.config.zhWriteStep !== false && chars.length && hw && chars.some((c) => hw.hasData(c))) {
+      g.chars = chars.filter((c) => hw.hasData(c));
+      g.step = 'write';
+      g.charIdx = 0;
+      renderGuided();
+      return;
+    }
+    startGuidedQuiz(g);
+  }
+
+  function startGuidedQuiz(g) {
+    const qv = Minna.views.quiz;
+    const mode = progress.config.zhQuizMode || 'mix';
+    g.quizQueue = g.chunk.map((w, i) => {
+      let qType = 'choice';
+      if (mode === 'mix') qType = ['choice', 'reverse', 'type'][i % 3];
+      else if (mode === 'choice') qType = i % 2 === 0 ? 'choice' : 'reverse';
+      else if (mode === 'type') qType = 'type';
+      if (qType === 'type' && !qv.typeable(w)) qType = 'choice';
+      const data = qType === 'choice' ? qv.makeQuestion(w) : qType === 'reverse' ? qv.makeReverseQuestion(w) : null;
+      return { word: w, qType, data };
+    });
+    g.step = 'quiz';
+    g.answered = null;
+    renderGuided();
+  }
+
+  function completeGuidedChunk(g) {
+    for (const w of g.chunk) {
+      const m = g.misses[w.id] || 0;
+      progress.grade(w.id, learnflow.firstGrade({ firstTry: m === 0, missesBeforeCorrect: m }));
+      const added = learnflow.addCharCards(w);
+      g.totalWords += 1;
+      g.totalNewChars += added.length;
+    }
+    progress.flush();
+    Minna.views.review.updateBadge();
+
+    const next = learnflow.nextChunk(progress.config.zhChunk || 5, { lesson: g.lesson, ignoreQuota: g.ignoreQuota });
+    if (next.length) {
+      g.chunk = next;
+      g.chunkNum += 1;
+      g.step = 'intro';
+      g.idx = 0;
+      g.chars = [];
+      g.charIdx = 0;
+      g.misses = {};
+      g.answered = null;
+      renderGuided();
+      return;
+    }
+    learnflow.advanceIfDone();
+    finishGuided(g);
+  }
+
+  function finishGuided(g) {
+    session = null;
+    lastFrom = 'learn';
+    byId('s-title').textContent = 'Hoàn thành nhóm học';
+    byId('s-count').textContent = '';
+    byId('s-stage').innerHTML = emptyState(`
+      <div class="text-4xl mb-2">🎉</div>
+      <h2 class="card-title text-2xl">Đã hoàn thành!</h2>
+      <p class="opacity-80">Đã học <b>${g.totalWords}</b> từ mới · thêm <b>${g.totalNewChars}</b> chữ Hán vào hàng ôn · ${g.totalWrong} lượt trả lời sai.</p>
+      <div class="flex flex-wrap justify-center gap-2 mt-3">
+        <button class="btn btn-primary" data-gfin="grammar">Ngữ pháp bài này</button>
+        <button class="btn btn-outline" data-gfin="cards">Lật thẻ bài này</button>
+        <button class="btn btn-outline" data-gfin="learn">Về trang Học</button>
+      </div>`);
+    byId('s-btns').innerHTML = '';
+    kanjiPanel.show(null);
+  }
+
+  function renderGuided() {
+    const g = session.guided;
+    byId('s-title').textContent = vocab.title(g.lesson);
+    byId('s-count').textContent = `Nhóm ${g.chunkNum}/${g.totalChunks}`;
+    const stepsHtml = renderGuidedSteps(g);
+
+    if (g.step === 'intro') {
+      const w = g.chunk[g.idx];
+      const wordHtml = Minna.ui.components.clickableHanzi ? Minna.ui.components.clickableHanzi(w) : esc(w.kanji || w.reading);
+      byId('s-stage').innerHTML = `${stepsHtml}
+        <div class="card bg-base-100 shadow-md">
+          <div class="card-body items-center text-center py-8">
+            <span class="badge badge-ghost mb-2">Làm quen · ${g.idx + 1}/${g.chunk.length}</span>
+            <div class="big jp">${wordHtml}</div>
+            <div class="text-xl text-primary font-semibold mt-1">${esc(w.reading)}</div>
+            <div class="text-lg mt-2">${esc(w.meaning)}</div>
+            <div class="flex gap-2 mt-4">
+              <button type="button" class="btn btn-sm btn-outline" data-g="say">🔊 Nghe</button>
+              <button type="button" class="btn btn-sm btn-outline" data-g="show-char">Xem chữ</button>
+            </div>
+          </div>
+        </div>`;
+      byId('s-btns').innerHTML = `<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-intro">${g.idx + 1 < g.chunk.length ? 'Tiếp →' : 'Sang bước tiếp →'}</button>`;
+      kanjiPanel.show(w);
+      return;
+    }
+
+    if (g.step === 'write') {
+      const ch = g.chars[g.charIdx];
+      const d = (window.HANZI_ZH && window.HANZI_ZH[ch]) || {};
+      byId('s-stage').innerHTML = `${stepsHtml}
+        <div class="card bg-base-100 shadow-md">
+          <div class="card-body items-center text-center">
+            <span class="badge badge-ghost mb-1">Viết chữ mới · ${g.charIdx + 1}/${g.chars.length}</span>
+            <div class="text-lg font-bold">${esc(ch)} <span class="text-primary">${esc(d.py || '')}</span> · ${esc(d.hv || '')}</div>
+            <div class="text-sm opacity-75 mb-2">${esc(d.vi || '')}</div>
+            <div class="hw-quiz-box" id="g-hw-box"></div>
+            <div class="text-sm mt-2" id="g-hw-msg">Viết từng nét vào ô trên (sai 3 lần sẽ gợi ý).</div>
+          </div>
+        </div>`;
+      byId('s-btns').innerHTML = '<button type="button" class="btn btn-ghost btn-block mt-3" data-g="skip-write">Bỏ qua bước viết →</button>';
+      kanjiPanel.show(null);
+      const hw = Minna.ui.hanziWriter;
+      const writer = hw && hw.create(byId('g-hw-box'), ch, 200);
+      if (writer) {
+        hw.startQuiz(writer, ch, (res) => {
+          if (Minna.core.progress.recordWriting) Minna.core.progress.recordWriting(ch, res.correct, res.total);
+          const msg = byId('g-hw-msg');
+          if (msg) msg.innerHTML = `<span class="text-success font-semibold">Xong! Đúng ${res.correct}/${res.total} nét</span>`;
+          byId('s-btns').innerHTML = '<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-write">Tiếp →</button>';
+        });
+      }
+      return;
+    }
+
+    // step === 'quiz'
+    if (!g.quizQueue.length) return completeGuidedChunk(g);
+    const q = g.quizQueue[0];
+    const w = q.word;
+    const ans = g.answered;
+    const promptHtml = q.qType === 'choice'
+      ? `<div class="big jp">${esc(w.kanji || w.reading)}</div>${w.kanji ? `<div class="kana jp">${esc(w.reading)}</div>` : ''}<span class="badge badge-ghost mt-2">Chọn nghĩa đúng</span>`
+      : q.qType === 'reverse'
+        ? `<div class="text-2xl font-bold">${esc(w.meaning)}</div><span class="badge badge-ghost mt-2">Chọn từ tiếng Trung đúng</span>`
+        : `<div class="big jp">${esc(w.kanji)}</div><div class="text-lg mt-1">${esc(w.meaning)}</div><span class="badge badge-ghost mt-2">Gõ pinyin</span>`;
+
+    let bodyHtml = '';
+    if (q.qType === 'type') {
+      bodyHtml = `
+        <form class="mt-4 flex gap-2" data-g="type-form" autocomplete="off">
+          <input class="input input-lg w-full" id="g-type-in" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ pinyin, ví dụ: nihao" ${ans ? 'disabled' : ''}>
+          <button class="btn btn-lg btn-primary" type="submit" ${ans ? 'disabled' : ''}>Trả lời</button>
+        </form>`;
+    } else {
+      const rightOpt = q.qType === 'choice' ? w.meaning : q.data.answer;
+      bodyHtml = `<div class="qopts mt-4">${q.data.options.map((opt, i) => {
+        let cls = 'btn-outline';
+        if (ans) {
+          if (opt === rightOpt) cls = 'btn-success';
+          else if (opt === ans.picked) cls = 'btn-error';
+        }
+        return `<button type="button" class="btn ${cls}" data-gopt="${i}" ${ans ? 'disabled' : ''}><kbd class="kbd kbd-sm">${i + 1}</kbd><span class="${q.qType === 'reverse' ? 'jp text-lg' : ''}">${esc(opt)}</span></button>`;
+      }).join('')}</div>`;
+    }
+
+    const fbHtml = ans ? `<div class="alert ${ans.ok ? 'alert-success' : 'alert-error'} mt-3"><span>${ans.ok ? 'Chính xác!' : `Chưa đúng. Đáp án: ${esc(q.qType === 'choice' ? w.meaning : `${w.kanji} (${w.reading})`)}`}</span></div>` : '';
+
+    byId('s-stage').innerHTML = `${stepsHtml}
+      <div class="card bg-base-100 shadow-md">
+        <div class="card-body items-center text-center py-6">${promptHtml}</div>
+      </div>
+      ${bodyHtml}
+      ${fbHtml}`;
+    byId('s-btns').innerHTML = ans ? '<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-quiz">Tiếp (Enter) →</button>' : '';
+    kanjiPanel.show(null);
+    if (q.qType === 'type' && !ans) {
+      const inp = byId('g-type-in');
+      if (inp) inp.focus();
+    }
+  }
+
   function render() {
+    if (session && session.kind === 'guided') return renderGuided();
     const word = currentWord();
     if (!word) return finish();
 
@@ -146,6 +376,24 @@
 
   function onKey(e, onButton) {
     if (!session) return;
+    if (session.kind === 'guided') {
+      const g = session.guided;
+      if (g.step === 'intro') {
+        if (isSpeakKey(e)) speak(g.chunk[g.idx]);
+        else if (e.key === ' ' || e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) {
+          e.preventDefault();
+          advanceGuidedIntro();
+        }
+      } else if (g.step === 'quiz') {
+        const q = g.quizQueue[0];
+        if (!q) return;
+        if (g.answered && e.key === 'Enter') { e.preventDefault(); advanceGuidedQuiz(); }
+        else if (!g.answered && q.qType !== 'type' && ['1', '2', '3', '4'].includes(e.key)) {
+          answerGuidedQuiz(q.data.options[Number(e.key) - 1]);
+        }
+      }
+      return;
+    }
     if (isSpeakKey(e)) {
       speak(currentWord());
     } else if (e.key === ' ' || (e.key === 'Enter' && !onButton)) {
@@ -156,20 +404,90 @@
     }
   }
 
+  function advanceGuidedIntro() {
+    const g = session.guided;
+    if (g.idx + 1 < g.chunk.length) {
+      g.idx += 1;
+      renderGuided();
+    } else {
+      enterGuidedWriteOrQuiz(g);
+    }
+  }
+
+  function answerGuidedQuiz(picked) {
+    const g = session.guided;
+    const q = g.quizQueue[0];
+    if (!q || g.answered) return;
+    const w = q.word;
+    const ok = q.qType === 'choice'
+      ? picked === w.meaning
+      : q.qType === 'reverse'
+        ? picked === q.data.answer
+        : Minna.views.quiz.checkTypeAnswer(w, picked);
+    if (!ok) {
+      g.misses[w.id] = (g.misses[w.id] || 0) + 1;
+      g.totalWrong += 1;
+    }
+    g.answered = { ok, picked };
+    renderGuided();
+  }
+
+  function advanceGuidedQuiz() {
+    const g = session.guided;
+    if (!g.answered) return;
+    const q = g.quizQueue.shift();
+    if (!g.answered.ok) g.quizQueue.push(q);
+    g.answered = null;
+    renderGuided();
+  }
+
   function init() {
     kanjiPanel = new Minna.ui.KanjiPanel(byId('s-kp'));
     byId('s-btns').addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
+      if (session && session.kind === 'guided') {
+        const gAct = btn.dataset.g;
+        if (gAct === 'next-intro') advanceGuidedIntro();
+        else if (gAct === 'skip-write' || gAct === 'next-write') {
+          const g = session.guided;
+          if (gAct === 'next-write' && g.charIdx + 1 < g.chars.length) { g.charIdx += 1; renderGuided(); }
+          else startGuidedQuiz(g);
+        } else if (gAct === 'next-quiz') advanceGuidedQuiz();
+        return;
+      }
       if (btn.dataset.action === 'flip') flip();
       else if (btn.dataset.grade !== undefined) answer(Number(btn.dataset.grade));
     });
+    byId('s-stage').addEventListener('submit', (e) => {
+      if (session && session.kind === 'guided' && e.target.matches('[data-g="type-form"]')) {
+        e.preventDefault();
+        const inp = byId('g-type-in');
+        answerGuidedQuiz(inp ? inp.value : '');
+      }
+    });
     byId('s-stage').addEventListener('click', (e) => {
+      if (session && session.kind === 'guided') {
+        const g = session.guided;
+        if (e.target.closest('[data-g="say"]')) speak(g.chunk[g.idx]);
+        else if (e.target.closest('[data-g="show-char"]')) kanjiPanel.show(g.chunk[g.idx]);
+        const optBtn = e.target.closest('[data-gopt]');
+        if (optBtn) answerGuidedQuiz(g.quizQueue[0].data.options[Number(optBtn.dataset.gopt)]);
+        return;
+      }
+      const gfin = e.target.closest('[data-gfin]');
+      if (gfin) {
+        const dest = gfin.dataset.gfin;
+        if (dest === 'grammar') Minna.router.go('grammar');
+        else if (dest === 'cards') Minna.router.go('learn', 'cards');
+        else Minna.router.go('learn');
+        return;
+      }
       if (e.target.closest('[data-action="home"]')) Minna.router.go(origin());
       else if (e.target.closest('[data-action="quiz"]')) Minna.views.quiz.startWith(quizIds);
     });
     byId('s-exit').addEventListener('click', () => { const back = origin(); lastFrom = back; session = null; Minna.router.go(back); });
-    byId('s-say').addEventListener('click', () => speak(currentWord()));
+    byId('s-say').addEventListener('click', () => speak(session && session.kind === 'guided' ? session.guided.chunk[session.guided.idx] : currentWord()));
   }
 
   Minna.views.session = { init, render, start, isActive, onKey, dailyCount, origin };

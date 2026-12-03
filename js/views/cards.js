@@ -3,9 +3,14 @@
   'use strict';
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
-  const { progress, vocab, srs } = Minna.core;
+  const { progress, vocab, srs, lang, learnflow } = Minna.core;
   const { flashcard, japaneseFace, answerFace, lessonChips, bindLessonChips, onSwipe, emptyState, speak, isSpeakKey } = Minna.ui.components;
   const { Status } = progress;
+  const isZh = lang && lang.getCode() === 'zh';
+
+  const activeLessons = () => (isZh && learnflow
+    ? [learnflow.currentLesson()].filter(Boolean)
+    : progress.config.cardLessons);
 
   const STATUS_LABEL = { [Status.KNOWN]: 'Đã thuộc', [Status.LEARNING]: 'Đang học', [Status.NEW]: 'Chưa học' };
   const STATUS_CLASS = { [Status.KNOWN]: 'status-success', [Status.LEARNING]: 'status-warning', [Status.NEW]: '' };
@@ -18,7 +23,7 @@
   function rebuild(keepPosition) {
     const cfg = progress.config;
     const currentId = current()?.id;
-    let words = vocab.wordsOf(cfg.cardLessons);
+    let words = vocab.wordsOf(activeLessons());
     if (cfg.cardsOnlyUnknown) words = words.filter((w) => progress.statusOf(w.id) !== Status.KNOWN);
     if (deck.shuffled) shuffle(words);
     deck.words = words;
@@ -34,11 +39,13 @@
 
   function renderCard() {
     const cfg = progress.config;
-    byId('c-chips').innerHTML = lessonChips(cfg.cardLessons, 'known');
+    const lessons = activeLessons();
+    byId('c-chips').hidden = isZh;
+    if (!isZh) byId('c-chips').innerHTML = lessonChips(lessons, 'known');
     const stage = byId('c-stage');
     const word = current();
     if (!word) {
-      stage.innerHTML = emptyState(`<p class="opacity-80">${cfg.cardLessons.length
+      stage.innerHTML = emptyState(`<p class="opacity-80">${lessons.length
         ? 'Bạn đã thuộc hết từ trong các bài đã chọn. Tắt "Chỉ từ chưa thuộc" để xem lại.'
         : 'Chọn ít nhất một bài ở trên để bắt đầu.'}</p>`);
       kanjiPanel.show(null);
@@ -60,9 +67,9 @@
   }
 
   function renderTable() {
-    const lessons = [...progress.config.cardLessons].sort((a, b) => a - b);
+    const lessons = [...activeLessons()].sort((a, b) => a - b);
     byId('c-lh').textContent = lessons.length
-      ? `Danh sách từ (${lessons.length === 1 ? 'bài ' + lessons[0] : lessons.length + ' bài'})`
+      ? `Danh sách từ (${lessons.length === 1 ? vocab.title(lessons[0]) : lessons.length + ' bài'})`
       : 'Danh sách từ';
     byId('c-tb').innerHTML = vocab.wordsOf(lessons).map((w) => {
       const s = progress.statusOf(w.id);
