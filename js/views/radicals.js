@@ -48,6 +48,14 @@
   /* ---------- duyệt ---------- */
 
   function render() {
+    if (isZh) {
+      const h1 = document.querySelector('#r-browse h1');
+      const p = document.querySelector('#r-browse > p');
+      const bar = document.querySelector('#r-browse .card.mb-3 .flex');
+      if (h1) h1.hidden = true;
+      if (p) p.hidden = true;
+      if (bar) bar.hidden = true;
+    }
     byId('r-browse').hidden = !!run;
     byId('r-run').hidden = !run;
     if (run) return renderRun();
@@ -269,5 +277,17 @@
     else if (e.key === 'Escape') exitRun();
   }
 
-  Minna.views.radicals = { init, render, onKey };
+  function openRadical(ch) {
+    if (!ch) return;
+    const found = RADICALS.find((r) => r.c === ch || r.sv === ch || (r.v && r.v.includes(ch)));
+    if (!found) return;
+    selected = found.n;
+    filter = 'all';
+    const grp = GROUPS.find((g) => g.key !== 'all' && g.test(found)) || GROUPS[GROUPS.length - 1];
+    progress.updateConfig({ radicalGroup: grp.key });
+    if (isZh) Minna.router.go('kanji', 'radicals');
+    else Minna.router.go('radicals');
+  }
+
+  Minna.views.radicals = { init, render, onKey, openRadical };
 })(window.Minna);

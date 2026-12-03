@@ -168,6 +168,13 @@
           if (this.writer) this.writer.animateCharacter();
         } else if (e.target.closest('[data-action="hw-quiz"]') || e.target.closest('[data-action="hw-retry"]')) {
           this.startQuiz(this.currentChar);
+        } else {
+          const radBtn = e.target.closest('[data-open-radical]');
+          if (radBtn && Minna.views.radicals && Minna.views.radicals.openRadical) {
+            const dlg = document.getElementById('hanzi-modal');
+            if (dlg && dlg.open && dlg.close) dlg.close();
+            Minna.views.radicals.openRadical(radBtn.dataset.openRadical);
+          }
         }
       });
     }
@@ -216,7 +223,7 @@
               <div class="hv">${esc(d.hv)}</div>
               <div class="kvi">${esc(d.vi)}</div>
               <p class="rd"><b>Pinyin</b> <span>${esc(d.py || '—')}</span></p>
-              <p class="rd"><b>Bộ thủ</b> <span>${esc(d.rad || '—')}</span></p>
+              <p class="rd"><b>Bộ thủ</b> <span>${d.rad ? `<button type="button" class="link link-primary" data-open-radical="${esc(d.rad)}">${esc(d.rad)}</button>` : '—'}</span></p>
               <p class="rd"><b>Số nét</b> ${d.p.length}</p>
             </div>
           </div>

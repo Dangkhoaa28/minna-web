@@ -301,6 +301,10 @@
 
 <!-- NGỮ PHÁP -->
 <section class="view" id="v-kanji">
+  <div role="tablist" class="tabs tabs-box w-fit mb-4" id="k-tabs" hidden>
+    <a role="tab" href="#kanji" class="tab tab-active" data-ktab="chars">Chữ</a>
+    <a role="tab" href="#kanji/radicals" class="tab" data-ktab="radicals">Bộ thủ</a>
+  </div>
   <div id="k-browse">
     <h1 class="text-2xl font-bold mb-1">Kanji theo cấp độ</h1>
     <p class="opacity-70 mb-3">Các chữ Hán cần thuộc cho từng cấp JLPT N5–N2. Bấm vào chữ để xem nét viết, thành phần và cách nhớ; học chữ mới mỗi ngày rồi ôn theo lịch.</p>
@@ -319,6 +323,7 @@
             </div>
           </div>
         </div>
+        <input id="k-search" type="search" class="input input-sm w-full sm:w-64 mb-2" placeholder="Tìm chữ, pinyin hoặc Hán Việt..." aria-label="Tìm chữ Hán" hidden>
         <div class="flex flex-wrap gap-1 mb-2" id="k-filter" role="group" aria-label="Lọc theo trạng thái"></div>
         <div class="kgrid" id="k-grid"></div>
       </div>
@@ -342,6 +347,7 @@
       <aside class="card bg-base-100 shadow-md kp" id="k-rkp" hidden></aside>
     </div>
   </div>
+  <div id="k-radicals-host" hidden></div>
 </section>
 
 <section class="view" id="v-radicals">
@@ -381,6 +387,10 @@
 </section>
 
 <section class="view" id="v-grammar">
+  <div role="tablist" class="tabs tabs-box w-fit mb-4" id="g-tabs" hidden>
+    <a role="tab" href="#grammar" class="tab tab-active" data-gtab="grammar">Ngữ pháp</a>
+    <a role="tab" href="#grammar/listen" class="tab" data-gtab="listen">Nghe</a>
+  </div>
   <div id="g-browse">
     <h1 class="text-2xl font-bold mb-1">Ngữ pháp</h1>
     <p class="opacity-70 mb-3">Bấm vào từng mẫu để xem cách ghép và câu ví dụ. Đánh dấu mẫu đã thuộc, hoặc làm bài kiểm tra nhanh cho cả nhóm.</p>
@@ -400,10 +410,11 @@
     <div class="space-y-2" id="g-list"></div>
   </div>
   <div id="g-run" class="max-w-2xl mx-auto" hidden></div>
+  <div id="g-listen-host" hidden></div>
 </section>
 
 <!-- LUYỆN NGHE JLPT -->
-<section class="view" id="v-listen"></section>
+<section class="view" id="v-listen"><div id="li-inner"></div></section>
 
 <!-- THỐNG KÊ -->
 <section class="view" id="v-stats">

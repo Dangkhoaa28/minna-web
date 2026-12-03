@@ -30,9 +30,11 @@
   const FILTERS = { all: 'Tất cả', new: 'Chưa học', learn: 'Đang học', known: 'Đã thuộc' };
 
   let filter = 'all';
+  let query = '';
   let selected = null;
   let panel = null;
   let run = null; // { queue, done, total, flipped, failed:Set, newSet:Set }
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   const levelOf = () => LEVELS.find((l) => l.key === progress.config.kanjiLevel) || LEVELS[0];
   const charsOf = (level) => Object.keys(KANJI).filter((c) => KANJI[c].lv === level.lv);
@@ -54,10 +56,38 @@
 
   /* ---------- duyệt danh sách ---------- */
 
-  function render() {
+  function render(param = '') {
+    const kTabs = byId('k-tabs');
+    const rHost = byId('k-radicals-host');
+    const rBrowse = byId('r-browse');
+    const vRad = byId('v-radicals');
+    if (isZh && kTabs) {
+      kTabs.hidden = false;
+      const onRad = param === 'radicals' || String(param).startsWith('radicals/');
+      kTabs.querySelectorAll('[data-ktab]').forEach((t) => {
+        const on = (t.dataset.ktab === 'radicals') === onRad;
+        t.classList.toggle('tab-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      if (onRad && rHost && rBrowse) {
+        byId('k-browse').hidden = true;
+        byId('k-run').hidden = true;
+        rHost.hidden = false;
+        if (rBrowse.parentElement !== rHost) rHost.appendChild(rBrowse);
+        Minna.views.radicals.render();
+        return;
+      }
+      if (rHost) rHost.hidden = true;
+      if (rBrowse && vRad && rBrowse.parentElement !== vRad) vRad.appendChild(rBrowse);
+    }
     byId('k-browse').hidden = !!run;
     byId('k-run').hidden = !run;
     if (run) return renderRun();
+
+    const searchEl = byId('k-search');
+    if (searchEl) searchEl.hidden = !isZh;
+    const learnBar = document.querySelector('#k-browse .card.mb-3 .flex');
+    if (learnBar) learnBar.hidden = isZh;
 
     const level = levelOf();
     const chars = charsOf(level);
@@ -89,7 +119,13 @@
       return `<button class="btn btn-xs ${k === filter ? 'btn-primary' : 'btn-ghost'}" data-filter="${k}" aria-pressed="${k === filter}">${label} (${n})</button>`;
     }).join('');
 
-    const shown = chars.filter((ch) => filter === 'all' || statusOf(ch) === filter);
+    const q = norm(query.trim());
+    const shown = chars.filter((ch) => {
+      if (filter !== 'all' && statusOf(ch) !== filter) return false;
+      if (!q) return true;
+      const d = KANJI[ch];
+      return ch.includes(q) || norm(d.py).includes(q) || norm(d.hv).includes(q) || norm(d.vi).includes(q);
+    });
     if (!selected || !KANJI[selected] || KANJI[selected].lv !== level.lv) selected = shown[0] || chars[0];
     byId('k-grid').innerHTML = shown.length ? shown.map((ch) => {
       const st = statusOf(ch);
@@ -205,6 +241,10 @@
     panel = new Minna.ui.KanjiPanel(byId('k-kp'), { title: 'Chi tiết chữ' });
     runPanel = new Minna.ui.KanjiPanel(byId('k-rkp'), { title: 'Cách nhớ' });
 
+    const searchEl = byId('k-search');
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => { query = e.target.value; selected = null; render(); });
+    }
     byId('k-level').addEventListener('click', (e) => {
       const b = e.target.closest('[data-level]');
       if (!b) return;
