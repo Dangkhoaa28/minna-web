@@ -8,7 +8,7 @@ Commit nhỏ tiếng Việt. KHÔNG push. Chỉ tiếng Trung.
 - [x] T003 Dùng `lessonLabel` ở Học, ô chọn bài, phiên học, Ngữ pháp, Hôm nay, Thống kê
 
 ## Giai đoạn 2: Nghĩa tiếng Việt HSK 4 (US2)
-- [ ] T004 `tools/hsk/translate-vi.py` với CC-CEDICT, dịch theo nghĩa cả từ
+- [x] T004 `tools/hsk/translate-vi.py` với CC-CEDICT, dịch theo nghĩa cả từ
 - [ ] T005 Dịch 30 từ mẫu (10 HSK 4, 10 HSK 5, 10 HSK 6), gửi chủ dự án. **DỪNG, đợi đồng ý**
 - [ ] T006 Dịch toàn bộ HSK 4, rà tay; chia bài theo chủ đề 40–60 từ, đặt tên tiếng Việt
 - [ ] T007 Bảng chuyển id + bước chuyển tiến độ nếu id đổi; test SC-004
