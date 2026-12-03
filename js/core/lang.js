@@ -20,6 +20,24 @@
       storageKey: 'mnn-app',
       levels: ['n5', 'n4', 'n3', 'n2'],
       disabledViews: [],
+      ui: Object.freeze({
+        kanjiNav: 'Kanji',
+        kanjiHeading: 'Kanji theo cấp độ',
+        kanjiPanelInWord: 'Học kanji trong từ này',
+        kanjiPanelTitle: 'Học kanji',
+        noKanjiInWord: 'Từ này không có kanji.',
+        kanjiOfDay: 'Kanji của ngày',
+        kanjiNew: 'kanji mới',
+        kanjiReview: 'lượt ôn kanji',
+        kanjiRunReview: 'Ôn kanji',
+        kanjiRunNew: 'Học kanji mới',
+        kanjiBackToList: 'Về danh sách kanji',
+        radicalCharsTitle: 'Kanji có bộ này',
+        radicalSelfChar: 'Bộ này cũng là một chữ kanji riêng.',
+        radicalNoChars: 'Chưa có kanji nào trong app dùng bộ này.',
+        radicalsDesc: '214 bộ thủ Khang Hy, chia theo số nét. Nên học nhóm ⭐ hay gặp trước: nhớ bộ rồi thì tách và nhớ kanji dễ hơn nhiều.',
+        statsChartDesc: 'Mỗi cột là một ngày: từ mới + lượt ôn + câu kiểm tra + kanji và bộ thủ. Rê chuột hoặc chạm vào cột để xem chi tiết.',
+      }),
     }),
     zh: Object.freeze({
       code: 'zh',
@@ -30,6 +48,25 @@
       storageKey: 'mnn-app-zh',
       levels: ['hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6', 'hsk7-9'],
       disabledViews: [],
+      ui: Object.freeze({
+        kanjiNav: 'Chữ Hán',
+        kanjiHeading: 'Chữ Hán HSK 1–3',
+        kanjiDesc: '655 chữ Hán giản thể trong từ vựng HSK 1–3. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.',
+        kanjiPanelInWord: 'Chữ Hán trong từ này',
+        kanjiPanelTitle: 'Chữ Hán',
+        noKanjiInWord: 'Từ này không có chữ Hán.',
+        kanjiOfDay: 'Chữ Hán của ngày',
+        kanjiNew: 'chữ Hán mới',
+        kanjiReview: 'lượt ôn chữ Hán',
+        kanjiRunReview: 'Ôn chữ Hán',
+        kanjiRunNew: 'Học chữ Hán mới',
+        kanjiBackToList: 'Về danh sách chữ Hán',
+        radicalCharsTitle: 'Chữ Hán có bộ này',
+        radicalSelfChar: 'Bộ này cũng là một chữ Hán riêng.',
+        radicalNoChars: 'Chưa có chữ Hán nào trong app dùng bộ này.',
+        radicalsDesc: '214 bộ thủ Khang Hy, chia theo số nét. Nên học nhóm ⭐ hay gặp trước: nhớ bộ rồi thì tách và nhớ chữ Hán dễ hơn nhiều.',
+        statsChartDesc: 'Mỗi cột là một ngày: từ mới + lượt ôn + câu kiểm tra + chữ Hán và bộ thủ. Rê chuột hoặc chạm vào cột để xem chi tiết.',
+      }),
     }),
   });
 
@@ -51,6 +88,13 @@
     return !current().disabledViews.includes(viewName);
   }
 
+  function t(key) {
+    const pkg = current();
+    if (pkg.ui && Object.prototype.hasOwnProperty.call(pkg.ui, key)) return pkg.ui[key];
+    const fallback = PACKAGES[DEFAULT_LANG].ui;
+    return (fallback && fallback[key]) || key;
+  }
+
   Minna.core.lang = {
     LANG_KEY,
     DEFAULT_LANG,
@@ -59,5 +103,6 @@
     setCode,
     current,
     isViewEnabled,
+    t,
   };
 })(window.Minna);
