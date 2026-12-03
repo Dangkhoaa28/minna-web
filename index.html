@@ -202,28 +202,32 @@
 
 <!-- HỌC MỚI -->
 <section class="view" id="v-learn">
-  <div role="tablist" class="tabs tabs-box mb-4 w-fit" aria-label="Học hoặc kiểm tra">
-    <a role="tab" href="#learn" class="tab tab-active" aria-selected="true">Học từ mới</a>
-    <a role="tab" href="#quiz" class="tab" aria-selected="false">Kiểm tra</a>
-  </div>
-  <h1 class="text-2xl font-bold mb-1">Học từ mới</h1>
-  <p class="opacity-70 mb-4">Chọn bài muốn học. Mỗi ngày học tối đa số từ bạn đặt; học xong, từ tự vào lịch ôn và bạn có thể kiểm tra ngay các từ vừa học.</p>
-  <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="l-chips" aria-label="Chọn bài để học"></div>
-  <div class="card bg-base-100 shadow-md max-w-xl mt-4">
-    <div class="card-body">
-      <label class="flex items-center gap-3">
-        <span>Số từ mới mỗi ngày</span>
-        <select id="l-np" class="select select-sm w-24"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
-      </label>
-      <div class="flex items-baseline gap-2 mt-2"><span class="text-6xl font-bold text-primary" id="l-n">0</span><span class="opacity-70 font-semibold">từ sẵn sàng</span></div>
-      <p id="l-note" class="opacity-80"></p>
-      <div class="card-actions"><button class="btn btn-primary btn-block" id="l-go">Bắt đầu học</button></div>
+  <div id="l-ja-wrap">
+    <div role="tablist" class="tabs tabs-box mb-4 w-fit" aria-label="Học hoặc kiểm tra">
+      <a role="tab" href="#learn" class="tab tab-active" aria-selected="true">Học từ mới</a>
+      <a role="tab" href="#quiz" class="tab" aria-selected="false">Kiểm tra</a>
+    </div>
+    <h1 class="text-2xl font-bold mb-1">Học từ mới</h1>
+    <p class="opacity-70 mb-4">Chọn bài muốn học. Mỗi ngày học tối đa số từ bạn đặt; học xong, từ tự vào lịch ôn và bạn có thể kiểm tra ngay các từ vừa học.</p>
+    <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="l-chips" aria-label="Chọn bài để học"></div>
+    <div class="card bg-base-100 shadow-md max-w-xl mt-4">
+      <div class="card-body">
+        <label class="flex items-center gap-3">
+          <span>Số từ mới mỗi ngày</span>
+          <select id="l-np" class="select select-sm w-24"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+        </label>
+        <div class="flex items-baseline gap-2 mt-2"><span class="text-6xl font-bold text-primary" id="l-n">0</span><span class="opacity-70 font-semibold">từ sẵn sàng</span></div>
+        <p id="l-note" class="opacity-80"></p>
+        <div class="card-actions"><button class="btn btn-primary btn-block" id="l-go">Bắt đầu học</button></div>
+      </div>
     </div>
   </div>
+  <div id="l-zh-wrap" hidden></div>
 </section>
 
 <!-- KIỂM TRA (tab thứ hai của trang Học & kiểm tra) -->
 <section class="view" id="v-quiz">
+  <div id="q-inner">
   <div id="q-setup">
     <div role="tablist" class="tabs tabs-box mb-4 w-fit" aria-label="Học hoặc kiểm tra">
       <a role="tab" href="#learn" class="tab" aria-selected="false">Học từ mới</a>
@@ -249,10 +253,12 @@
     </div>
   </div>
   <div id="q-run" class="max-w-2xl mx-auto" hidden></div>
+  </div>
 </section>
 
 <!-- FLASHCARD -->
 <section class="view" id="v-cards">
+  <div id="c-inner">
   <p class="opacity-70 mb-3">Lật thẻ tự do để xem lại. Phím tắt: Space lật thẻ, ← → chuyển thẻ, A nghe phát âm.</p>
   <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="c-chips" aria-label="Chọn bài"></div>
   <div class="flex flex-wrap items-center gap-3 my-3">
@@ -289,6 +295,7 @@
         </table>
       </div>
     </div>
+  </div>
   </div>
 </section>
 

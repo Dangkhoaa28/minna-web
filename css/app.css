@@ -491,3 +491,10 @@ body {
 .main-menu .nav-due { position: static; margin-left: .3rem; }
 .nav-due[hidden] { display: none; }
 .dock .nav-due { position: absolute; top: .15rem; right: calc(50% - 1.4rem); }
+
+/* Trang Học lộ trình tiếng Trung */
+.lz-topbar { align-items: center; }
+.lz-hero { max-width: 720px; }
+@media (max-width: 640px) {
+  .lz-topbar .select { font-size: .875rem; }
+}

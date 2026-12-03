@@ -1,12 +1,17 @@
-/** Trang "Học mới": chọn bài, đặt số từ mới mỗi ngày, bắt đầu phiên học. */
+/** Trang "Học mới" (ja) / Trang "Học" có lộ trình (zh). */
 (function (Minna) {
   'use strict';
 
-  const { byId } = Minna.core.utils;
-  const { progress, vocab } = Minna.core;
-  const { lessonChips, bindLessonChips } = Minna.ui.components;
+  const { byId, escapeHtml: esc } = Minna.core.utils;
+  const { progress, vocab, lang, learnflow } = Minna.core;
+  const { lessonChips, bindLessonChips, speak } = Minna.ui.components;
+  const isZh = lang && lang.getCode() === 'zh';
 
-  function render() {
+  let cfgOpen = false;
+
+  function renderJa() {
+    byId('l-ja-wrap').hidden = false;
+    byId('l-zh-wrap').hidden = true;
     const cfg = progress.config;
     byId('l-chips').innerHTML = lessonChips(cfg.learnLessons, 'new');
     byId('l-np').value = String(cfg.newPerDay);
@@ -26,10 +31,256 @@
     byId('l-go').disabled = !count;
   }
 
+  function restoreHostedTools() {
+    const cInner = byId('c-inner');
+    const vCards = byId('v-cards');
+    if (cInner && vCards && cInner.parentElement !== vCards) vCards.appendChild(cInner);
+    const qInner = byId('q-inner');
+    const vQuiz = byId('v-quiz');
+    if (qInner && vQuiz && qInner.parentElement !== vQuiz) vQuiz.appendChild(qInner);
+  }
+
+  function renderListTool(lesson) {
+    const words = vocab.wordsOf([lesson]);
+    const stLabel = { known: 'Đã thuộc', learn: 'Đang học', new: 'Chưa học' };
+    const stBadge = { known: 'badge-success', learn: 'badge-warning', new: 'badge-ghost' };
+    const hanziHtml = (w) => (Minna.ui.components.clickableHanzi ? Minna.ui.components.clickableHanzi(w) : esc(w.kanji || w.reading));
+    return `
+      <div class="card bg-base-100 shadow-md">
+        <div class="card-body">
+          <h2 class="card-title">${esc(vocab.title(lesson))} · ${words.length} từ</h2>
+          <div class="overflow-x-auto">
+            <table class="table table-zebra table-sm">
+              <thead><tr><th>Từ</th><th>Pinyin</th><th>Nghĩa</th><th>Trạng thái</th><th></th></tr></thead>
+              <tbody>
+                ${words.map((w) => {
+                  const st = progress.statusOf(w.id);
+                  return `<tr>
+                    <td class="jp text-lg font-semibold">${hanziHtml(w)}</td>
+                    <td class="opacity-80">${esc(w.reading)}</td>
+                    <td>${esc(w.meaning)}</td>
+                    <td><span class="badge badge-sm ${stBadge[st]}">${stLabel[st]}</span></td>
+                    <td><button class="btn btn-ghost btn-xs" data-say-id="${esc(w.id)}" aria-label="Nghe">🔊</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderZh(param = '') {
+    byId('l-ja-wrap').hidden = true;
+    const wrap = byId('l-zh-wrap');
+    wrap.hidden = false;
+    restoreHostedTools();
+
+    const cfg = progress.config;
+    const lesson = learnflow.currentLesson();
+    const group = vocab.groups.find((g) => g.lessons.includes(lesson)) || vocab.groups[0];
+    const prog = lesson ? learnflow.lessonProgress(lesson) : { total: 0, learned: 0, known: 0, remaining: 0 };
+    const left = progress.newLeftToday();
+    const chunkSize = cfg.zhChunk || 5;
+
+    const topBar = `
+      <div class="lz-topbar flex flex-wrap items-center gap-2 mb-4">
+        <select id="lz-level" class="select select-sm w-auto font-semibold" aria-label="Chọn cấp HSK">
+          ${vocab.groups.map((g) => `<option value="${esc(g.key)}" ${g.key === group.key ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}
+        </select>
+        <select id="lz-lesson" class="select select-sm flex-1 min-w-[180px]" aria-label="Chọn bài học">
+          ${group.lessons.map((l) => `<option value="${l}" ${l === lesson ? 'selected' : ''}>${esc(vocab.title(l))}</option>`).join('')}
+        </select>
+        <button type="button" id="lz-cfg-btn" class="btn btn-sm btn-outline" aria-expanded="${cfgOpen}" title="Tuỳ chọn học">⚙ Tuỳ chọn</button>
+      </div>
+      <div id="lz-cfg" class="card bg-base-100 shadow-sm border border-base-300 mb-4" ${cfgOpen ? '' : 'hidden'}>
+        <div class="card-body p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+          <label class="flex flex-col gap-1">
+            <span class="font-semibold">Từ mỗi nhóm</span>
+            <select id="lz-chunk" class="select select-sm">${[3, 4, 5, 6, 7, 8].map((n) => `<option value="${n}" ${n === chunkSize ? 'selected' : ''}>${n} từ</option>`).join('')}</select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-semibold">Kiểm tra nhanh</span>
+            <select id="lz-qmode" class="select select-sm">
+              <option value="mix" ${(cfg.zhQuizMode || 'mix') === 'mix' ? 'selected' : ''}>Trộn (chọn + gõ)</option>
+              <option value="choice" ${cfg.zhQuizMode === 'choice' ? 'selected' : ''}>Chỉ chọn đáp án</option>
+              <option value="type" ${cfg.zhQuizMode === 'type' ? 'selected' : ''}>Chỉ gõ pinyin</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-semibold">Từ mới mỗi ngày</span>
+            <select id="lz-np" class="select select-sm">${[5, 10, 15, 20, 30, 50].map((n) => `<option value="${n}" ${n === cfg.newPerDay ? 'selected' : ''}>${n} từ</option>`).join('')}</select>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer self-end pb-1">
+            <input type="checkbox" id="lz-write" class="toggle toggle-sm toggle-primary" ${cfg.zhWriteStep !== false ? 'checked' : ''}>
+            <span>Bước viết chữ mới</span>
+          </label>
+        </div>
+      </div>`;
+
+    if (param === 'cards' || param === 'quiz' || param === 'list') {
+      const titles = { cards: 'Lật thẻ', quiz: 'Kiểm tra', list: 'Danh sách từ' };
+      wrap.innerHTML = `
+        ${topBar}
+        <div class="flex items-center gap-2 mb-4">
+          <button type="button" class="btn btn-sm btn-ghost" data-go-learn>← Quay lại lộ trình Học</button>
+          <span class="font-bold text-lg">${titles[param]}</span>
+        </div>
+        <div id="lz-sub"></div>`;
+      const sub = byId('lz-sub');
+      if (param === 'cards') {
+        const cInner = byId('c-inner');
+        if (cInner) sub.appendChild(cInner);
+        Minna.views.cards.render();
+      } else if (param === 'quiz') {
+        const qInner = byId('q-inner');
+        if (qInner) sub.appendChild(qInner);
+        Minna.views.quiz.render();
+      } else {
+        sub.innerHTML = renderListTool(lesson);
+      }
+      return;
+    }
+
+    const canContinue = prog.remaining > 0 && left > 0;
+    const canOverQuota = prog.remaining > 0 && left === 0;
+    const nextBatch = Math.min(prog.remaining, canContinue ? left : chunkSize, chunkSize);
+    const learnedInLesson = vocab.wordsOf([lesson]).filter((w) => progress.cardOf(w.id)).map((w) => w.id);
+
+    wrap.innerHTML = `
+      ${topBar}
+      <div class="card bg-base-100 shadow-md lz-hero">
+        <div class="card-body">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="badge badge-primary badge-soft font-semibold">${esc(group.name)}</span>
+            <span class="text-sm opacity-70">Bài đang học</span>
+          </div>
+          <h1 class="text-2xl font-bold mt-1">${esc(vocab.title(lesson))}</h1>
+          <div class="mt-3">
+            <div class="flex justify-between text-sm mb-1">
+              <span>Đã học <b>${prog.learned}</b> / ${prog.total} từ</span>
+              <span class="opacity-70">Đã thuộc ${prog.known}</span>
+            </div>
+            <progress class="progress progress-primary w-full" value="${prog.learned}" max="${Math.max(1, prog.total)}"></progress>
+          </div>
+          <p class="text-sm opacity-80 mt-2">${
+            prog.remaining === 0
+              ? 'Bạn đã học hết từ mới của bài này!'
+              : left > 0
+                ? `Hôm nay còn chỉ tiêu <b>${left}</b> từ mới · Học theo nhóm ${chunkSize} từ (Làm quen → ${cfg.zhWriteStep !== false ? 'Viết → ' : ''}Kiểm tra nhanh).`
+                : 'Bạn đã hoàn thành chỉ tiêu từ mới hôm nay.'
+          }</p>
+          <div class="flex flex-wrap gap-2 mt-4">
+            ${canContinue ? `<button type="button" id="lz-start" class="btn btn-primary btn-lg flex-1 min-w-[200px]">▶ Học tiếp (${nextBatch} từ)</button>` : ''}
+            ${canOverQuota ? `<button type="button" id="lz-start-extra" class="btn btn-primary btn-lg flex-1 min-w-[200px]">▶ Học thêm (${nextBatch} từ, vượt chỉ tiêu)</button>` : ''}
+            ${canOverQuota && learnedInLesson.length ? `<button type="button" id="lz-practice" class="btn btn-outline btn-lg">Ôn trước</button>` : ''}
+            ${prog.remaining === 0 ? `<button type="button" id="lz-next-lesson" class="btn btn-primary btn-lg flex-1">Chuyển sang bài tiếp theo →</button>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <h2 class="text-lg font-bold mt-6 mb-3">Luyện thêm <span class="text-sm font-normal opacity-60">(không làm đổi lịch ôn)</span></h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <a href="#learn/cards" class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow border border-base-300">
+          <div class="card-body p-4">
+            <div class="font-bold text-base">🗂 Lật thẻ</div>
+            <p class="text-sm opacity-70">Flashcard tự do cho bài đang học</p>
+          </div>
+        </a>
+        <a href="#learn/quiz" class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow border border-base-300">
+          <div class="card-body p-4">
+            <div class="font-bold text-base">📝 Kiểm tra</div>
+            <p class="text-sm opacity-70">Trắc nghiệm nghĩa hoặc gõ pinyin</p>
+          </div>
+        </a>
+        <a href="#learn/list" class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow border border-base-300">
+          <div class="card-body p-4">
+            <div class="font-bold text-base">📋 Danh sách từ</div>
+            <p class="text-sm opacity-70">${prog.total} từ của bài kèm trạng thái</p>
+          </div>
+        </a>
+      </div>`;
+  }
+
+  function render(param = '') {
+    if (isZh) renderZh(param);
+    else renderJa();
+  }
+
   function init() {
-    bindLessonChips(byId('l-chips'), 'learnLessons', render);
-    byId('l-np').addEventListener('change', (e) => { progress.updateConfig({ newPerDay: Number(e.target.value) }); render(); });
-    byId('l-go').addEventListener('click', () => Minna.views.session.start('learn'));
+    if (!isZh) {
+      bindLessonChips(byId('l-chips'), 'learnLessons', renderJa);
+      byId('l-np').addEventListener('change', (e) => { progress.updateConfig({ newPerDay: Number(e.target.value) }); renderJa(); });
+      byId('l-go').addEventListener('click', () => Minna.views.session.start('learn'));
+      return;
+    }
+
+    const wrap = byId('l-zh-wrap');
+    wrap.addEventListener('change', (e) => {
+      if (e.target.id === 'lz-level') {
+        const g = vocab.groups.find((x) => x.key === e.target.value);
+        if (g && g.lessons.length) {
+          const first = g.lessons.find((l) => learnflow.lessonProgress(l).remaining > 0) || g.lessons[0];
+          const set = new Set(progress.config.zhLessons || []);
+          set.add(first);
+          progress.updateConfig({ zhCurrent: first, zhLessons: [...set].sort((a, b) => a - b) });
+          renderZh(Minna.router.param);
+        }
+      } else if (e.target.id === 'lz-lesson') {
+        const l = Number(e.target.value);
+        const set = new Set(progress.config.zhLessons || []);
+        set.add(l);
+        progress.updateConfig({ zhCurrent: l, zhLessons: [...set].sort((a, b) => a - b) });
+        renderZh(Minna.router.param);
+      } else if (e.target.id === 'lz-chunk') {
+        progress.updateConfig({ zhChunk: Number(e.target.value) });
+        renderZh(Minna.router.param);
+      } else if (e.target.id === 'lz-qmode') {
+        progress.updateConfig({ zhQuizMode: e.target.value });
+      } else if (e.target.id === 'lz-np') {
+        progress.updateConfig({ newPerDay: Number(e.target.value) });
+        renderZh(Minna.router.param);
+      } else if (e.target.id === 'lz-write') {
+        progress.updateConfig({ zhWriteStep: e.target.checked });
+        renderZh(Minna.router.param);
+      }
+    });
+
+    wrap.addEventListener('click', (e) => {
+      const sayBtn = e.target.closest('[data-say-id]');
+      if (sayBtn) {
+        const w = vocab.byId[sayBtn.dataset.sayId];
+        if (w) speak(w);
+        return;
+      }
+      if (e.target.closest('#lz-cfg-btn')) {
+        cfgOpen = !cfgOpen;
+        const box = byId('lz-cfg');
+        if (box) box.hidden = !cfgOpen;
+        return;
+      }
+      if (e.target.closest('[data-go-learn]')) {
+        Minna.router.go('learn');
+        return;
+      }
+      if (e.target.closest('#lz-start')) {
+        Minna.views.session.start('guided', { lesson: learnflow.currentLesson(), ignoreQuota: false });
+        return;
+      }
+      if (e.target.closest('#lz-start-extra')) {
+        Minna.views.session.start('guided', { lesson: learnflow.currentLesson(), ignoreQuota: true });
+        return;
+      }
+      if (e.target.closest('#lz-practice')) {
+        const ids = vocab.wordsOf([learnflow.currentLesson()]).filter((w) => progress.cardOf(w.id)).map((w) => w.id);
+        if (ids.length) Minna.views.session.start('practice', ids);
+        return;
+      }
+      if (e.target.closest('#lz-next-lesson')) {
+        learnflow.advanceIfDone();
+        renderZh('');
+      }
+    });
   }
 
   Minna.views.learn = { init, render };
