@@ -17,7 +17,7 @@ function loadApp(initialStorage = {}) {
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
   for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-idmap.js', 'data/grammar.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js',
-    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js']) {
+    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return { Minna: ctx.Minna, store, ctx };
@@ -297,6 +297,57 @@ test('đổi ngôn ngữ tách khoá lưu và không làm đổi thẻ tiếng N
     JSON.stringify(appJa2.Minna.core.progress.cardOf(wordId)),
     JSON.stringify(pJa1.cardOf(wordId))
   );
+});
+
+test('cloud.js gộp/đẩy trường zh và chịu được payload cũ chưa có zh', () => {
+  const app = loadApp();
+  const { progress, cloud, vocab, srs } = app.Minna.core;
+  const jaWord = vocab.all[0].id;
+  progress.grade(jaWord, srs.Grade.EASY);
+
+  // 1. Payload cũ chỉ có tiếng Nhật (không có zh) không làm hỏng gì
+  const oldRemote = {
+    v: 2,
+    cards: { [vocab.all[1].id]: { iv: 5, ef: 2.5, r: 1, l: 0, due: '2030-01-01', t: 9999999999999 } },
+    log: {},
+    grammar: {},
+    config: { updatedAt: 0 },
+  };
+  cloud.applyRemotePayload(oldRemote);
+  assert.ok(progress.cardOf(jaWord));
+  assert.ok(progress.cardOf(vocab.all[1].id));
+  assert.strictEqual(app.store['mnn-app-zh'], undefined);
+
+  // 2. Payload mới có trường zh: gộp vào mnn-app-zh ngay cả khi đang ở ja
+  const withZh = {
+    v: 2,
+    cards: {},
+    log: {},
+    grammar: {},
+    config: { updatedAt: 0 },
+    zh: {
+      v: 2,
+      cards: { '1001:0:ni3hao3': { iv: 3, ef: 2.5, r: 1, l: 0, due: '2030-01-01', t: 500 } },
+      log: {},
+      grammar: {},
+      config: { updatedAt: 10 },
+    },
+  };
+  cloud.applyRemotePayload(withZh);
+  const zhStored = JSON.parse(app.store['mnn-app-zh']);
+  assert.strictEqual(zhStored.cards['1001:0:ni3hao3'].t, 500);
+
+  // 3. buildRemotePayload giữ cả hai ngôn ngữ
+  const pushedFromJa = cloud.buildRemotePayload();
+  assert.ok(pushedFromJa.cards[jaWord]);
+  assert.strictEqual(pushedFromJa.zh.cards['1001:0:ni3hao3'].t, 500);
+
+  // 4. Khi đang ở zh, đồng bộ vẫn giữ và đẩy đủ cả ja lẫn zh
+  app.Minna.core.lang.setCode('zh');
+  const appZh = loadApp(app.store);
+  const pushedFromZh = appZh.Minna.core.cloud.buildRemotePayload();
+  assert.ok(pushedFromZh.cards[jaWord]);
+  assert.strictEqual(pushedFromZh.zh.cards['1001:0:ni3hao3'].t, 500);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
