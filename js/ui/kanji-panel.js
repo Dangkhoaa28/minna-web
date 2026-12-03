@@ -152,6 +152,9 @@
       this.word = null;
       this.selected = 0;
       this.timer = null;
+      this.writer = null;
+      this.quizWriter = null;
+      this.currentChar = null;
       el.addEventListener('click', (e) => {
         const tab = e.target.closest('[data-kanji-index]');
         if (tab) {
@@ -159,6 +162,10 @@
           this.render();
         } else if (e.target.closest('[data-action="replay"]')) {
           this.animate();
+        } else if (e.target.closest('[data-action="hw-anim"]')) {
+          if (this.writer) this.writer.animateCharacter();
+        } else if (e.target.closest('[data-action="hw-quiz"]') || e.target.closest('[data-action="hw-retry"]')) {
+          this.startQuiz(this.currentChar);
         }
       });
     }
@@ -189,11 +196,16 @@
         <button class="btn ${i === this.selected ? 'btn-primary' : 'btn-outline'} jp" data-kanji-index="${i}" aria-pressed="${i === this.selected}" aria-label="Chữ ${esc(c)}">${esc(c)}</button>`).join('');
 
       if (isZh) {
+        this.currentChar = ch;
+        const hw = Minna.ui.hanziWriter;
+        const useHw = hw && hw.hasData(ch);
+        const wStat = Minna.core.progress && Minna.core.progress.writingOf && Minna.core.progress.writingOf(ch);
+        const etyLabel = { 'tuong-hinh': 'Tượng hình', 'hoi-y': 'Hội ý', 'hinh-thanh': 'Hình thanh' }[d.e] || '';
         this.el.innerHTML = `
           <h3 class="card-title text-base mb-2">${esc(this.title)}</h3>
           <div class="ktabs">${tabs}</div>
           <div class="ksvg">
-            ${strokeSvg(d.p, `Thứ tự nét chữ ${ch}`)}
+            ${useHw ? '<div class="hw-box" id="hw-preview"></div>' : strokeSvg(d.p, `Thứ tự nét chữ ${ch}`)}
             <div>
               <div class="hv">${esc(d.hv)}</div>
               <div class="kvi">${esc(d.vi)}</div>
@@ -202,10 +214,25 @@
               <p class="rd"><b>Số nét</b> ${d.p.length}</p>
             </div>
           </div>
-          <div class="mt-3"><button class="btn btn-sm btn-outline" data-action="replay">↻ Xem lại cách viết</button></div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${useHw
+              ? '<button class="btn btn-sm btn-outline" data-action="hw-anim">▶ Xem nét</button><button class="btn btn-sm btn-primary" data-action="hw-quiz">✍ Luyện viết</button>'
+              : '<button class="btn btn-sm btn-outline" data-action="replay">↻ Xem lại cách viết</button>'}
+          </div>
+          <div id="hw-quiz-wrap" class="mt-3" hidden>
+            <div class="hw-quiz-box" id="hw-quiz-box"></div>
+            <div class="text-center text-sm mt-2" id="hw-quiz-msg">Viết từng nét vào ô trên (sai 3 lần sẽ gợi ý).</div>
+          </div>
+          ${wStat ? `<p class="text-xs opacity-70 mt-2">Luyện viết: tốt nhất ${wStat.best}/${wStat.total} nét · đã tập ${wStat.n} lần</p>` : ''}
           <p class="mt-3 text-sm"><b>${esc(ch)}（${esc(d.hv)}）</b> – ${esc(d.vi)}${d.d ? ` · Cấu tạo: <span class="font-mono">${esc(d.d)}</span>` : ''}</p>
-          <div class="ranim-src mt-2">Thứ tự nét & bộ thủ: MakeMeAHanzi (Arphic / LGPL)</div>`;
-        this.animate();
+          ${d.s ? `<div class="alert mt-2 text-sm"><span><b>💡 Cách nhớ${etyLabel ? ` (${esc(etyLabel)})` : ''}:</b> ${esc(d.s)}</span></div>` : ''}
+          <div class="ranim-src mt-2">Thứ tự nét & bộ thủ: MakeMeAHanzi / Hanzi Writer (Arphic PL / LGPL)</div>`;
+        if (useHw) {
+          this.writer = hw.create(this.el.querySelector('#hw-preview'), ch, 150);
+          if (this.writer) this.writer.animateCharacter();
+        } else {
+          this.animate();
+        }
         return;
       }
 
@@ -250,6 +277,25 @@
     animate() {
       clearTimeout(this.timer);
       animateStrokes(this.el.querySelector('svg'), (t) => { this.timer = t; });
+    }
+
+    /** Mở ô luyện viết HanziWriter và chấm từng nét. */
+    startQuiz(ch) {
+      const hw = Minna.ui.hanziWriter;
+      const wrap = this.el.querySelector('#hw-quiz-wrap');
+      const box = this.el.querySelector('#hw-quiz-box');
+      const msg = this.el.querySelector('#hw-quiz-msg');
+      if (!hw || !hw.hasData(ch) || !wrap || !box || !msg) return;
+      wrap.hidden = false;
+      msg.innerHTML = 'Viết từng nét theo thứ tự vào ô trên (sai 3 lần sẽ gợi ý).';
+      this.quizWriter = hw.create(box, ch, Math.max(160, Math.min(220, box.clientWidth || 200)));
+      hw.startQuiz(this.quizWriter, ch, ({ correct, total }) => {
+        if (Minna.core.progress && Minna.core.progress.recordWriting) {
+          Minna.core.progress.recordWriting(ch, correct, total);
+        }
+        msg.innerHTML = `<span class="font-semibold text-success">Đúng ${correct}/${total} nét!</span>
+          <button class="btn btn-xs btn-outline ml-2" data-action="hw-retry">Viết lại</button>`;
+      });
     }
   }
 
