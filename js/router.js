@@ -9,8 +9,20 @@
   function resolve() {
     let name = (location.hash || '').slice(1) || DEFAULT_VIEW;
     if (!VIEWS.includes(name)) name = DEFAULT_VIEW;
+    if (Minna.core.lang && !Minna.core.lang.isViewEnabled(name)) name = DEFAULT_VIEW;
     if (name === 'session' && !Minna.views.session.isActive()) name = DEFAULT_VIEW;
     return name;
+  }
+
+  function applyNavVisibility() {
+    const lang = Minna.core.lang;
+    if (!lang) return;
+    document.querySelectorAll('nav a[data-view]').forEach((a) => {
+      const enabled = lang.isViewEnabled(a.dataset.view);
+      const target = a.closest('li') || a;
+      target.hidden = !enabled;
+      target.classList.toggle('hidden', !enabled);
+    });
   }
 
   function show() {
@@ -34,6 +46,7 @@
   }
 
   function start() {
+    applyNavVisibility();
     window.addEventListener('hashchange', show);
     show();
   }
