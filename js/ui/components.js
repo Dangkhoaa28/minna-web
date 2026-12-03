@@ -197,14 +197,20 @@
     return (e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey;
   }
 
-  /** Đọc cách đọc tiếng Nhật bằng giọng của trình duyệt. */
+  /** Đọc từ bằng giọng của trình duyệt theo ngôn ngữ đang chọn. */
   function speak(word) {
     if (!word || !('speechSynthesis' in window)) return;
-    const text = (word.reading || '').replace(/\[[^\]]*\]|[～－]/g, '');
+    const { lang } = Minna.core;
+    const speechLang = (lang && lang.current().speechLang) || 'ja-JP';
+    const raw = lang && lang.getCode() === 'zh'
+      ? (word.kanji || word.reading || '')
+      : (word.reading || '');
+    const text = raw.replace(/\[[^\]]*\]|[～－]/g, '');
+    if (!text) return;
     try {
       speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'ja-JP';
+      utterance.lang = speechLang;
       utterance.rate = 0.9;
       speechSynthesis.speak(utterance);
     } catch (err) {
