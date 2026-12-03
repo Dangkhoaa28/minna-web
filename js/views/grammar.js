@@ -27,13 +27,14 @@
   /* ---------- danh sách ---------- */
 
   function render(param = '') {
+    const activeParam = param || (Minna.router && Minna.router.current === 'grammar' ? Minna.router.param : '');
     const gTabs = byId('g-tabs');
     const lHost = byId('g-listen-host');
     const liInner = byId('li-inner');
     const vListen = byId('v-listen');
     if (isZh && gTabs) {
       gTabs.hidden = false;
-      const onListen = param === 'listen';
+      const onListen = activeParam === 'listen';
       gTabs.querySelectorAll('[data-gtab]').forEach((t) => {
         const on = (t.dataset.gtab === 'listen') === onListen;
         t.classList.toggle('tab-active', on);
@@ -52,7 +53,6 @@
       byId('g-browse').hidden = !!quiz;
     }
     if (quiz) return;
-    const activeParam = param || (Minna.router && Minna.router.current === 'grammar' ? Minna.router.param : '');
     const targetLesson = (isZh && activeParam && /^\d+$/.test(activeParam))
       ? Number(activeParam)
       : (isZh && Minna.core.learnflow && !activeParam && !progress.config._gramManual ? Minna.core.learnflow.currentLesson() : null);

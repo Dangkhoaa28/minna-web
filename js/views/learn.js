@@ -122,7 +122,8 @@
         </div>
       </div>`;
 
-    const [tool, toolParam = ''] = String(param || '').split('/');
+    const activeParam = param || (Minna.router && Minna.router.current === 'learn' ? Minna.router.param : '');
+    const [tool, toolParam = ''] = String(activeParam).split('/');
     if (tool === 'cards' || tool === 'quiz' || tool === 'list') {
       const titles = { cards: 'Lật thẻ', quiz: 'Kiểm tra', list: 'Danh sách từ' };
       wrap.innerHTML = `

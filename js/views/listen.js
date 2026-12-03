@@ -401,7 +401,7 @@
         if (box && (!had || voices.length !== had)) box.innerHTML = voiceHtml();
       });
     }
-    window.addEventListener('hashchange', () => { if (location.hash !== '#listen') stop(); });
+    window.addEventListener('hashchange', () => { if (location.hash !== '#listen' && location.hash !== '#grammar/listen') stop(); });
 
     const root = byId('li-inner');
     root.addEventListener('click', (e) => {

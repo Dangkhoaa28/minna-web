@@ -57,13 +57,14 @@
   /* ---------- duyệt danh sách ---------- */
 
   function render(param = '') {
+    const activeParam = param || (Minna.router && Minna.router.current === 'kanji' ? Minna.router.param : '');
     const kTabs = byId('k-tabs');
     const rHost = byId('k-radicals-host');
     const rBrowse = byId('r-browse');
     const vRad = byId('v-radicals');
     if (isZh && kTabs) {
       kTabs.hidden = false;
-      const onRad = param === 'radicals' || String(param).startsWith('radicals/');
+      const onRad = activeParam === 'radicals' || String(activeParam).startsWith('radicals/');
       kTabs.querySelectorAll('[data-ktab]').forEach((t) => {
         const on = (t.dataset.ktab === 'radicals') === onRad;
         t.classList.toggle('tab-active', on);

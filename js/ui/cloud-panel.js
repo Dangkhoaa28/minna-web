@@ -85,7 +85,7 @@
     cloud.onStatus((status) => {
       render(status);
       // Dữ liệu vừa tải về có thể làm thay đổi các con số trên trang đang mở.
-      if (status.state === State.SYNCED && Minna.router.current !== 'session') Minna.views[Minna.router.current].render();
+      if (status.state === State.SYNCED && Minna.router.current !== 'session') Minna.views[Minna.router.current].render(Minna.router.param);
     });
     render();
   }
