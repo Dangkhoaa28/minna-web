@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -367,15 +367,18 @@ test('pinyin.js nhận dấu thanh, số thanh và không dấu; từ chối sai
   assert.strictEqual(pinyin.matches('', 'nǐhǎo'), false);
 });
 
-test('chế độ tiếng Trung nạp đủ 300 từ HSK 1, chia 15 bài + bổ sung và mặc định chọn bài 1001', () => {
+test('chế độ tiếng Trung nạp đủ 300 từ HSK 1 và 200 từ HSK 2, mặc định chọn bài 1001', () => {
   const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
   const { vocab, progress } = Minna.core;
-  assert.strictEqual(vocab.all.length, 300);
-  assert.strictEqual(vocab.groups.length, 1);
+  assert.strictEqual(vocab.all.length, 500);
+  assert.strictEqual(vocab.groups.length, 2);
   assert.strictEqual(vocab.groups[0].key, 'hsk1');
-  assert.strictEqual(vocab.groups[0].name, 'HSK 1');
+  assert.strictEqual(vocab.groups[1].key, 'hsk2');
+  assert.strictEqual(vocab.groups[1].lessons.length, 19);
   assert.strictEqual(vocab.label(1001), 'Bài 1');
   assert.strictEqual(vocab.label(1016), 'Bổ sung 1');
+  assert.strictEqual(vocab.label(2001), 'Bài 1');
+  assert.strictEqual(vocab.label(2016), 'Bổ sung 1');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(progress.config.learnLessons)), [1001]);
   assert.strictEqual(progress.config.lessonLevel, 'hsk1');
   for (const w of vocab.all) {
