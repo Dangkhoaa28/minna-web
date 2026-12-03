@@ -52,7 +52,15 @@
       byId('g-browse').hidden = !!quiz;
     }
     if (quiz) return;
-    if (isZh && Minna.core.learnflow && !param) {
+    if (isZh && param && /^\d+$/.test(param)) {
+      const cur = Number(param);
+      const lv = Math.floor(cur / 1000);
+      const num = cur % 1000;
+      const gKey = `hsk${lv}-${num}`;
+      if (grammar.byGroup[gKey]) {
+        progress.updateConfig({ grammarSet: `hsk${lv}`, grammarGroup: gKey });
+      }
+    } else if (isZh && Minna.core.learnflow && !param) {
       const cur = Minna.core.learnflow.currentLesson();
       if (cur && cur < 4000) {
         const lv = Math.floor(cur / 1000);

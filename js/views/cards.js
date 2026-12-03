@@ -8,8 +8,9 @@
   const { Status } = progress;
   const isZh = lang && lang.getCode() === 'zh';
 
+  let paramLesson = null;
   const activeLessons = () => (isZh && learnflow
-    ? [learnflow.currentLesson()].filter(Boolean)
+    ? [paramLesson || learnflow.currentLesson()].filter(Boolean)
     : progress.config.cardLessons);
 
   const STATUS_LABEL = { [Status.KNOWN]: 'Đã thuộc', [Status.LEARNING]: 'Đang học', [Status.NEW]: 'Chưa học' };
@@ -112,7 +113,8 @@
     }
   }
 
-  function render() {
+  function render(param = '') {
+    paramLesson = isZh && param && /^\d+$/.test(param) ? Number(param) : null;
     byId('c-onlyU').checked = progress.config.cardsOnlyUnknown;
     byId('c-rev').checked = progress.config.cardsReverse;
     rebuild(true);

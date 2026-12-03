@@ -186,8 +186,8 @@
       <div class="flex flex-wrap justify-center gap-2 mt-3">
         ${hasMore ? `<button class="btn btn-primary" data-gfin="next-chunk">Học tiếp nhóm sau (${g.nextChunk.length} từ)</button>` : ''}
         <button class="btn ${hasMore ? 'btn-outline' : 'btn-primary'}" data-gfin="learn">Về trang Học</button>
-        <button class="btn btn-outline" data-gfin="grammar">Ngữ pháp bài này</button>
-        <button class="btn btn-outline" data-gfin="cards">Lật thẻ bài này</button>
+        <button class="btn btn-outline" data-gfin="grammar" data-lesson="${g.lesson}">Ngữ pháp bài này</button>
+        <button class="btn btn-outline" data-gfin="cards" data-lesson="${g.lesson}">Lật thẻ bài này</button>
       </div>`);
     byId('s-btns').innerHTML = '';
     kanjiPanel.show(null);
@@ -498,8 +498,9 @@
           return;
         }
         session = null;
-        if (dest === 'grammar') Minna.router.go('grammar');
-        else if (dest === 'cards') Minna.router.go('learn', 'cards');
+        const lessonParam = gfin.dataset.lesson || '';
+        if (dest === 'grammar') Minna.router.go('grammar', lessonParam);
+        else if (dest === 'cards') Minna.router.go('learn', lessonParam ? `cards/${lessonParam}` : 'cards');
         else Minna.router.go('learn');
         return;
       }

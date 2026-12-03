@@ -687,4 +687,18 @@ test('Gói ngôn ngữ zh không còn chuỗi giao diện nào chứa "kanji" (S
   }
 });
 
+test('SC-001: học xong bài 1 vẫn mở ngữ pháp/lật thẻ đúng bài 1 qua tham số router', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  ctx.location = { hash: '' };
+  Minna.views = {};
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/router.js'), 'utf8'), ctx, { filename: 'js/router.js' });
+  const { vocab, progress, learnflow, srs } = Minna.core;
+
+  for (const w of vocab.wordsOf([1001])) progress.grade(w.id, srs.Grade.GOOD);
+  const finishedLesson = 1001;
+  assert.strictEqual(learnflow.advanceIfDone(), 1002);
+  assert.deepStrictEqual({ ...Minna.router.resolve(`#grammar/${finishedLesson}`) }, { name: 'grammar', param: '1001' });
+  assert.deepStrictEqual({ ...Minna.router.resolve(`#learn/cards/${finishedLesson}`) }, { name: 'learn', param: 'cards/1001' });
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

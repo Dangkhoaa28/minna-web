@@ -118,26 +118,27 @@
         </div>
       </div>`;
 
-    if (param === 'cards' || param === 'quiz' || param === 'list') {
+    const [tool, toolParam = ''] = String(param || '').split('/');
+    if (tool === 'cards' || tool === 'quiz' || tool === 'list') {
       const titles = { cards: 'Lật thẻ', quiz: 'Kiểm tra', list: 'Danh sách từ' };
       wrap.innerHTML = `
         ${topBar}
         <div class="flex items-center gap-2 mb-4">
           <button type="button" class="btn btn-sm btn-ghost" data-go-learn>← Quay lại lộ trình Học</button>
-          <span class="font-bold text-lg">${titles[param]}</span>
+          <span class="font-bold text-lg">${titles[tool]}</span>
         </div>
         <div id="lz-sub"></div>`;
       const sub = byId('lz-sub');
-      if (param === 'cards') {
+      if (tool === 'cards') {
         const cInner = byId('c-inner');
         if (cInner) sub.appendChild(cInner);
-        Minna.views.cards.render();
-      } else if (param === 'quiz') {
+        Minna.views.cards.render(toolParam);
+      } else if (tool === 'quiz') {
         const qInner = byId('q-inner');
         if (qInner) sub.appendChild(qInner);
         Minna.views.quiz.render();
       } else {
-        sub.innerHTML = renderListTool(lesson);
+        sub.innerHTML = renderListTool(toolParam && /^\d+$/.test(toolParam) ? Number(toolParam) : lesson);
       }
       return;
     }
