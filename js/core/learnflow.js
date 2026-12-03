@@ -79,14 +79,28 @@
     return out;
   }
 
-  /** Tạo thẻ ôn k: cho các chữ mới trong từ; trả về danh sách chữ vừa thêm. */
+  /** Tạo thẻ ôn k: cho các chữ mới trong từ đã học khi zhAutoChars bật; trả về danh sách chữ vừa thêm. */
   function addCharCards(word) {
+    if (!progress.config.zhAutoChars) return [];
+    if (!word || progress.statusOf(word.id) === Status.NEW) return [];
     const added = [];
     for (const ch of newCharsOf(word)) {
       const id = progress.kanjiId(ch);
       if (!progress.cardOf(id)) {
         progress.grade(id, Grade.GOOD);
         added.push(ch);
+      }
+    }
+    return added;
+  }
+
+  /** Bổ sung thẻ ôn chữ Hán cho các từ đã học trước đó (khi người dùng bật zhAutoChars). */
+  function backfillLearnedChars() {
+    if (!progress.config.zhAutoChars) return [];
+    const added = [];
+    for (const w of vocab.all) {
+      if (progress.statusOf(w.id) !== Status.NEW) {
+        added.push(...addCharCards(w));
       }
     }
     return added;
@@ -100,5 +114,6 @@
     firstGrade,
     newCharsOf,
     addCharCards,
+    backfillLearnedChars,
   };
 })(window.Minna);

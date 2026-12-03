@@ -8,10 +8,10 @@ Mỗi lỗi commit riêng, tiếng Việt (fix:/style:/test:/docs:). KHÔNG push
 - [x] T002 [US1] Test SC-001
 
 ## Lỗi 2: Chữ Hán vào ôn tập theo công tắc (US2)
-- [ ] T003 [US2] `progress.js`: `zhAutoChars` (mặc định false), tăng `SCHEMA_VERSION`, bước chuyển; hàng ôn zh bỏ `k:` khi tắt
-- [ ] T004 [US2] `learnflow.js` + `session.js`: chỉ tạo thẻ chữ khi bật, chỉ chữ của từ đã học; lần bật đầu bổ sung cho từ đã học trước đó
-- [ ] T005 [US2] `learn.js`: công tắc trong ⚙; màn tóm tắt không nói "chữ mới vào ôn tập" khi tắt
-- [ ] T006 [US2] Test SC-002; ghi chú vào spec 003 (FR-006 đã đổi)
+- [x] T003 [US2] `progress.js`: `zhAutoChars` (mặc định false), tăng `SCHEMA_VERSION`, bước chuyển; hàng ôn zh bỏ `k:` khi tắt
+- [x] T004 [US2] `learnflow.js` + `session.js`: chỉ tạo thẻ chữ khi bật, chỉ chữ của từ đã học; lần bật đầu bổ sung cho từ đã học trước đó
+- [x] T005 [US2] `learn.js`: công tắc trong ⚙; màn tóm tắt không nói "chữ mới vào ôn tập" khi tắt
+- [x] T006 [US2] Test SC-002; ghi chú vào spec 003 (FR-006 đã đổi)
 
 ## Lỗi 3: Văng ra khỏi phiên (US3) ⚠ báo cáo trước
 - [ ] T007 [US3] Thử tái hiện các nguyên nhân a–d (và tìm thêm), viết `specs/004-chinese-learn-fixes/bao-cao-loi-3.md`, gửi chủ dự án. **DỪNG, đợi đồng ý**

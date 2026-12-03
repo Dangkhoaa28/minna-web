@@ -182,7 +182,7 @@
     byId('s-stage').innerHTML = emptyState(`
       <div class="text-4xl mb-2">🎉</div>
       <h2 class="card-title text-2xl">${hasMore ? `Xong nhóm ${g.chunkNum}/${g.totalChunks}!` : 'Đã hoàn thành!'}</h2>
-      <p class="opacity-80">Đã học <b>${g.totalWords}</b> từ mới · thêm <b>${g.totalNewChars}</b> chữ Hán vào hàng ôn · ${g.totalWrong} lượt trả lời sai.</p>
+      <p class="opacity-80">Đã học <b>${g.totalWords}</b> từ mới${g.totalNewChars > 0 ? ` · thêm <b>${g.totalNewChars}</b> chữ Hán vào hàng ôn` : ''} · ${g.totalWrong} lượt trả lời sai.</p>
       <div class="flex flex-wrap justify-center gap-2 mt-3">
         ${hasMore ? `<button class="btn btn-primary" data-gfin="next-chunk">Học tiếp nhóm sau (${g.nextChunk.length} từ)</button>` : ''}
         <button class="btn ${hasMore ? 'btn-outline' : 'btn-primary'}" data-gfin="learn">Về trang Học</button>

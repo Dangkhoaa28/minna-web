@@ -115,6 +115,10 @@
             <input type="checkbox" id="lz-write" class="toggle toggle-sm toggle-primary" ${cfg.zhWriteStep !== false ? 'checked' : ''}>
             <span>Bước viết chữ mới</span>
           </label>
+          <label class="flex items-center gap-2 cursor-pointer sm:col-span-2 lg:col-span-4">
+            <input type="checkbox" id="lz-autochars" class="toggle toggle-sm toggle-primary" ${cfg.zhAutoChars ? 'checked' : ''}>
+            <span>Thêm chữ Hán vào ôn tập <span class="opacity-60">(chỉ từ đã học)</span></span>
+          </label>
         </div>
       </div>`;
 
@@ -244,6 +248,10 @@
       } else if (e.target.id === 'lz-write') {
         progress.updateConfig({ zhWriteStep: e.target.checked });
         renderZh(Minna.router.param);
+      } else if (e.target.id === 'lz-autochars') {
+        progress.updateConfig({ zhAutoChars: e.target.checked });
+        if (e.target.checked) learnflow.backfillLearnedChars();
+        Minna.views.review.updateBadge();
       }
     });
 

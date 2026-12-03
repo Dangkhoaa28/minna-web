@@ -11,7 +11,7 @@
   const STORAGE_KEY = (lang && lang.current().storageKey) || 'mnn-app';
   const LEGACY_KNOWN_KEY = 'mnn-known';
   const LEGACY_SELECTION_KEY = 'mnn-sel';
-  const SCHEMA_VERSION = 4; // 4: gộp cấu hình bài và tuỳ chọn học tiếng Trung (zhLessons, zhCurrent, zhChunk, zhWriteStep, zhQuizMode)
+  const SCHEMA_VERSION = 5; // 5: thêm zhAutoChars (mặc định false: chỉ thêm chữ Hán vào ôn tập khi bật)
 
   /** Trạng thái của một từ. */
   const Status = Object.freeze({ NEW: 'new', LEARNING: 'learn', KNOWN: 'known' });
@@ -43,6 +43,7 @@
         zhChunk: 5,
         zhWriteStep: true,
         zhQuizMode: 'mix',
+        zhAutoChars: false,
       } : {}),
     };
   }
@@ -173,7 +174,13 @@
 
   /** Các từ đến hạn ôn (hạn <= hôm nay; từ vừa quên thì đủ 4 giờ), hạn sớm nhất trước. */
   const isReviewableId = (id) => Boolean(
-    vocab.byId[id] || (LANG_CODE === 'zh' && id.startsWith('k:') && window.HANZI_ZH && window.HANZI_ZH[id.slice(2)])
+    vocab.byId[id] || (
+      LANG_CODE === 'zh' &&
+      state.config.zhAutoChars &&
+      id.startsWith('k:') &&
+      window.HANZI_ZH &&
+      window.HANZI_ZH[id.slice(2)]
+    )
   );
 
   function dueIds() {

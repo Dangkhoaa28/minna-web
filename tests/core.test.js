@@ -58,7 +58,7 @@ test('từ N3/N2 xếp theo độ phổ biến; tiến độ cũ (xếp あい�
   const idea = vocab.all.find((w) => w.lesson > 200 && w.reading === 'アイデア');
   assert.strictEqual(progress.cardOf(idea.id).t, 5);
   const saved = JSON.parse(store['mnn-app']);
-  assert.strictEqual(saved.v, 4);
+  assert.strictEqual(saved.v, 5);
   assert.deepStrictEqual(saved.config.learnLessons, [101]);
   assert.deepStrictEqual(saved.config.quizLessons, [25]);
   // Bản cũ trên máy chủ (v1) gộp vào cũng được chuyển mã.
@@ -475,7 +475,7 @@ test('progress.js lưu kết quả luyện viết chữ Hán và chuyển dữ l
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV2) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 4);
+  assert.strictEqual(saved.v, 5);
   assert.deepStrictEqual(saved.writing, {});
 
   progress.recordWriting('好', 4, 6);
@@ -585,7 +585,7 @@ test('progress.js v4 gộp 3 danh sách bài cũ thành zhLessons và giữ nguy
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV3) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 4);
+  assert.strictEqual(saved.v, 5);
   assert.deepStrictEqual(saved.config.zhLessons, [1001, 1002, 1003, 1004]);
   assert.strictEqual(saved.config.zhCurrent, null);
   assert.strictEqual(saved.config.zhChunk, 5);
@@ -618,6 +618,7 @@ test('learnflow: 1 từ có 2 chữ mới tạo 1 thẻ từ + 2 thẻ chữ và
   const newChars = learnflow.newCharsOf(word);
   assert.strictEqual(newChars.length, 2);
 
+  progress.updateConfig({ zhAutoChars: true });
   progress.grade(word.id, learnflow.firstGrade({ firstTry: true }));
   const added = learnflow.addCharCards(word);
   assert.strictEqual(added.length, 2);
@@ -667,7 +668,7 @@ test('progress.dueIds/schedule ở zh gộp từ + k:, lọc bỏ r: nhưng vẫ
     grammar: {},
     listen: {},
     writing: {},
-    config: { updatedAt: 1 },
+    config: { updatedAt: 1, zhAutoChars: true },
   };
   const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(saved) });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
@@ -699,6 +700,39 @@ test('SC-001: học xong bài 1 vẫn mở ngữ pháp/lật thẻ đúng bài 1
   assert.strictEqual(learnflow.advanceIfDone(), 1002);
   assert.deepStrictEqual({ ...Minna.router.resolve(`#grammar/${finishedLesson}`) }, { name: 'grammar', param: '1001' });
   assert.deepStrictEqual({ ...Minna.router.resolve(`#learn/cards/${finishedLesson}`) }, { name: 'learn', param: 'cards/1001' });
+});
+
+test('SC-002: zhAutoChars tắt (mặc định) chỉ ôn từ đã học; bật mới thêm chữ của từ đã học', () => {
+  const { ctx, Minna } = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({
+      v: 5,
+      cards: { 'k:好': { iv: 1, due: '2020-01-01', t: 1 } },
+      log: {}, grammar: {}, listen: {}, writing: {},
+      config: { updatedAt: 1, zhAutoChars: false },
+    }),
+  });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
+  const { vocab, progress, learnflow, srs } = Minna.core;
+  assert.strictEqual(progress.config.zhAutoChars, false);
+  // Thẻ k:好 có sẵn không bị xoá nhưng bị ẩn khỏi hàng ôn khi công tắc tắt.
+  assert.ok(progress.cardOf('k:好'));
+  assert.ok(!progress.dueIds().includes('k:好'));
+
+  const fiveWords = vocab.wordsOf([1001]).slice(0, 5);
+  for (const w of fiveWords) {
+    progress.grade(w.id, srs.Grade.GOOD);
+    assert.strictEqual(learnflow.addCharCards(w).length, 0);
+  }
+  const charIdsAfterOff = progress.schedule().filter((x) => progress.isKanjiId(x.id));
+  assert.strictEqual(charIdsAfterOff.length, 0);
+
+  // Bật công tắc: k:好 hiện lại và chỉ thêm chữ của 5 từ đã học.
+  progress.updateConfig({ zhAutoChars: true });
+  learnflow.backfillLearnedChars();
+  assert.ok(progress.dueIds().includes('k:好'));
+  const expectedChars = new Set(fiveWords.flatMap((w) => [...(w.kanji || '')].filter((c) => ctx.HANZI_ZH[c])));
+  for (const ch of expectedChars) assert.ok(progress.cardOf(progress.kanjiId(ch)));
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
