@@ -218,7 +218,9 @@ Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang c
 - **Từ vựng (`data/vocab-zh-hsk1.js`)**: đủ 300 từ HSK 1 theo đại cương HSK 3.0 (bản 2025), chia thành 15 bài theo chủ đề giáo trình HSK Standard Course 1 và 6 phần *HSK 1 bổ sung*.
 - **Kiểm tra gõ pinyin (`js/core/pinyin.js`)**: chấp nhận cả pinyin có dấu (`nǐhǎo`), số thanh (`ni3hao3`) và không dấu (`nihao`).
 - **Phát âm**: đọc bằng giọng `zh-CN` của trình duyệt.
+- **Chữ Hán (`data/hanzi-zh.js`)**: 248 chữ Hán giản thể trong HSK 1 kèm pinyin, âm Hán Việt, nghĩa, bộ thủ và hoạt hình thứ tự nét.
 - **Nguồn dữ liệu & giấy phép**:
   - Danh sách 300 từ HSK 1 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
   - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (giấy phép MIT); 18 từ thiếu được điền tay và đối chiếu với CC-CEDICT.
+  - Thứ tự nét & bộ thủ chữ Hán giản thể: [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) (giấy phép Arphic Public License / LGPL, xem `vendor/makemeahanzi-LICENSE.txt`). Sinh lại bằng `python tools/hsk/build-hanzi.py`.
   - Nghĩa tiếng Việt và cách phân bổ 15 bài + bổ sung: soạn lại để tự học, không chép nội dung sách bản quyền. Sinh lại bằng `python tools/hsk/build-hsk1.py`.

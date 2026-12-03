@@ -34,10 +34,10 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 ## Giai đoạn 3: Ô chữ Hán (bước 3)
 
-- [ ] T019 [P] [US3] Kiểm tra giấy phép Hanzi Writer và dữ liệu nét; chép vào `vendor/`
-- [ ] T020 [P] [US3] `data/zh/hanzi.js`: Hán Việt, pinyin, nghĩa, thành phần cho chữ HSK 1
-- [ ] T021 [US3] Câu chuyện nhớ cho từng chữ HSK 1
-- [ ] T022 [US3] `ui/kanji-panel.js` + `views/kanji.js`: chế độ "Chữ Hán" cho `zh`
+- [x] T019 [P] [US3] Kiểm tra giấy phép Hanzi Writer và dữ liệu nét; chép vào `vendor/`
+- [x] T020 [P] [US3] `data/zh/hanzi.js`: Hán Việt, pinyin, nghĩa, thành phần cho chữ HSK 1
+- [x] T021 [US3] Câu chuyện nhớ cho từng chữ HSK 1
+- [x] T022 [US3] `ui/kanji-panel.js` + `views/kanji.js`: chế độ "Chữ Hán" cho `zh`
 
 ## Giai đoạn 4: Ngữ pháp HSK 1 (bước 4)
 
