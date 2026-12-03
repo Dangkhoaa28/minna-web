@@ -403,6 +403,8 @@ test('data/hanzi-zh.js đủ 655 chữ Hán HSK 1–3 kèm pinyin, Hán Việt, 
   for (const ch of expectedChars) {
     const d = H[ch];
     assert.ok(d && d.hv && d.vi && d.py && d.rad && [1, 2, 3].includes(d.lv) && Array.isArray(d.p) && d.p.length > 0, ch);
+    assert.ok(typeof d.s === 'string' && d.s.length > 0, `${ch}: thiếu Cách nhớ s`);
+    assert.ok(['tuong-hinh', 'hoi-y', 'hinh-thanh'].includes(d.e), `${ch}: loại cấu tạo e không hợp lệ`);
   }
 });
 
