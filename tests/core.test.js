@@ -679,4 +679,12 @@ test('progress.dueIds/schedule ở zh gộp từ + k:, lọc bỏ r: nhưng vẫ
   assert.ok(progress.cardOf('r:9'), 'Thẻ bộ thủ cũ vẫn được giữ');
 });
 
+test('Gói ngôn ngữ zh không còn chuỗi giao diện nào chứa "kanji" (SC-005)', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const ui = Minna.core.lang.PACKAGES.zh.ui;
+  for (const [k, v] of Object.entries(ui)) {
+    assert.ok(!/kanji/i.test(v), `Khóa ui.${k} của zh vẫn chứa "kanji": ${v}`);
+  }
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

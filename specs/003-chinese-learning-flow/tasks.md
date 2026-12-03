@@ -41,8 +41,8 @@ Mỗi việc một commit nhỏ tiếng Việt. KHÔNG push. Chỉ implement khi
 
 ## Giai đoạn 6: Sửa lỗi hiển thị (US6)
 
-- [ ] T021 [US6] Rà mọi chuỗi "kanji" trong `js/` và `index.html`, đưa qua `lang.t()`; test quét chuỗi zh (SC-005)
-- [ ] T022 [P] [US6] `css/kanji.css` (+ `js/ui/hanzi-writer.js` nếu cần): lưới 田 rõ ràng ở ô nét và ô luyện viết, cả theme sáng và tối
+- [x] T021 [US6] Rà mọi chuỗi "kanji" trong `js/` và `index.html`, đưa qua `lang.t()`; test quét chuỗi zh (SC-005)
+- [x] T022 [P] [US6] `css/kanji.css` (+ `js/ui/hanzi-writer.js` nếu cần): lưới 田 rõ ràng ở ô nét và ô luyện viết, cả theme sáng và tối
 
 ## Giai đoạn 7: Hoàn thiện
 
