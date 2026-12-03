@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-idmap.js', 'data/grammar.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -398,6 +398,23 @@ test('data/hanzi-zh.js đủ 248 chữ Hán HSK 1 kèm pinyin, Hán Việt, bộ
   for (const ch of expectedChars) {
     const d = H[ch];
     assert.ok(d && d.hv && d.vi && d.py && d.rad && d.lv === 1 && Array.isArray(d.p) && d.p.length > 0, ch);
+  }
+});
+
+test('chế độ tiếng Trung nạp đủ ngữ pháp HSK 1 (15 bài, mỗi mẫu 2–3 ví dụ có pinyin)', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { grammar, progress } = Minna.core;
+  assert.strictEqual(grammar.sets.hsk1.length, 15);
+  assert.strictEqual(progress.config.grammarSet, 'hsk1');
+  assert.strictEqual(progress.config.grammarGroup, 'hsk1-1');
+  assert.ok(grammar.all.length >= 28);
+  for (const item of grammar.all) {
+    assert.ok(item.pattern && item.meaning && item.form, item.id);
+    assert.ok(item.examples.length >= 2 && item.examples.length <= 3, item.id);
+    for (const ex of item.examples) {
+      assert.strictEqual(ex.length, 3, item.id);
+      assert.ok(ex[0] && ex[1] && ex[2], item.id);
+    }
   }
 });
 
