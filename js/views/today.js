@@ -247,7 +247,7 @@
       if (e.target.closest('[data-say-ex]') && g.examples[0]) speak({ kanji: g.examples[0][0], reading: g.examples[0][0] });
       else if (e.target.closest('[data-gram-mark]')) { progress.setGrammarKnown(g.id, !progress.grammarKnown(g.id)); renderGrammarOfDay(); }
       else if (e.target.closest('[data-gram-open]')) {
-        progress.updateConfig({ grammarSet: grammar.byGroup[g.group].set, grammarGroup: g.group });
+        progress.updateConfig({ grammarSet: grammar.byGroup[g.group].set, grammarGroup: g.group, ...(isZh ? { _gramManual: true } : {}) });
         Minna.router.go('grammar');
       }
     });

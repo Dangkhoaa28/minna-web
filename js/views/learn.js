@@ -230,14 +230,18 @@
           const set = new Set(progress.config.zhLessons || []);
           set.add(first);
           progress.updateConfig({ zhCurrent: first, zhLessons: [...set].sort((a, b) => a - b) });
-          renderZh(Minna.router.param);
+          const curTool = String(Minna.router.param || '').split('/')[0];
+          if (curTool && Minna.router.param !== curTool) history.replaceState(null, '', `#learn/${curTool}`);
+          renderZh(curTool);
         }
       } else if (e.target.id === 'lz-lesson') {
         const l = Number(e.target.value);
         const set = new Set(progress.config.zhLessons || []);
         set.add(l);
         progress.updateConfig({ zhCurrent: l, zhLessons: [...set].sort((a, b) => a - b) });
-        renderZh(Minna.router.param);
+        const curTool = String(Minna.router.param || '').split('/')[0];
+        if (curTool && Minna.router.param !== curTool) history.replaceState(null, '', `#learn/${curTool}`);
+        renderZh(curTool);
       } else if (e.target.id === 'lz-chunk') {
         progress.updateConfig({ zhChunk: Number(e.target.value) });
         renderZh(Minna.router.param);
