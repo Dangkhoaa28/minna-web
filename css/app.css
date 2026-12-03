@@ -495,6 +495,11 @@ body {
 /* Trang Học lộ trình tiếng Trung */
 .lz-topbar { align-items: center; }
 .lz-hero { max-width: 720px; }
+.hanzi-char-btn {
+  background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer;
+  border-bottom: 1px dashed color-mix(in oklab, currentColor 35%, transparent);
+}
+.hanzi-char-btn:hover { color: var(--color-primary); border-bottom-color: var(--color-primary); }
 @media (max-width: 640px) {
   .lz-topbar .select { font-size: .875rem; }
 }

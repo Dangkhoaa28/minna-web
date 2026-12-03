@@ -74,7 +74,7 @@
     byId('c-tb').innerHTML = vocab.wordsOf(lessons).map((w) => {
       const s = progress.statusOf(w.id);
       return `<tr>
-        <td class="jp">${esc(w.kanji || w.reading)}</td>
+        <td class="jp">${isZh ? Minna.ui.components.clickableHanzi(w) : esc(w.kanji || w.reading)}</td>
         <td class="jp hidden sm:table-cell">${w.kanji ? esc(w.reading) : ''}</td>
         <td>${esc(w.meaning)}</td>
         <td>${esc(vocab.label(w.lesson))}</td>

@@ -24,8 +24,8 @@ Mỗi việc một commit nhỏ tiếng Việt. KHÔNG push. Chỉ implement khi
 
 ## Giai đoạn 3: Chữ Hán mở ngay trong từ (US2)
 
-- [ ] T013 [US2] `js/ui/components.js`: `clickableHanzi(word)` + hộp chi tiết chữ dùng `KanjiPanel`
-- [ ] T014 [US2] Gắn vào Làm quen, Lật thẻ, Danh sách từ, mặt sau thẻ Ôn tập
+- [x] T013 [US2] `js/ui/components.js`: `clickableHanzi(word)` + hộp chi tiết chữ dùng `KanjiPanel`
+- [x] T014 [US2] Gắn vào Làm quen, Lật thẻ, Danh sách từ, mặt sau thẻ Ôn tập
 
 ## Giai đoạn 4: Hàng ôn chung (US3)
 

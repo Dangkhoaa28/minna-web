@@ -3,7 +3,47 @@
   'use strict';
 
   const { escapeHtml: esc } = Minna.core.utils;
-  const { vocab, progress } = Minna.core;
+  const { vocab, progress, lang } = Minna.core;
+  const isZh = lang && lang.getCode() === 'zh';
+
+  /** Bọc từng chữ Hán có trong HANZI_ZH bằng nút bấm mở chi tiết chữ. */
+  function clickableHanzi(word) {
+    const text = typeof word === 'string' ? word : ((word && (word.kanji || word.reading)) || '');
+    if (!isZh || !window.HANZI_ZH) return esc(text);
+    return [...text].map((ch) => (window.HANZI_ZH[ch]
+      ? `<button type="button" class="hanzi-char-btn" data-hanzi-char="${esc(ch)}" title="Xem chi tiết chữ ${esc(ch)}">${esc(ch)}</button>`
+      : esc(ch))).join('');
+  }
+
+  let hanziModalPanel = null;
+  function openHanziModal(ch) {
+    if (!ch || typeof document === 'undefined' || !Minna.ui.KanjiPanel) return;
+    let dlg = document.getElementById('hanzi-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'hanzi-modal';
+      dlg.className = 'modal';
+      dlg.innerHTML = `<div class="modal-box max-w-lg">
+        <form method="dialog"><button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Đóng">✕</button></form>
+        <div id="hanzi-modal-body" class="kp p-0"></div>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button>close</button></form>`;
+      document.body.appendChild(dlg);
+      hanziModalPanel = new Minna.ui.KanjiPanel(document.getElementById('hanzi-modal-body'), { title: 'Chi tiết chữ Hán' });
+    }
+    hanziModalPanel.show({ kanji: ch });
+    if (dlg.showModal) dlg.showModal();
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-hanzi-char]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openHanziModal(btn.dataset.hanziChar);
+    });
+  }
 
   /** Mặt trước thẻ: kanji to + cách đọc nhỏ (hoặc chỉ kana nếu không có kanji). */
   function japaneseFace(word) {
@@ -13,7 +53,7 @@
 
   /** Mặt sau thẻ: kanji nhỏ, cách đọc, và nghĩa (tùy chọn). */
   function answerFace(word, { showMeaning = true } = {}) {
-    const kanji = word.kanji ? `<div class="kana jp top">${esc(word.kanji)}</div>` : '';
+    const kanji = word.kanji ? `<div class="kana jp top">${isZh ? clickableHanzi(word) : esc(word.kanji)}</div>` : '';
     const meaning = showMeaning ? `<div class="vi">${esc(word.meaning)}</div>` : '';
     return `${kanji}<div class="big jp sm">${esc(word.reading)}</div>${meaning}`;
   }
@@ -218,5 +258,5 @@
     }
   }
 
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, isSpeakKey };
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, isSpeakKey };
 })(window.Minna);
