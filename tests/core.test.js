@@ -450,6 +450,13 @@ test('data/radicals-zh.js ánh xạ đủ 214 bộ thủ giản thể và liên 
   const yan = ctx.RADICALS_ZH.find((r) => r.c === '言');
   assert.strictEqual(yan.sv, '讠');
   assert.ok(yan.ks.includes('谢') && yan.ks.includes('说'));
+  for (const sRad of [...'讠钅饣纟贝见车门马鸟页鱼']) {
+    assert.ok(ctx.RADICALS_ZH.some((r) => r.sv === sRad || (r.v && r.v.includes(sRad))), `Thiếu bộ giản thể ${sRad}`);
+  }
+  const allLinked = new Set(ctx.RADICALS_ZH.flatMap((r) => [...r.ks]));
+  for (const ch of Object.keys(ctx.HANZI_ZH)) {
+    assert.ok(allLinked.has(ch), `${ch}: chưa thuộc bộ thủ nào`);
+  }
 });
 
 test('pinyinRuby chuyển đúng 多音字, giữ nguyên dấu câu/số/chữ Latinh và thoát HTML', () => {
