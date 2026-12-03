@@ -404,7 +404,7 @@ test('data/hanzi-zh.js đủ 655 chữ Hán HSK 1–3 kèm pinyin, Hán Việt, 
     const d = H[ch];
     assert.ok(d && d.hv && d.vi && d.py && d.rad && [1, 2, 3].includes(d.lv) && Array.isArray(d.p) && d.p.length > 0, ch);
     assert.ok(typeof d.s === 'string' && d.s.length > 0, `${ch}: thiếu Cách nhớ s`);
-    assert.ok(['tuong-hinh', 'hoi-y', 'hinh-thanh'].includes(d.e), `${ch}: loại cấu tạo e không hợp lệ`);
+    assert.ok(['tuong-hinh', 'hoi-y', 'hinh-thanh', ''].includes(d.e), `${ch}: loại cấu tạo e không hợp lệ`);
   }
 });
 
@@ -790,6 +790,22 @@ test('KanjiPanel ở zh hiện mục "📜 Nhìn hình nhớ chữ" cho các ch�
   assert.ok(shan.includes('📜 Nhìn hình nhớ chữ'));
   const ma = Minna.ui.pictureSection('马');
   assert.ok(ma.includes('Hình gốc của dạng phồn thể 馬'));
+});
+
+test('SC-001 & SC-002: câu Cách nhớ không còn mẫu vô nghĩa, 100% HSK 1 có override, không gán nhãn giả', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/makemeahanzi-zh.js'), 'utf8'), ctx, { filename: 'data/makemeahanzi-zh.js' });
+  const ov = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools/hsk/mnemonics-override.json'), 'utf8'));
+  for (const [ch, d] of Object.entries(ctx.HANZI_ZH)) {
+    assert.ok(!d.s.includes('mô phỏng hình dáng gắn với ý'), `${ch}: còn mẫu cũ`);
+    assert.ok(!d.s.includes('→ gợi ý nghĩa'), `${ch}: còn mẫu cũ`);
+    if (d.lv === 1) assert.ok(ov[ch] && ov[ch].s, `${ch}: HSK 1 thiếu override`);
+    const m = ctx.MMAH_ZH[ch];
+    if (!m || !m.ety) assert.notStrictEqual(d.e, 'hoi-y', `${ch}: không có ety không được gán hoi-y`);
+  }
+  assert.ok(ctx.HANZI_ZH['好'].vi.includes('tốt'));
+  assert.ok(!ctx.HANZI_ZH['好'].vi.includes('thích'));
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
