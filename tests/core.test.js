@@ -528,4 +528,39 @@ test('KanjiPanel ở chế độ zh hiển thị "Chữ Hán trong từ này" v�
   assert.ok(!el.innerHTML.includes('Học kanji'));
 });
 
+test('Chế độ zh nạp hanzi-writer đúng thẻ script, CSS không đè .hw-box và hiện nút Xem nét', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!html.includes('<\\\\/script>'), 'index.html vẫn còn <\\\\/script> làm hỏng thẻ nạp hanzi-writer-zh.js');
+  assert.ok(html.includes('data/hanzi-writer-zh.js'));
+
+  const css = fs.readFileSync(path.join(__dirname, '..', 'css/kanji.css'), 'utf8');
+  assert.ok(css.includes('.ksvg > svg path'), 'css/kanji.css phải giới hạn .ksvg > svg path để không đè HanziWriter');
+
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  ctx.RADICALS = [];
+  ctx.RADICAL_ANIM = {};
+  ctx.KANJI_DECOMP = {};
+  ctx.clearTimeout = () => {};
+  ctx.setTimeout = () => 0;
+  for (const f of ['data/hanzi-zh.js', 'vendor/hanzi-writer.min.js', 'data/hanzi-writer-zh.js', 'js/ui/hanzi-writer.js', 'js/ui/kanji-panel.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
+  }
+  let animated = false;
+  ctx.HanziWriter.create = (target, ch) => ({
+    animateCharacter() { animated = ch === '你'; },
+  });
+  const el = {
+    innerHTML: '',
+    addEventListener() {},
+    querySelector(sel) { return sel === '#hw-preview' ? { clientWidth: 150, innerHTML: '' } : null; },
+  };
+  const panel = new Minna.ui.KanjiPanel(el);
+  panel.show({ kanji: '你' });
+  assert.ok(el.innerHTML.includes('id="hw-preview"'));
+  assert.ok(el.innerHTML.includes('▶ Xem nét'));
+  assert.ok(el.innerHTML.includes('✍ Luyện viết'));
+  assert.ok(!el.innerHTML.includes('<svg viewBox="0 0 109 109"'));
+  assert.ok(animated);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
