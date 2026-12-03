@@ -22,22 +22,24 @@
     return { total: words.length, learned, known, remaining: words.length - learned };
   }
 
+  const isPending = (lesson) => Boolean(vocab.lessonLabel && vocab.lessonLabel(lesson).pending);
+
   /** Bài đang học: lấy zhCurrent nếu hợp lệ, hoặc bài đầu tiên chưa xong trong zhLessons. */
   function currentLesson() {
     const cfg = progress.config;
-    if (cfg.zhCurrent && vocab.byLesson[cfg.zhCurrent]) return cfg.zhCurrent;
+    if (cfg.zhCurrent && vocab.byLesson[cfg.zhCurrent] && !isPending(cfg.zhCurrent)) return cfg.zhCurrent;
     const pool = (Array.isArray(cfg.zhLessons) && cfg.zhLessons.length ? cfg.zhLessons : vocab.lessons)
-      .filter((l) => vocab.byLesson[l])
+      .filter((l) => vocab.byLesson[l] && !isPending(l))
       .sort((a, b) => a - b);
     const unfinished = pool.find((l) => lessonProgress(l).remaining > 0);
-    return unfinished || pool[0] || vocab.lessons[0] || null;
+    return unfinished || pool[0] || vocab.lessons.find((l) => !isPending(l)) || vocab.lessons[0] || null;
   }
 
   /** Nếu bài đang học đã hết từ mới, tự chuyển sang bài kế tiếp chưa xong. */
   function advanceIfDone() {
     const cur = currentLesson();
     if (!cur || lessonProgress(cur).remaining > 0) return cur;
-    const all = vocab.lessons;
+    const all = vocab.lessons.filter((l) => !isPending(l));
     const idx = all.indexOf(cur);
     const next = all.slice(idx + 1).find((l) => lessonProgress(l).remaining > 0) || all[idx + 1] || cur;
     if (next !== cur) {
