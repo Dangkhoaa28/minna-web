@@ -53,23 +53,16 @@
     }
     if (quiz) return;
     const activeParam = param || (Minna.router && Minna.router.current === 'grammar' ? Minna.router.param : '');
-    if (isZh && activeParam && /^\d+$/.test(activeParam)) {
-      const cur = Number(activeParam);
-      const lv = Math.floor(cur / 1000);
-      const num = cur % 1000;
+    const targetLesson = (isZh && activeParam && /^\d+$/.test(activeParam))
+      ? Number(activeParam)
+      : (isZh && Minna.core.learnflow && !activeParam && !progress.config._gramManual ? Minna.core.learnflow.currentLesson() : null);
+    if (targetLesson && targetLesson < 4000) {
+      const lv = Math.floor(targetLesson / 1000);
+      const num = targetLesson % 1000;
+      const targetSet = `hsk${lv}`;
       const gKey = `hsk${lv}-${num}`;
-      if (grammar.byGroup[gKey]) {
-        progress.updateConfig({ grammarSet: `hsk${lv}`, grammarGroup: gKey });
-      }
-    } else if (isZh && Minna.core.learnflow && !activeParam) {
-      const cur = Minna.core.learnflow.currentLesson();
-      if (cur && cur < 4000) {
-        const lv = Math.floor(cur / 1000);
-        const num = cur % 1000;
-        const gKey = `hsk${lv}-${num}`;
-        if (grammar.byGroup[gKey] && !progress.config._gramManual) {
-          progress.updateConfig({ grammarSet: `hsk${lv}`, grammarGroup: gKey });
-        }
+      if (grammar.byGroup[gKey] && (progress.config.grammarSet !== targetSet || progress.config.grammarGroup !== gKey)) {
+        progress.updateConfig({ grammarSet: targetSet, grammarGroup: gKey });
       }
     }
     const group = currentGroup();
