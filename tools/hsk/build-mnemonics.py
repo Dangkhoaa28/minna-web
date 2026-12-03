@@ -122,6 +122,24 @@ COMP_VI = {
     '昏': 'hoàng hôn', '夷': 'bằng phẳng', '乃': 'bèn', '成': 'thành công',
     '竟': 'rốt cuộc', '少': 'ít', '壴': 'trống', '凡': 'tất cả', '亼': 'họp lại',
     '井': 'giếng', '丰': 'tươi tốt', '予': 'trao cho', '矛': 'cây mâu',
+    '⺍': 'tia/nét nhỏ', '丁': 'đinh/người', '丂': 'khó thở/uốn', '丙': 'bính/sáng',
+    '丩': 'dây leo/kêu', '义': 'nghĩa', '付': 'trao/giao', '佥': 'tất cả',
+    '兆': 'triệu/điềm', '兑': 'đổi/vui', '冈': 'sườn núi', '勿': 'đừng',
+    '卬': 'ngẩng lên', '卯': 'giờ Mão', '却': 'lùi lại', '厄': 'tai ách',
+    '及': 'kịp/đến', '反': 'ngược lại', '取': 'lấy', '叟': 'ông già',
+    '古': 'xưa cũ', '召': 'vẫy gọi', '吉': 'tốt lành', '君': 'vua/quân tử',
+    '吾': 'ta/tôi', '唐': 'nhà Đường', '喿': 'tiếng chim', '圭': 'ngọc khuê',
+    '垂': 'rủ xuống', '夌': 'vượt qua', '失': 'mất', '奂': 'rực rỡ',
+    '奴': 'nô lệ', '妾': 'thiếp', '委': 'ủy thác/cong', '娄': 'tầng/trống',
+    '孝': 'hiếu thảo', '宛': 'uốn lượn', '寅': 'giờ Dần', '寺': 'chùa',
+    '射': 'bắn tên', '尚': 'vẫn/trên', '尧': 'vua Nghiêu', '尺': 'thước',
+    '并': 'gộp/cùng', '庄': 'trang trại', '库': 'kho', '廷': 'triều đình',
+    '式': 'kiểu/thức', '录': 'ghi chép', '彦': 'tài đức', '戉': 'cái rìu',
+    '戋': 'nhỏ/ít', '扁': 'dẹt/tấm biển', '执': 'cầm/giữ', '敫': 'trắng sáng',
+    '既': 'đã xong', '昭': 'sáng rõ', '柬': 'chọn lọc', '此': 'này',
+    '永': 'mãi mãi', '焦': 'cháy xém', '由': 'do/từ', '监': 'giám sát',
+    '矦': 'bia bắn', '禺': 'khỉ/góc', '约': 'ước/hẹn', '羔': 'cừu non',
+    '肰': 'thịt chó', '苗': 'mầm non', '董': 'quản lý', '采': 'hái/chọn',
 }
 
 
@@ -167,90 +185,128 @@ def main():
             return rad_vi[ch]
         return ''
 
-    def extract_parts(ch, dec):
-        parts = []
+    def build_parts(ch, dec, etype, sem, pho, pho_py, rad):
+        raw = []
         seen = set()
         for c in dec or '':
             if c in IDS_OPS or c == ch or c in seen:
                 continue
-            m = comp_meaning(c)
-            if m:
-                seen.add(c)
-                parts.append((c, m))
-        return parts
+            seen.add(c)
+            vi_c = comp_meaning(c)
+            if etype == 'pictophonetic':
+                if c == pho:
+                    item = {'c': c, 'vi': vi_c, 'role': 'am'}
+                    if pho_py:
+                        item['py'] = pho_py
+                    raw.append(item)
+                elif c == sem:
+                    if vi_c:
+                        raw.append({'c': c, 'vi': vi_c, 'role': 'nghia'})
+                elif vi_c:
+                    raw.append({'c': c, 'vi': vi_c, 'role': 'hinh'})
+            elif etype == 'ideographic':
+                if vi_c:
+                    raw.append({'c': c, 'vi': vi_c, 'role': 'nghia'})
+            else:
+                if vi_c:
+                    raw.append({'c': c, 'vi': vi_c, 'role': 'nghia' if c == rad else 'hinh'})
+        return raw
+
+    def clamp_s(text, limit=80):
+        t = ''.join(c for c in text if c not in IDS_OPS).strip()
+        if len(t) <= limit:
+            return t
+        return t[:limit - 1].rstrip(' ,;:') + '…'
 
     counts = {'tuong-hinh': 0, 'hoi-y': 0, 'hinh-thanh': 0, '': 0}
 
     for ch, d in hanzi.items():
-        if ch in override:
-            ov = override[ch]
-            if 'vi' in ov and ov['vi']:
-                d['vi'] = ov['vi']
-            if 'e' in ov:
-                d['e'] = ov['e']
-            if 's' in ov and ov['s']:
-                d['s'] = ov['s']
-                counts[d['e']] = counts.get(d['e'], 0) + 1
-                continue
-
         m = mmah.get(ch, {})
         ety = m.get('ety') or {}
         etype = ety.get('type')
         dec = m.get('dec') or d.get('d') or ''
-        parts = extract_parts(ch, dec)
-        vi = short_vi(d['vi'])
+        sem = ety.get('semantic') or d.get('rad') or ''
+        pho = ety.get('phonetic') or ''
+        pho_py = (mmah.get(pho, {}).get('py') or [''])[0]
         py = d['py'].split(',')[0].strip()
+
+        parts = build_parts(ch, dec, etype, sem, pho, pho_py, d.get('rad') or '')
+
+        ov = override.get(ch)
+        if ov:
+            if ov.get('vi'):
+                d['vi'] = ov['vi']
+            if 'e' in ov:
+                d['e'] = ov['e']
+            d['parts'] = ov['parts'] if 'parts' in ov else parts
+            if d['e'] == 'hinh-thanh':
+                if 'sa' in ov:
+                    if ov['sa']:
+                        d['sa'] = ov['sa']
+                    else:
+                        d.pop('sa', None)
+                elif pho and pho_py:
+                    near = ' (âm gần)' if strip_tone(pho_py) != strip_tone(py) else ''
+                    d['sa'] = f'Âm: {pho} {pho_py} → {ch} {py}{near}'
+                else:
+                    d.pop('sa', None)
+            else:
+                d.pop('sa', None)
+            if ov.get('s'):
+                d['s'] = clamp_s(ov['s'])
+                counts[d['e']] = counts.get(d['e'], 0) + 1
+                continue
+
+        vi = short_vi(d['vi'])
+        sa = ''
 
         if etype == 'pictographic':
             e = 'tuong-hinh'
             s = HINT_VI.get(ch) or f'Chữ tượng hình vẽ lại hình ảnh “{vi}”.'
         elif etype == 'pictophonetic':
             e = 'hinh-thanh'
-            sem = ety.get('semantic') or d.get('rad') or ''
-            pho = ety.get('phonetic') or ''
             sem_vi = comp_meaning(sem) or (rad_vi.get(d.get('rad', ''), ''))
-            pho_py = (mmah.get(pho, {}).get('py') or [''])[0]
-            if sem and pho and sem_vi and pho_py:
-                near = ', âm gần' if strip_tone(pho_py) != strip_tone(py) else ''
-                s = f'Bộ {sem} ({sem_vi}) gợi nghĩa + {pho} ({pho_py}{near}) gợi âm đọc “{py}”.'
-            elif sem and sem_vi:
-                s = f'Bộ {sem} ({sem_vi}) gợi nghĩa “{vi}”, phần còn lại gợi âm đọc “{py}”.'
+            if sem and sem_vi:
+                s = f'Bộ {sem} ({sem_vi}) gợi nghĩa “{vi}”.'
             elif parts:
-                p_str = ' + '.join(f'{c} ({v})' for c, v in parts[:2])
-                s = f'Kết hợp {p_str} để tạo âm “{py}” và nghĩa “{vi}”.'
+                s = f'{parts[0]["c"]} ({parts[0]["vi"]}) gợi nghĩa “{vi}”.'
             else:
-                s = f'Một phần gợi nghĩa “{vi}”, phần còn lại gợi âm đọc “{py}”.'
+                s = f'Chữ mang nghĩa “{vi}”.'
+            if pho and pho_py:
+                near = ' (âm gần)' if strip_tone(pho_py) != strip_tone(py) else ''
+                sa = f'Âm: {pho} {pho_py} → {ch} {py}{near}'
         elif etype == 'ideographic':
             e = 'hoi-y'
             if len(parts) >= 2:
-                p_str = ' và '.join(f'{c} ({v})' for c, v in parts[:3])
-                s = f'Kết hợp {p_str} gợi nên ý nghĩa “{vi}”.'
+                s = f'{parts[0]["c"]} ({parts[0]["vi"]}) + {parts[1]["c"]} ({parts[1]["vi"]}) → “{vi}”.'
             elif len(parts) == 1:
-                c, v = parts[0]
-                s = f'Từ hình ảnh {c} ({v}) mở rộng thành nghĩa “{vi}”.'
+                s = f'Từ {parts[0]["c"]} ({parts[0]["vi"]}) → nghĩa “{vi}”.'
             else:
                 r_vi = comp_meaning(d.get('rad', ''))
-                s = f'Thuộc bộ {d.get("rad", "")} ({r_vi}), biểu thị ý “{vi}”.' if r_vi else f'Chữ biểu ý mang nghĩa “{vi}”.'
+                s = f'Bộ {d.get("rad", "")} ({r_vi}) → “{vi}”.' if r_vi else f'Chữ biểu ý mang nghĩa “{vi}”.'
         else:
             # 79 chữ không có ety trong MakeMeAHanzi: không gán nhãn hoi-y
             e = ''
             if len(parts) >= 2:
-                p_str = ' + '.join(f'{c} ({v})' for c, v in parts[:3])
-                s = f'Ghép từ {p_str} để nhớ nghĩa “{vi}”.'
+                s = f'{parts[0]["c"]} ({parts[0]["vi"]}) + {parts[1]["c"]} ({parts[1]["vi"]}) → “{vi}”.'
             elif len(parts) == 1:
-                c, v = parts[0]
-                s = f'Có thành phần {c} ({v}), nhớ nghĩa “{vi}”.'
+                s = f'Có {parts[0]["c"]} ({parts[0]["vi"]}) → nghĩa “{vi}”.'
             else:
                 r_vi = comp_meaning(d.get('rad', ''))
-                s = f'Thuộc bộ {d.get("rad", "")} ({r_vi}), nhớ nghĩa “{vi}”.' if r_vi else f'Chữ đơn cần nhớ trực tiếp: “{vi}”.'
+                s = f'Bộ {d.get("rad", "")} ({r_vi}) → “{vi}”.' if r_vi else f'Chữ đơn mang nghĩa “{vi}”.'
 
         d['e'] = e
-        d['s'] = s
+        d['s'] = clamp_s(s)
+        d['parts'] = parts
+        if sa:
+            d['sa'] = sa
+        else:
+            d.pop('sa', None)
         counts[e] += 1
 
     header = (
         '// Dữ liệu 655 chữ Hán giản thể trong HSK 1–3 (nét viết MakeMeAHanzi, giấy phép vendor/makemeahanzi-LICENSE.txt).\n'
-        '// Các trường: lv (cấp HSK), py (pinyin), hv (Hán Việt), vi (nghĩa), rad (bộ thủ), d (cấu tạo), p (nét SVG), s (cách nhớ), e (loại cấu tạo).\n'
+        '// Các trường: lv (cấp HSK), py (pinyin), hv (Hán Việt), vi (nghĩa), rad (bộ thủ), d (cấu tạo), p (nét SVG), s (cách nhớ), sa (gợi âm), e (loại cấu tạo), parts (thành phần).\n'
     )
     with open(HANZI_PATH, 'w', encoding='utf-8') as f:
         f.write(header + 'window.HANZI_ZH=' + json.dumps(hanzi, ensure_ascii=False, separators=(',', ':')) + ';\n')

@@ -10,8 +10,8 @@ Commit nhỏ tiếng Việt. KHÔNG push. Chỉ tiếng Trung.
 - [x] T005 CSS máy tính/điện thoại, theme sáng/tối
 
 ## Giai đoạn 2: Nội dung HSK 1–3 (US2)
-- [ ] T006 Script sinh `parts`, `s`, `sa`, `e`; dùng chung override với spec 005
-- [ ] T007 Rà tay 100% chữ HSK 1 (nghĩa, thành phần, câu ngắn có hình ảnh)
+- [x] T006 Script sinh `parts`, `s`, `sa`, `e`; dùng chung override với spec 005
+- [x] T007 Rà tay 100% chữ HSK 1 (nghĩa, thành phần, câu ngắn có hình ảnh)
 - [ ] T008 Gửi chủ dự án 20 thẻ mẫu (10 HSK 1, 5 HSK 2, 5 HSK 3). **DỪNG, đợi đồng ý**
 - [ ] T009 Rà HSK 2, HSK 3; chạy script; test SC-001
 

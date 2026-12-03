@@ -102,7 +102,7 @@
   "些": {
     "vi": "một vài, những",
     "e": "hinh-thanh",
-    "s": "Bộ 二 (hai) gợi số lượng + 此 (cǐ, âm gần) gợi âm đọc “xiē”."
+    "s": "Bộ 二 (hai) gợi số lượng."
   },
   "亮": {
     "vi": "sáng, đẹp",
@@ -137,7 +137,7 @@
   "们": {
     "vi": "các, bọn (số nhiều)",
     "e": "hinh-thanh",
-    "s": "Bộ 亻 (người) gợi nghĩa + 门 (mén) gợi âm đọc “men”."
+    "s": "Bộ 亻 (người) gợi nghĩa “các”."
   },
   "件": {
     "vi": "chiếc, cái; vụ việc",
@@ -177,7 +177,7 @@
   "候": {
     "vi": "chờ đợi; lúc, thời tiết",
     "e": "hinh-thanh",
-    "s": "Bộ 亻 (người) đứng trông ngóng + 矦 (hóu) gợi âm đọc “hòu”."
+    "s": "Bộ 亻 (người) đứng trông ngóng."
   },
   "做": {
     "vi": "làm, nấu",
@@ -237,7 +237,7 @@
   "冷": {
     "vi": "lạnh",
     "e": "hinh-thanh",
-    "s": "Bộ 冫 (băng giá) gợi nghĩa + 令 (lìng, âm gần) gợi âm đọc “lěng”."
+    "s": "Bộ 冫 (băng giá) gợi nghĩa “lạnh”."
   },
   "几": {
     "vi": "mấy, vài; cái bàn nhỏ",
@@ -257,7 +257,7 @@
   "到": {
     "vi": "đến, tới nơi",
     "e": "hinh-thanh",
-    "s": "Bộ 至 (đến nơi) gợi nghĩa + 刂 (dāo) gợi âm đọc “dào”."
+    "s": "Bộ 至 (đến nơi) gợi nghĩa “đến”."
   },
   "前": {
     "vi": "trước, phía trước",
@@ -322,7 +322,7 @@
   "叫": {
     "vi": "gọi, tên là",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) gợi nghĩa + 丩 (jiū, âm gần) gợi âm đọc “jiào”."
+    "s": "Bộ 口 (miệng) gợi nghĩa “gọi”."
   },
   "可": {
     "vi": "có thể",
@@ -332,7 +332,7 @@
   "号": {
     "vi": "số; ngày; hiệu",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) hô vang + 丂 (kǎo, âm gần) gợi âm đọc “hào”."
+    "s": "Bộ 口 (miệng) hô vang."
   },
   "司": {
     "vi": "cai quản; công ty",
@@ -342,7 +342,7 @@
   "吃": {
     "vi": "ăn",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) gợi nghĩa ăn + 乞 (qǐ, âm gần) gợi âm đọc “chī”."
+    "s": "Bộ 口 (miệng) gợi nghĩa ăn."
   },
   "同": {
     "vi": "cùng, giống nhau",
@@ -362,12 +362,12 @@
   "吗": {
     "vi": "không? (trợ từ hỏi)",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) hỏi + 马 (mǎ) gợi âm đọc “ma”."
+    "s": "Bộ 口 (miệng) hỏi."
   },
   "吧": {
     "vi": "nhé, nhỉ, đi (trợ từ)",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) gợi ngữ khí + 巴 (bā) gợi âm đọc “bā”."
+    "s": "Bộ 口 (miệng) gợi ngữ khí."
   },
   "听": {
     "vi": "nghe",
@@ -377,7 +377,7 @@
   "呢": {
     "vi": "nhỉ, thế, còn... thì sao",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) hỏi + 尼 (ní, âm gần) gợi âm đọc “ne”."
+    "s": "Bộ 口 (miệng) hỏi."
   },
   "和": {
     "vi": "và, cùng; hòa",
@@ -392,7 +392,7 @@
   "哪": {
     "vi": "nào, đâu",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) hỏi + 那 (nà) gợi âm đọc “nǎ”."
+    "s": "Bộ 口 (miệng) hỏi."
   },
   "哭": {
     "vi": "khóc",
@@ -402,7 +402,7 @@
   "唱": {
     "vi": "hát",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) mở ra hát + 昌 (chāng) gợi âm đọc “chàng”."
+    "s": "Bộ 口 (miệng) mở ra hát."
   },
   "商": {
     "vi": "buôn bán, thương lượng",
@@ -412,7 +412,7 @@
   "喂": {
     "vi": "a lô; cho ăn",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) gọi + 畏 (wèi) gợi âm đọc “wèi”."
+    "s": "Bộ 口 (miệng) gọi."
   },
   "喜": {
     "vi": "vui mừng, thích",
@@ -422,7 +422,7 @@
   "喝": {
     "vi": "uống",
     "e": "hinh-thanh",
-    "s": "Bộ 口 (miệng) khát nước + 曷 (hé, âm gần) gợi âm đọc “hē”."
+    "s": "Bộ 口 (miệng) khát nước."
   },
   "四": {
     "vi": "số bốn",
@@ -442,7 +442,7 @@
   "在": {
     "vi": "ở, đang",
     "e": "hinh-thanh",
-    "s": "Bộ 土 (đất) chỉ nơi chốn + 才 (cái, âm gần) gợi âm đọc “zài”."
+    "s": "Bộ 土 (đất) chỉ nơi chốn."
   },
   "坐": {
     "vi": "ngồi",
@@ -452,7 +452,7 @@
   "块": {
     "vi": "miếng, cục; đồng (tiền)",
     "e": "hinh-thanh",
-    "s": "Bộ 土 (đất) từng cục + 夬 (guài, âm gần) gợi âm đọc “kuài”."
+    "s": "Bộ 土 (đất) từng cục."
   },
   "士": {
     "vi": "kẻ sĩ, người có học",
@@ -492,7 +492,7 @@
   "奶": {
     "vi": "sữa; bà",
     "e": "hinh-thanh",
-    "s": "Bộ 女 (phụ nữ) gợi nghĩa + 乃 (nǎi) gợi âm đọc “nǎi”."
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “sữa”."
   },
   "她": {
     "vi": "cô ấy, chị ấy, bà ấy",
@@ -507,17 +507,17 @@
   "妈": {
     "vi": "mẹ",
     "e": "hinh-thanh",
-    "s": "Bộ 女 (phụ nữ) gợi nghĩa + 马 (mǎ) gợi âm đọc “mā”."
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “mẹ”."
   },
   "妹": {
     "vi": "em gái",
     "e": "hinh-thanh",
-    "s": "Bộ 女 (phụ nữ) gợi nghĩa + 未 (wèi, âm gần) gợi âm đọc “mèi”."
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “em gái”."
   },
   "姐": {
     "vi": "chị gái",
     "e": "hinh-thanh",
-    "s": "Bộ 女 (phụ nữ) gợi nghĩa + 且 (qiě, âm gần) gợi âm đọc “jiě”."
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “chị gái”."
   },
   "子": {
     "vi": "con",
@@ -537,7 +537,7 @@
   "孩": {
     "vi": "trẻ con, con",
     "e": "hinh-thanh",
-    "s": "Bộ 子 (con) gợi nghĩa + 亥 (hài) gợi âm đọc “hái”."
+    "s": "Bộ 子 (con) gợi nghĩa “trẻ con”."
   },
   "它": {
     "vi": "nó (đồ vật, con vật)",
@@ -617,7 +617,7 @@
   "常": {
     "vi": "thường xuyên, bình thường",
     "e": "hinh-thanh",
-    "s": "Bộ 巾 (khăn) gợi nghĩa + 尚 (shàng, âm gần) gợi âm đọc “cháng”."
+    "s": "Bộ 巾 (khăn) gợi nghĩa “thường xuyên”."
   },
   "年": {
     "vi": "năm",
@@ -632,7 +632,7 @@
   "店": {
     "vi": "cửa hàng, tiệm",
     "e": "hinh-thanh",
-    "s": "Bộ 广 (mái hiên) chỉ nơi bán hàng + 占 (zhàn, âm gần) gợi âm đọc “diàn”."
+    "s": "Bộ 广 (mái hiên) chỉ nơi bán hàng."
   },
   "开": {
     "vi": "mở, bật, lái (xe)",
@@ -647,12 +647,12 @@
   "影": {
     "vi": "bóng, hình ảnh; phim",
     "e": "hinh-thanh",
-    "s": "Bộ 彡 (vệt sáng) gợi nghĩa + 景 (jǐng, âm gần) gợi âm đọc “yǐng”."
+    "s": "Bộ 彡 (vệt sáng) gợi nghĩa “bóng”."
   },
   "很": {
     "vi": "rất",
     "e": "hinh-thanh",
-    "s": "Bộ 彳 (bước chân) gợi nghĩa + 艮 (gěn, âm gần) gợi âm đọc “hěn”."
+    "s": "Bộ 彳 (bước chân) gợi nghĩa “rất”."
   },
   "得": {
     "vi": "được, phải",
@@ -667,7 +667,7 @@
   "怎": {
     "vi": "thế nào, làm sao",
     "e": "hinh-thanh",
-    "s": "Bộ 心 (tim) suy nghĩ + 乍 (zhà, âm gần) gợi âm đọc “zěn”."
+    "s": "Bộ 心 (tim) suy nghĩ."
   },
   "息": {
     "vi": "nghỉ ngơi; hơi thở",
@@ -682,7 +682,7 @@
   "想": {
     "vi": "nghĩ, muốn, nhớ",
     "e": "hinh-thanh",
-    "s": "Bộ 心 (tim) gợi nghĩa + 相 (xiāng) gợi âm đọc “xiǎng”."
+    "s": "Bộ 心 (tim) gợi nghĩa “nghĩ”."
   },
   "懂": {
     "vi": "hiểu",
@@ -697,7 +697,7 @@
   "房": {
     "vi": "phòng, nhà",
     "e": "hinh-thanh",
-    "s": "Bộ 户 (cửa) chỉ nhà cửa + 方 (fāng) gợi âm đọc “fáng”."
+    "s": "Bộ 户 (cửa) chỉ nhà cửa."
   },
   "手": {
     "vi": "tay",
@@ -707,7 +707,7 @@
   "打": {
     "vi": "đánh, gọi (điện thoại), chơi",
     "e": "hinh-thanh",
-    "s": "Bộ 扌 (tay) gợi hành động + 丁 (dīng, âm gần) gợi âm đọc “dǎ”."
+    "s": "Bộ 扌 (tay) gợi hành động."
   },
   "找": {
     "vi": "tìm, trả tiền thừa",
@@ -747,7 +747,21 @@
   "时": {
     "vi": "thời gian, giờ",
     "e": "hinh-thanh",
-    "s": "Bộ 日 (mặt trời) chỉ thời gian + 寸 (cùn, âm gần) gợi âm đọc “shí”."
+    "s": "Mặt trời (日) chuyển động từng tấc (寸) → thời gian, giờ.",
+    "sa": "Âm: 寸 cùn → 时 shí (âm gần)",
+    "parts": [
+      {
+        "c": "日",
+        "vi": "mặt trời",
+        "role": "nghia"
+      },
+      {
+        "c": "寸",
+        "vi": "tấc",
+        "role": "am",
+        "py": "cùn"
+      }
+    ]
   },
   "明": {
     "vi": "sáng; ngày mai",
@@ -757,12 +771,12 @@
   "星": {
     "vi": "ngôi sao",
     "e": "hinh-thanh",
-    "s": "Bộ 日 (mặt trời/sáng) gợi nghĩa + 生 (shēng, âm gần) gợi âm đọc “xīng”."
+    "s": "Bộ 日 (mặt trời/sáng) gợi nghĩa “ngôi sao”."
   },
   "昨": {
     "vi": "hôm qua",
     "e": "hinh-thanh",
-    "s": "Bộ 日 (ngày) gợi nghĩa + 乍 (zhà, âm gần) gợi âm đọc “zuó”."
+    "s": "Bộ 日 (ngày) gợi nghĩa “hôm qua”."
   },
   "是": {
     "vi": "là; đúng, phải",
@@ -812,7 +826,7 @@
   "期": {
     "vi": "thời kỳ, tuần, thứ",
     "e": "hinh-thanh",
-    "s": "Bộ 月 (tháng) chỉ thời gian + 其 (qí) gợi âm đọc “qī”."
+    "s": "Bộ 月 (tháng) chỉ thời gian."
   },
   "本": {
     "vi": "quyển, cuốn; gốc",
@@ -837,7 +851,7 @@
   "杯": {
     "vi": "cốc, ly, chén",
     "e": "hinh-thanh",
-    "s": "Bộ 木 (gỗ) ngày xưa làm cốc + 不 (bù, âm gần) gợi âm đọc “bēi”."
+    "s": "Bộ 木 (gỗ) ngày xưa làm cốc."
   },
   "果": {
     "vi": "quả, trái cây",
@@ -847,12 +861,12 @@
   "校": {
     "vi": "trường học",
     "e": "hinh-thanh",
-    "s": "Bộ 木 (gỗ) làm cổng trường + 交 (jiāo, âm gần) gợi âm đọc “xiào”."
+    "s": "Bộ 木 (gỗ) làm cổng trường."
   },
   "样": {
     "vi": "kiểu, dáng, mẫu",
     "e": "hinh-thanh",
-    "s": "Bộ 木 (gỗ) làm khuôn mẫu + 羊 (yáng) gợi âm đọc “yàng”."
+    "s": "Bộ 木 (gỗ) làm khuôn mẫu."
   },
   "桌": {
     "vi": "cái bàn",
@@ -862,7 +876,7 @@
   "椅": {
     "vi": "cái ghế",
     "e": "hinh-thanh",
-    "s": "Bộ 木 (gỗ) gợi nghĩa + 奇 (qí, âm gần) gợi âm đọc “yǐ”."
+    "s": "Bộ 木 (gỗ) gợi nghĩa “cái ghế”."
   },
   "欢": {
     "vi": "vui mừng, thích",
@@ -872,7 +886,7 @@
   "歌": {
     "vi": "bài hát, hát",
     "e": "hinh-thanh",
-    "s": "Bộ 欠 (há miệng hát) gợi nghĩa + 哥 (gē) gợi âm đọc “gē”."
+    "s": "Bộ 欠 (há miệng hát) gợi nghĩa “bài hát”."
   },
   "正": {
     "vi": "đúng, chính; đang",
@@ -902,7 +916,7 @@
   "没": {
     "vi": "không có, chưa",
     "e": "hinh-thanh",
-    "s": "Bộ 氵 (nước) nhấn chìm mất + 殳 (shū, âm gần) gợi âm đọc “méi”."
+    "s": "Bộ 氵 (nước) nhấn chìm mất."
   },
   "洗": {
     "vi": "rửa, giặt",
@@ -912,7 +926,7 @@
   "漂": {
     "vi": "đẹp (trong 漂亮); trôi",
     "e": "hinh-thanh",
-    "s": "Bộ 氵 (nước) gợi nghĩa + 票 (piào) gợi âm đọc “piào”."
+    "s": "Bộ 氵 (nước) gợi nghĩa “đẹp (trong 漂亮)”."
   },
   "火": {
     "vi": "lửa",
@@ -922,12 +936,12 @@
   "点": {
     "vi": "giờ; điểm; một chút",
     "e": "hinh-thanh",
-    "s": "Bộ 灬 (lửa) đốt tạo dấu chấm + 占 (zhàn, âm gần) gợi âm đọc “diǎn”."
+    "s": "Bộ 灬 (lửa) đốt tạo dấu chấm."
   },
   "热": {
     "vi": "nóng",
     "e": "hinh-thanh",
-    "s": "Bộ 灬 (lửa) gợi nghĩa nóng + 执 (zhí, âm gần) gợi âm đọc “rè”."
+    "s": "Bộ 灬 (lửa) gợi nghĩa nóng."
   },
   "爱": {
     "vi": "yêu, thích",
@@ -937,7 +951,7 @@
   "爸": {
     "vi": "bố, ba",
     "e": "hinh-thanh",
-    "s": "Bộ 父 (cha) gợi nghĩa + 巴 (bā) gợi âm đọc “bà”."
+    "s": "Bộ 父 (cha) gợi nghĩa “bố”."
   },
   "牛": {
     "vi": "con bò",
@@ -947,17 +961,17 @@
   "狗": {
     "vi": "con chó",
     "e": "hinh-thanh",
-    "s": "Bộ 犭 (loài thú) gợi nghĩa + 句 (jù, âm gần) gợi âm đọc “gǒu”."
+    "s": "Bộ 犭 (loài thú) gợi nghĩa “con chó”."
   },
   "猫": {
     "vi": "con mèo",
     "e": "hinh-thanh",
-    "s": "Bộ 犭 (loài thú) gợi nghĩa + 苗 (miáo, âm gần) gợi âm đọc “māo”."
+    "s": "Bộ 犭 (loài thú) gợi nghĩa “con mèo”."
   },
   "玩": {
     "vi": "chơi",
     "e": "hinh-thanh",
-    "s": "Bộ 王 (ngọc) ngày xưa dùng chơi + 元 (yuán, âm gần) gợi âm đọc “wán”."
+    "s": "Bộ 王 (ngọc) ngày xưa dùng chơi."
   },
   "现": {
     "vi": "hiện tại, bây giờ",
@@ -987,7 +1001,7 @@
   "病": {
     "vi": "bệnh, ốm",
     "e": "hinh-thanh",
-    "s": "Bộ 疒 (bệnh tật) gợi nghĩa + 丙 (bǐng) gợi âm đọc “bìng”."
+    "s": "Bộ 疒 (bệnh tật) gợi nghĩa “bệnh”."
   },
   "白": {
     "vi": "trắng",
@@ -997,7 +1011,7 @@
   "百": {
     "vi": "một trăm",
     "e": "hinh-thanh",
-    "s": "Bộ 一 (một) gợi nghĩa + 白 (bái, âm gần) gợi âm đọc “bǎi”."
+    "s": "Bộ 一 (một) gợi nghĩa “một trăm”."
   },
   "的": {
     "vi": "của (trợ từ)",
@@ -1022,7 +1036,7 @@
   "睡": {
     "vi": "ngủ",
     "e": "hinh-thanh",
-    "s": "Bộ 目 (mắt) nhắm lại + 垂 (chuí, âm gần) gợi âm đọc “shuì”."
+    "s": "Bộ 目 (mắt) nhắm lại."
   },
   "知": {
     "vi": "biết",
@@ -1067,7 +1081,7 @@
   "给": {
     "vi": "cho, đưa cho",
     "e": "hinh-thanh",
-    "s": "Bộ 纟 (sợi tơ) nối trao + 合 (hé, âm gần) gợi âm đọc “gěi”."
+    "s": "Bộ 纟 (sợi tơ) nối trao."
   },
   "老": {
     "vi": "già; cũ",
@@ -1087,7 +1101,7 @@
   "苹": {
     "vi": "táo (trong 苹果)",
     "e": "hinh-thanh",
-    "s": "Bộ 艹 (cỏ cây) gợi nghĩa + 平 (píng) gợi âm đọc “píng”."
+    "s": "Bộ 艹 (cỏ cây) gợi nghĩa “táo (trong 苹果)”."
   },
   "茶": {
     "vi": "trà",
@@ -1097,12 +1111,12 @@
   "菜": {
     "vi": "rau, món ăn",
     "e": "hinh-thanh",
-    "s": "Bộ 艹 (cỏ cây) gợi nghĩa + 采 (cǎi) gợi âm đọc “cài”."
+    "s": "Bộ 艹 (cỏ cây) gợi nghĩa “rau”."
   },
   "蛋": {
     "vi": "trứng",
     "e": "hinh-thanh",
-    "s": "Bộ 虫 gợi sinh vật đẻ trứng + 延 (yán, âm gần) gợi âm đọc “dàn”."
+    "s": "Bộ 虫 gợi sinh vật đẻ trứng."
   },
   "衣": {
     "vi": "áo, quần áo",
@@ -1127,7 +1141,7 @@
   "视": {
     "vi": "nhìn, xem (trong 电视: tivi)",
     "e": "hinh-thanh",
-    "s": "Bộ 见 (nhìn) gợi nghĩa + 礻 (shì) gợi âm đọc “shì”."
+    "s": "Bộ 见 (nhìn) gợi nghĩa “nhìn”."
   },
   "觉": {
     "vi": "cảm thấy; ngủ (trong 睡觉)",
@@ -1137,7 +1151,7 @@
   "认": {
     "vi": "nhận, quen (trong 认识)",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) nhận biết + 人 (rén) gợi âm đọc “rèn”."
+    "s": "Bộ 讠 (lời nói) nhận biết."
   },
   "让": {
     "vi": "nhường; bảo, để cho",
@@ -1147,7 +1161,7 @@
   "识": {
     "vi": "biết, quen (trong 认识)",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) ghi nhớ + 只 (zhī, âm gần) gợi âm đọc “shí”."
+    "s": "Bộ 讠 (lời nói) ghi nhớ."
   },
   "话": {
     "vi": "lời nói, câu chuyện",
@@ -1157,17 +1171,17 @@
   "语": {
     "vi": "ngôn ngữ, tiếng",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) gợi nghĩa + 吾 (wú, âm gần) gợi âm đọc “yǔ”."
+    "s": "Bộ 讠 (lời nói) gợi nghĩa “ngôn ngữ”."
   },
   "说": {
     "vi": "nói",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) gợi nghĩa + 兑 (duì, âm gần) gợi âm đọc “shuō”."
+    "s": "Bộ 讠 (lời nói) gợi nghĩa “nói”."
   },
   "请": {
     "vi": "mời, xin",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) lễ phép + 青 (qīng) gợi âm đọc “qǐng”."
+    "s": "Bộ 讠 (lời nói) lễ phép."
   },
   "读": {
     "vi": "đọc",
@@ -1177,17 +1191,17 @@
   "课": {
     "vi": "bài học, tiết học",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) giảng dạy + 果 (guǒ, âm gần) gợi âm đọc “kè”."
+    "s": "Bộ 讠 (lời nói) giảng dạy."
   },
   "谁": {
     "vi": "ai",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) hỏi + 隹 (zhuī, âm gần) gợi âm đọc “shuí”."
+    "s": "Bộ 讠 (lời nói) hỏi."
   },
   "谢": {
     "vi": "cảm ơn",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) bày tỏ lòng biết ơn + 射 (shè, âm gần) gợi âm đọc “xiè”."
+    "s": "Bộ 讠 (lời nói) bày tỏ lòng biết ơn."
   },
   "贵": {
     "vi": "đắt, quý",
@@ -1202,12 +1216,12 @@
   "起": {
     "vi": "dậy, đứng lên; bắt đầu",
     "e": "hinh-thanh",
-    "s": "Bộ 走 (chạy/đi) đứng dậy + 己 (jǐ, âm gần) gợi âm đọc “qǐ”."
+    "s": "Bộ 走 (chạy/đi) đứng dậy."
   },
   "超": {
     "vi": "siêu, vượt (trong 超市: siêu thị)",
     "e": "hinh-thanh",
-    "s": "Bộ 走 (chạy) vượt lên + 召 (zhào, âm gần) gợi âm đọc “chāo”."
+    "s": "Bộ 走 (chạy) vượt lên."
   },
   "跑": {
     "vi": "chạy",
@@ -1247,7 +1261,7 @@
   "道": {
     "vi": "đường; biết (trong 知道)",
     "e": "hinh-thanh",
-    "s": "Bộ 辶 (bước đi) trên đường + 首 (shǒu, âm gần) gợi âm đọc “dào”."
+    "s": "Bộ 辶 (bước đi) trên đường."
   },
   "那": {
     "vi": "kia, đó",
@@ -1267,12 +1281,12 @@
   "钟": {
     "vi": "đồng hồ; phút; chuông",
     "e": "hinh-thanh",
-    "s": "Bộ 钅 (kim loại) đúc chuông + 中 (zhōng) gợi âm đọc “zhōng”."
+    "s": "Bộ 钅 (kim loại) đúc chuông."
   },
   "钱": {
     "vi": "tiền",
     "e": "hinh-thanh",
-    "s": "Bộ 钅 (kim loại) đúc tiền + 戋 (jiān, âm gần) gợi âm đọc “qián”."
+    "s": "Bộ 钅 (kim loại) đúc tiền."
   },
   "问": {
     "vi": "hỏi",
@@ -1287,7 +1301,7 @@
   "院": {
     "vi": "bệnh viện; sân, viện",
     "e": "hinh-thanh",
-    "s": "Bộ 阝 (vùng đất/tường bao) + 完 (wán, âm gần) gợi âm đọc “yuàn”."
+    "s": "Bộ 阝 (vùng đất/tường bao)."
   },
   "雨": {
     "vi": "mưa",
@@ -1302,7 +1316,7 @@
   "零": {
     "vi": "số không (0); lẻ",
     "e": "hinh-thanh",
-    "s": "Bộ 雨 (mưa) rơi lất phất + 令 (lìng) gợi âm đọc “líng”."
+    "s": "Bộ 雨 (mưa) rơi lất phất."
   },
   "非": {
     "vi": "rất, không (trong 非常)",
@@ -1317,7 +1331,7 @@
   "题": {
     "vi": "đề bài, vấn đề",
     "e": "hinh-thanh",
-    "s": "Bộ 页 (đầu/trang) gợi nghĩa + 是 (shì, âm gần) gợi âm đọc “tí”."
+    "s": "Bộ 页 (đầu/trang) gợi nghĩa “đề bài”."
   },
   "飞": {
     "vi": "bay",
@@ -1327,12 +1341,12 @@
   "饭": {
     "vi": "cơm, bữa ăn",
     "e": "hinh-thanh",
-    "s": "Bộ 饣 (ăn uống) gợi nghĩa + 反 (fǎn) gợi âm đọc “fàn”."
+    "s": "Bộ 饣 (ăn uống) gợi nghĩa “cơm”."
   },
   "饺": {
     "vi": "sủi cảo (trong 饺子)",
     "e": "hinh-thanh",
-    "s": "Bộ 饣 (ăn uống) gợi nghĩa + 交 (jiāo) gợi âm đọc “jiǎo”."
+    "s": "Bộ 饣 (ăn uống) gợi nghĩa “sủi cảo (trong 饺子)”."
   },
   "高": {
     "vi": "cao",
