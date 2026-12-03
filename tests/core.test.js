@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-idmap.js', 'data/grammar.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-idmap.js', 'data/grammar.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -244,6 +244,30 @@ test('thẻ kanji không tính vào chỉ tiêu từ mới', () => {
   assert.strictEqual(p.kanjiNewLeftToday(), p.config.kanjiPerDay - 1);
   assert.strictEqual(p.schedule().length, 0);
   assert.strictEqual(p.statusOf('k:日'), 'learn');
+});
+
+test('lang.js mặc định là tiếng Nhật, lưu/đọc mnn-lang và bỏ qua mã lạ', () => {
+  const { Minna, store } = loadApp();
+  const { lang } = Minna.core;
+  assert.strictEqual(lang.getCode(), 'ja');
+  assert.strictEqual(lang.current().speechLang, 'ja-JP');
+  assert.strictEqual(lang.current().storageKey, 'mnn-app');
+  assert.strictEqual(lang.isViewEnabled('radicals'), true);
+
+  assert.strictEqual(lang.setCode('zh'), true);
+  assert.strictEqual(JSON.parse(store['mnn-lang']), 'zh');
+  assert.strictEqual(lang.getCode(), 'zh');
+  assert.strictEqual(lang.current().speechLang, 'zh-CN');
+  assert.strictEqual(lang.current().storageKey, 'mnn-app-zh');
+  assert.strictEqual(lang.isViewEnabled('radicals'), false);
+  assert.strictEqual(lang.isViewEnabled('listen'), false);
+  assert.strictEqual(lang.isViewEnabled('today'), true);
+
+  assert.strictEqual(lang.setCode('xx'), false);
+  assert.strictEqual(lang.getCode(), 'zh');
+
+  const bad = loadApp({ 'mnn-lang': JSON.stringify('fr') }).Minna.core.lang;
+  assert.strictEqual(bad.getCode(), 'ja');
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
