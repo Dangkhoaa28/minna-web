@@ -7,8 +7,9 @@
   'use strict';
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
-  const { progress, vocab } = Minna.core;
+  const { progress, vocab, lang, pinyin } = Minna.core;
   const { lessonChips, bindLessonChips, speak, isSpeakKey } = Minna.ui.components;
+  const isZh = lang && lang.getCode() === 'zh';
 
   const OPTION_COUNT = 4;
   const AUTO_NEXT_MS = 900;
@@ -49,11 +50,13 @@
     return [...out].filter((r) => KANA_ONLY.test(r));
   }
 
-  const typeable = (word) => readingsOf(word).length > 0;
+  const typeable = (word) => (isZh ? Boolean(word.reading && word.reading.trim()) : readingsOf(word).length > 0);
 
-  const isCorrect = (q) => (q.mode === 'type'
-    ? readingsOf(vocab.byId[q.id]).includes(clean(kana.toKana(q.picked || '')))
-    : q.picked === vocab.byId[q.id].meaning);
+  const isCorrect = (q) => {
+    if (q.mode !== 'type') return q.picked === vocab.byId[q.id].meaning;
+    if (isZh) return pinyin.matches(q.picked || '', vocab.byId[q.id].reading);
+    return readingsOf(vocab.byId[q.id]).includes(clean(kana.toKana(q.picked || '')));
+  };
 
   /* ---------- màn hình chọn đề ---------- */
 
@@ -148,18 +151,20 @@
         </div>
       </div>
       <form class="mt-4 flex gap-2" data-role="typing" autocomplete="off">
-        <input class="input input-lg w-full jp" data-role="answer" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false"
-          placeholder="Gõ romaji, ví dụ: taberu" aria-label="Cách đọc">
+        <input class="input input-lg w-full ${isZh ? '' : 'jp'}" data-role="answer" lang="${isZh ? 'zh-CN' : 'ja'}" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="${isZh ? 'Gõ pinyin, ví dụ: ni3hao3, nǐhǎo hoặc nihao' : 'Gõ romaji, ví dụ: taberu'}" aria-label="Cách đọc">
         <button class="btn btn-lg btn-primary" type="submit">Trả lời</button>
       </form>
-      <p class="text-sm opacity-70 mt-2">Gõ <span class="jp">nn</span> cho <span class="jp">ん</span>, chữ hoa cho katakana (ví dụ <span class="jp">KOHI-</span> → <span class="jp">コヒー</span>). Bỏ trống rồi Enter nếu không nhớ.</p>
+      <p class="text-sm opacity-70 mt-2">${isZh
+        ? 'Gõ pinyin có dấu (nǐhǎo), số thanh (ni3hao3) hoặc không dấu (nihao). Bỏ trống rồi Enter nếu không nhớ.'
+        : 'Gõ <span class="jp">nn</span> cho <span class="jp">ん</span>, chữ hoa cho katakana (ví dụ <span class="jp">KOHI-</span> → <span class="jp">コヒー</span>). Bỏ trống rồi Enter nếu không nhớ.'}</p>
       <div data-role="feedback" class="mt-3"></div>
       <div class="grid grid-cols-2 gap-2 mt-4">
         <button class="btn btn-ghost" data-action="quit">Dừng kiểm tra</button>
         <button class="btn btn-primary" data-action="next" hidden>Câu tiếp (Enter) →</button>
       </div>`;
     const input = byId('q-run').querySelector('[data-role="answer"]');
-    kana.bind(input, { IMEMode: true });
+    if (!isZh) kana.bind(input, { IMEMode: true });
     input.focus();
   }
 
@@ -168,7 +173,7 @@
     if (q.picked !== null) return;
     const run = byId('q-run');
     const input = run.querySelector('[data-role="answer"]');
-    q.picked = kana.toKana(input.value.trim());
+    q.picked = isZh ? input.value.trim() : kana.toKana(input.value.trim());
     input.disabled = true;
     run.querySelector('[data-role="typing"] button').disabled = true;
     const correct = isCorrect(q);
