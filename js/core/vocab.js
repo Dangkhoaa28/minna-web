@@ -13,7 +13,15 @@
   const N2_OFFSET = 200;
   const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
   const raw = isZh
-    ? { ...(window.RAW_ZH_HSK1 || {}), ...(window.RAW_ZH_HSK2 || {}), ...(window.RAW_ZH_HSK3 || {}) }
+    ? {
+      ...(window.RAW_ZH_HSK1 || {}),
+      ...(window.RAW_ZH_HSK2 || {}),
+      ...(window.RAW_ZH_HSK3 || {}),
+      ...(window.RAW_ZH_HSK4 || {}),
+      ...(window.RAW_ZH_HSK5 || {}),
+      ...(window.RAW_ZH_HSK6 || {}),
+      ...(window.RAW_ZH_HSK7_9 || {}),
+    }
     : { ...(window.RAW_N5 || {}), ...(window.RAW || {}), ...(window.RAW_N3 || {}), ...(window.RAW_N2 || {}) };
   const zhTitles = window.ZH_LESSON_TITLES || {};
   const lessons = Object.keys(raw).map(Number).sort((a, b) => a - b);
@@ -37,6 +45,10 @@
   /** Tên hiển thị: "Bài 25", "N3-1", "N2-1" hoặc "Bài 1" / "Bổ sung 1" (HSK). */
   const label = (lesson) => {
     if (isZh) {
+      if (lesson >= 7000) return `HSK7-9-${lesson - 7000}`;
+      if (lesson >= 6000) return `HSK6-${lesson - 6000}`;
+      if (lesson >= 5000) return `HSK5-${lesson - 5000}`;
+      if (lesson >= 4000) return `HSK4-${lesson - 4000}`;
       const n = lesson % 1000;
       const stdCount = lesson >= 3000 ? 20 : 15;
       return n <= stdCount ? `Bài ${n}` : `Bổ sung ${n - stdCount}`;
@@ -52,6 +64,10 @@
       { key: 'hsk1', name: 'HSK 1', desc: 'HSK 3.0 · 15 bài + bổ sung', lessons: lessons.filter((l) => l >= 1001 && l < 2000) },
       { key: 'hsk2', name: 'HSK 2', desc: 'HSK 3.0 · 15 bài + bổ sung', lessons: lessons.filter((l) => l >= 2001 && l < 3000) },
       { key: 'hsk3', name: 'HSK 3', desc: 'HSK 3.0 · 20 bài + bổ sung', lessons: lessons.filter((l) => l >= 3001 && l < 4000) },
+      { key: 'hsk4', name: 'HSK 4', desc: 'HSK 3.0 · 1.000 từ', lessons: lessons.filter((l) => l >= 4001 && l < 5000) },
+      { key: 'hsk5', name: 'HSK 5', desc: 'HSK 3.0 · 1.600 từ', lessons: lessons.filter((l) => l >= 5001 && l < 6000) },
+      { key: 'hsk6', name: 'HSK 6', desc: 'HSK 3.0 · 1.800 từ', lessons: lessons.filter((l) => l >= 6001 && l < 7000) },
+      { key: 'hsk7-9', name: 'HSK 7–9', desc: 'HSK 3.0 · 5.600 từ', lessons: lessons.filter((l) => l >= 7001 && l < 8000) },
     ]
     : [
       { key: 'n5', name: 'N5', desc: 'Minna bài 1–24', lessons: lessons.filter((l) => l < 25) },
