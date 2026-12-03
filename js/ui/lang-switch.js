@@ -14,13 +14,17 @@
       if (brand) brand.innerHTML = 'Hán ngữ <span class="text-primary">HSK 1</span>';
       document.querySelectorAll('nav a[data-view="kanji"]').forEach((a) => {
         const lbl = a.querySelector('.dock-label');
-        if (lbl) lbl.textContent = 'Chữ Hán';
-        else a.textContent = 'Chữ Hán';
+        if (lbl) lbl.textContent = lang.t('kanjiNav');
+        else a.textContent = lang.t('kanjiNav');
       });
       const kHead = document.querySelector('#v-kanji h1');
-      if (kHead) kHead.textContent = 'Chữ Hán HSK 1–3';
+      if (kHead) kHead.textContent = lang.t('kanjiHeading');
       const kDesc = document.querySelector('#v-kanji #k-browse > p');
-      if (kDesc) kDesc.textContent = '655 chữ Hán giản thể trong từ vựng HSK 1–3. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.';
+      if (kDesc) kDesc.textContent = lang.t('kanjiDesc');
+      const rDesc = document.querySelector('#v-radicals > p');
+      if (rDesc) rDesc.textContent = lang.t('radicalsDesc');
+      const sDesc = document.querySelector('#v-stats .card p.text-sm.opacity-70');
+      if (sDesc) sDesc.textContent = lang.t('statsChartDesc');
     }
     box.innerHTML = ['ja', 'zh'].map((code) => {
       const pkg = lang.PACKAGES[code];

@@ -215,8 +215,8 @@
   }
 
   function init() {
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    kanjiPanel = new Minna.ui.KanjiPanel(byId('t-kanji'), { title: isZh ? 'Chữ Hán của ngày' : 'Kanji của ngày' });
+    const lang = Minna.core.lang;
+    kanjiPanel = new Minna.ui.KanjiPanel(byId('t-kanji'), { title: lang && lang.t ? lang.t('kanjiOfDay') : 'Kanji của ngày' });
     byId('t-start').addEventListener('click', () => Minna.views.session.start('daily'));
     byId('t-review').addEventListener('click', () => {
       if (progress.dueIds().length) Minna.views.session.start('review');

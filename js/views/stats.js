@@ -12,9 +12,11 @@
   /** Chi tiết một ngày cho chú thích khi rê chuột: "01/12: 10 từ mới · 6 lượt ôn · 5 câu kiểm tra". */
   function dayDetail(day) {
     const l = progress.logOn(day);
+    const { lang } = Minna.core;
+    const t = (k, fb) => (lang && lang.t ? lang.t(k) : fb);
     const parts = [
       [l.n, 'từ mới'], [l.r, 'lượt ôn từ'], [l.q, `câu kiểm tra (đúng ${l.qc})`],
-      [l.kn, 'kanji mới'], [l.kr, 'lượt ôn kanji'], [l.rn, 'bộ thủ mới'], [l.rr, 'lượt ôn bộ thủ'],
+      [l.kn, t('kanjiNew', 'kanji mới')], [l.kr, t('kanjiReview', 'lượt ôn kanji')], [l.rn, 'bộ thủ mới'], [l.rr, 'lượt ôn bộ thủ'],
     ].filter(([n]) => n).map(([n, name]) => `${n} ${name}`);
     return `${shortDate(day)}: ${parts.length ? parts.join(' · ') : 'chưa học'}`;
   }

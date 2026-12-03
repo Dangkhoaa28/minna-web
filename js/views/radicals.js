@@ -125,12 +125,12 @@
       ${isZh ? '' : (originHtml(r.c, '📜 Bộ này bắt nguồn từ hình gì') || [...(r.v || '')].map((v) => originHtml(v, '📜 Bộ này bắt nguồn từ hình gì')).find(Boolean) || '')}
       <div class="alert mt-3 text-sm"><span><b>💡 Mẹo nhớ hình:</b> ${esc(r.s)}</span></div>
       ${full && st !== 'known' ? `<button class="btn btn-sm btn-outline btn-block mt-2" data-mark="${r.n}">Đánh dấu đã thuộc</button>` : ''}
-      <h4 class="font-semibold text-sm mt-3 mb-1">${isZh ? 'Chữ Hán có bộ này' : 'Kanji có bộ này'} ${r.ks ? `<span class="opacity-60 font-normal">(${[...r.ks].length} chữ trong app)</span>` : ''}</h4>
+      <h4 class="font-semibold text-sm mt-3 mb-1">${esc(lang.t('radicalCharsTitle'))} ${r.ks ? `<span class="opacity-60 font-normal">(${[...r.ks].length} chữ trong app)</span>` : ''}</h4>
       ${ks.length ? `<div class="rkanji">${ks.map((ch) => {
         const d = KANJI[ch];
         return `<button class="${d.lv ? '' : 'opacity-60'}" data-kanji="${esc(ch)}" title="${esc(d.hv)} – ${esc(d.vi)}${d.lv ? ` · ${isZh ? 'HSK ' : 'N'}${d.lv}` : ''}"><span class="jp">${esc(ch)}</span><small>${esc(d.hv.split('/')[0])}</small></button>`;
       }).join('')}</div>`
-        : `<p class="text-sm opacity-70">${KANJI[r.c] ? (isZh ? 'Bộ này cũng là một chữ Hán riêng.' : 'Bộ này cũng là một chữ kanji riêng.') : (isZh ? 'Chưa có chữ Hán nào trong app dùng bộ này.' : 'Chưa có kanji nào trong app dùng bộ này.')}</p>`}`;
+        : `<p class="text-sm opacity-70">${esc(KANJI[r.c] ? lang.t('radicalSelfChar') : lang.t('radicalNoChars'))}</p>`}`;
   }
 
   function showDetail(r) {

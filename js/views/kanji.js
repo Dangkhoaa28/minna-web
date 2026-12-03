@@ -140,13 +140,13 @@
 
   function renderRun() {
     const ch = run.queue[0];
-    byId('k-rtitle').textContent = `${run.kind === 'review' ? (isZh ? 'Ôn chữ Hán' : 'Ôn kanji') : (isZh ? 'Học chữ Hán mới' : 'Học kanji mới')} · ${levelOf().name}`;
+    byId('k-rtitle').textContent = `${run.kind === 'review' ? lang.t('kanjiRunReview') : lang.t('kanjiRunNew')} · ${levelOf().name}`;
     byId('k-rcount').textContent = `${run.done}/${run.total}`;
     if (!ch) {
       byId('k-stage').innerHTML = `<div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center">
         <div class="text-5xl">🎉</div><h2 class="card-title">Xong ${run.total} chữ!</h2>
         <p class="opacity-70">Các chữ đã vào lịch ôn. Hẹn gặp lại ở lần ôn tới.</p>
-        <button class="btn btn-primary" data-act="exit">Về danh sách ${isZh ? 'chữ Hán' : 'kanji'}</button></div></div>`;
+        <button class="btn btn-primary" data-act="exit">${esc(lang.t('kanjiBackToList'))}</button></div></div>`;
       byId('k-btns').innerHTML = '';
       byId('k-rkp').hidden = true;
       return;

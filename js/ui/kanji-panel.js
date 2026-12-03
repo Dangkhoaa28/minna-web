@@ -6,8 +6,10 @@
   'use strict';
 
   const { escapeHtml: esc } = Minna.core.utils;
-  const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-  const KANJI = isZh ? (window.HANZI_ZH || {}) : (window.KANJI || {});
+  const lang = Minna.core.lang;
+  const isZhMode = () => Boolean(lang && lang.getCode() === 'zh');
+  const getKanjiMap = () => (isZhMode() ? (window.HANZI_ZH || {}) : (window.KANJI || {}));
+  const t = (key, fallback) => (lang && lang.t ? lang.t(key) : fallback);
   const PARTS = window.KANJI_PARTS || {};
   const STROKE_SPEED = 90; // đơn vị chiều dài nét mỗi giây
 
@@ -49,7 +51,7 @@
     const k = animKey(p);
     if (k) return [k];
     if (depth > 2) return [];
-    const sub = DECOMP[p] || (KANJI[p] && KANJI[p].c) || [];
+    const sub = DECOMP[p] || (getKanjiMap()[p] && getKanjiMap()[p].c) || [];
     return [...new Set(sub.flatMap((q) => partKeys(q, depth + 1)))].slice(0, 3);
   }
   const animSvg = ([vb, body]) => `<svg viewBox="${vb}" aria-hidden="true">${body}</svg>`;
@@ -146,7 +148,7 @@
      * @param {HTMLElement} el
      * @param {{ title?: string }} [options]
      */
-    constructor(el, { title = 'Học kanji trong từ này' } = {}) {
+    constructor(el, { title = null } = {}) {
       this.el = el;
       this.title = title;
       this.word = null;
@@ -178,19 +180,23 @@
     }
 
     kanjiOf(word) {
-      return [...new Set([...(word.kanji || '')].filter((ch) => KANJI[ch]))];
+      const kanjiMap = getKanjiMap();
+      return [...new Set([...(word.kanji || '')].filter((ch) => kanjiMap[ch]))];
     }
 
     render() {
       clearTimeout(this.timer);
+      const isZh = isZhMode();
+      const kanjiMap = getKanjiMap();
+      const panelTitle = this.title || t('kanjiPanelInWord', 'Học kanji trong từ này');
       const word = this.word;
       if (!word) return this.message('Chưa có thẻ nào.');
       const chars = this.kanjiOf(word);
-      if (!chars.length) return this.message(isZh ? 'Từ này không có chữ Hán.' : 'Từ này không có kanji.');
+      if (!chars.length) return this.message(t('noKanjiInWord', isZh ? 'Từ này không có chữ Hán.' : 'Từ này không có kanji.'));
       if (this.selected >= chars.length) this.selected = 0;
 
       const ch = chars[this.selected];
-      const d = KANJI[ch];
+      const d = kanjiMap[ch];
       const list = (items) => (items.length ? items.map(esc).join('、') : '—');
       const tabs = chars.map((c, i) => `
         <button class="btn ${i === this.selected ? 'btn-primary' : 'btn-outline'} jp" data-kanji-index="${i}" aria-pressed="${i === this.selected}" aria-label="Chữ ${esc(c)}">${esc(c)}</button>`).join('');
@@ -202,7 +208,7 @@
         const wStat = Minna.core.progress && Minna.core.progress.writingOf && Minna.core.progress.writingOf(ch);
         const etyLabel = { 'tuong-hinh': 'Tượng hình', 'hoi-y': 'Hội ý', 'hinh-thanh': 'Hình thanh' }[d.e] || '';
         this.el.innerHTML = `
-          <h3 class="card-title text-base mb-2">${esc(this.title)}</h3>
+          <h3 class="card-title text-base mb-2">${esc(panelTitle)}</h3>
           <div class="ktabs">${tabs}</div>
           <div class="ksvg">
             ${useHw ? '<div class="hw-box" id="hw-preview"></div>' : strokeSvg(d.p, `Thứ tự nét chữ ${ch}`)}
@@ -237,7 +243,7 @@
       }
 
       this.el.innerHTML = `
-        <h3 class="card-title text-base mb-2">${esc(this.title)}</h3>
+        <h3 class="card-title text-base mb-2">${esc(panelTitle)}</h3>
         <div class="ktabs">${tabs}</div>
         <div class="ksvg">
           ${strokeSvg(d.p, `Thứ tự nét chữ ${ch}`)}
@@ -270,7 +276,8 @@
     }
 
     message(text) {
-      this.el.innerHTML = `<h3 class="card-title text-base mb-2">Học kanji</h3><p class="opacity-70">${esc(text)}</p>`;
+      const heading = this.title || t('kanjiPanelTitle', 'Học kanji');
+      this.el.innerHTML = `<h3 class="card-title text-base mb-2">${esc(heading)}</h3><p class="opacity-70">${esc(text)}</p>`;
     }
 
     /** Vẽ lần lượt từng nét. */
