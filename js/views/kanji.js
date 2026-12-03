@@ -14,7 +14,11 @@
   const KANJI = isZh ? (window.HANZI_ZH || {}) : (window.KANJI || {});
 
   const LEVELS = isZh
-    ? [{ key: 'hsk1', lv: 1, name: 'HSK 1' }]
+    ? [
+      { key: 'hsk1', lv: 1, name: 'HSK 1' },
+      { key: 'hsk2', lv: 2, name: 'HSK 2' },
+      { key: 'hsk3', lv: 3, name: 'HSK 3' },
+    ]
     : [
       { key: 'n5', lv: 5, name: 'N5' },
       { key: 'n4', lv: 4, name: 'N4' },

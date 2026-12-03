@@ -18,9 +18,9 @@
         else a.textContent = 'Chữ Hán';
       });
       const kHead = document.querySelector('#v-kanji h1');
-      if (kHead) kHead.textContent = 'Chữ Hán HSK 1';
+      if (kHead) kHead.textContent = 'Chữ Hán HSK 1–3';
       const kDesc = document.querySelector('#v-kanji #k-browse > p');
-      if (kDesc) kDesc.textContent = '248 chữ Hán giản thể trong từ vựng HSK 1. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.';
+      if (kDesc) kDesc.textContent = '655 chữ Hán giản thể trong từ vựng HSK 1–3. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.';
     }
     box.innerHTML = ['ja', 'zh'].map((code) => {
       const pkg = lang.PACKAGES[code];
