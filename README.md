@@ -210,3 +210,15 @@ Tạo lại: giải nén `radical-animations.zip` vào `ra/`, rồi chạy `pyth
 Từ 01/12/2026 app chỉ dùng hình của Kanji alive: chữ là bộ thủ thì hiện hoạt hình của chính nó, chữ ghép thì hiện chữ tô màu theo thành phần
 cùng hoạt hình của từng bộ có trong Kanji alive (休 = 亻 + 木). Chữ không có bộ nào trong Kanji alive thì không có phần hình.
 Hình tự vẽ cũ (`data/pictures.js`, `data/strokeart.js`) không còn được nạp.
+
+## Học tiếng Trung (HSK 1)
+
+Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang chế độ tiếng Trung (chữ giản thể). Tiến độ tiếng Trung lưu riêng ở khoá `mnn-app-zh` (và trường `zh` trên Supabase), không làm ảnh hưởng tiến độ tiếng Nhật.
+
+- **Từ vựng (`data/vocab-zh-hsk1.js`)**: đủ 300 từ HSK 1 theo đại cương HSK 3.0 (bản 2025), chia thành 15 bài theo chủ đề giáo trình HSK Standard Course 1 và 6 phần *HSK 1 bổ sung*.
+- **Kiểm tra gõ pinyin (`js/core/pinyin.js`)**: chấp nhận cả pinyin có dấu (`nǐhǎo`), số thanh (`ni3hao3`) và không dấu (`nihao`).
+- **Phát âm**: đọc bằng giọng `zh-CN` của trình duyệt.
+- **Nguồn dữ liệu & giấy phép**:
+  - Danh sách 300 từ HSK 1 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
+  - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (giấy phép MIT); 18 từ thiếu được điền tay và đối chiếu với CC-CEDICT.
+  - Nghĩa tiếng Việt và cách phân bổ 15 bài + bổ sung: soạn lại để tự học, không chép nội dung sách bản quyền. Sinh lại bằng `python tools/hsk/build-hsk1.py`.
