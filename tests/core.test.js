@@ -259,7 +259,7 @@ test('lang.js mặc định là tiếng Nhật, lưu/đọc mnn-lang và bỏ qu
   assert.strictEqual(lang.getCode(), 'zh');
   assert.strictEqual(lang.current().speechLang, 'zh-CN');
   assert.strictEqual(lang.current().storageKey, 'mnn-app-zh');
-  assert.strictEqual(lang.isViewEnabled('radicals'), false);
+  assert.strictEqual(lang.isViewEnabled('radicals'), true);
   assert.strictEqual(lang.isViewEnabled('listen'), true);
   assert.strictEqual(lang.isViewEnabled('today'), true);
 
@@ -439,6 +439,17 @@ test('data/listening-zh.js đủ câu nghe HSK phần 1 (tranh) và phần 2 (h�
   for (const row of L.p2) {
     assert.ok(row[0] && row[1] && row[2] && row[3] && row[4] && row[5] && row[6].length === 3 && row[7], row[0]);
   }
+});
+
+test('data/radicals-zh.js ánh xạ đủ 214 bộ thủ giản thể và liên kết chữ Hán HSK 1–3', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  for (const f of ['data/hanzi-zh.js', 'data/radicals.js', 'data/radicals-zh.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
+  }
+  assert.strictEqual(ctx.RADICALS_ZH.length, 214);
+  const yan = ctx.RADICALS_ZH.find((r) => r.c === '言');
+  assert.strictEqual(yan.sv, '讠');
+  assert.ok(yan.ks.includes('谢') && yan.ks.includes('说'));
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
