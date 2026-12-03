@@ -25,8 +25,7 @@
     <ul class="menu menu-horizontal flex-nowrap gap-0.5 xl:gap-1 px-0 text-sm xl:text-base main-menu">
       <li><a href="#today" data-view="today">Hôm nay</a></li>
       <li><a href="#review" data-view="review" class="relative">Ôn tập<span class="nav-due badge badge-error badge-xs" hidden></span></a></li>
-      <li><a href="#learn" data-view="learn">Học mới</a></li>
-      <li><a href="#quiz" data-view="quiz">Kiểm tra</a></li>
+      <li><a href="#learn" data-view="learn">Học & kiểm tra</a></li>
       <li><a href="#cards" data-view="cards">Flashcard</a></li>
       <li><a href="#kanji" data-view="kanji">Kanji</a></li>
       <li><a href="#radicals" data-view="radicals">Bộ thủ</a></li>
@@ -44,7 +43,6 @@
   <a href="#today" data-view="today"><span class="dock-icon" aria-hidden="true">◎</span><span class="dock-label">Hôm nay</span></a>
   <a href="#review" data-view="review" class="relative"><span class="nav-due badge badge-error badge-xs" hidden></span><span class="dock-icon" aria-hidden="true">↻</span><span class="dock-label">Ôn tập</span></a>
   <a href="#learn" data-view="learn"><span class="dock-icon" aria-hidden="true">＋</span><span class="dock-label">Học</span></a>
-  <a href="#quiz" data-view="quiz"><span class="dock-icon" aria-hidden="true">✓</span><span class="dock-label">Kiểm tra</span></a>
   <a href="#cards" data-view="cards"><span class="dock-icon" aria-hidden="true">▤</span><span class="dock-label">Thẻ</span></a>
   <a href="#kanji" data-view="kanji"><span class="dock-icon jp" aria-hidden="true">字</span><span class="dock-label">Kanji</span></a>
   <a href="#radicals" data-view="radicals"><span class="dock-icon jp" aria-hidden="true">部</span><span class="dock-label">Bộ thủ</span></a>
@@ -203,8 +201,12 @@
 
 <!-- HỌC MỚI -->
 <section class="view" id="v-learn">
+  <div role="tablist" class="tabs tabs-box mb-4 w-fit" aria-label="Học hoặc kiểm tra">
+    <a role="tab" href="#learn" class="tab tab-active" aria-selected="true">Học từ mới</a>
+    <a role="tab" href="#quiz" class="tab" aria-selected="false">Kiểm tra</a>
+  </div>
   <h1 class="text-2xl font-bold mb-1">Học từ mới</h1>
-  <p class="opacity-70 mb-4">Chọn bài muốn học. Mỗi ngày học tối đa số từ bạn đặt; học xong, từ tự vào lịch ôn.</p>
+  <p class="opacity-70 mb-4">Chọn bài muốn học. Mỗi ngày học tối đa số từ bạn đặt; học xong, từ tự vào lịch ôn và bạn có thể kiểm tra ngay các từ vừa học.</p>
   <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="l-chips" aria-label="Chọn bài để học"></div>
   <div class="card bg-base-100 shadow-md max-w-xl mt-4">
     <div class="card-body">
@@ -219,9 +221,13 @@
   </div>
 </section>
 
-<!-- KIỂM TRA -->
+<!-- KIỂM TRA (tab thứ hai của trang Học & kiểm tra) -->
 <section class="view" id="v-quiz">
   <div id="q-setup">
+    <div role="tablist" class="tabs tabs-box mb-4 w-fit" aria-label="Học hoặc kiểm tra">
+      <a role="tab" href="#learn" class="tab" aria-selected="false">Học từ mới</a>
+      <a role="tab" href="#quiz" class="tab tab-active" aria-selected="true">Kiểm tra</a>
+    </div>
     <h1 class="text-2xl font-bold mb-1">Kiểm tra</h1>
     <p class="opacity-70 mb-4">Chọn nghĩa: nhìn từ tiếng Nhật, chọn nghĩa tiếng Việt đúng trong 4 đáp án. Gõ cách đọc: nhìn chữ Hán và nghĩa, gõ cách đọc bằng romaji (ví dụ <span class="jp">taberu</span> tự thành <span class="jp">たべる</span>). Câu sai được đưa vào lịch ôn.</p>
     <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="q-chips" aria-label="Chọn bài để kiểm tra"></div>

@@ -18,7 +18,7 @@
     for (const name of VIEWS) {
       document.getElementById(`v-${name}`).classList.toggle('on', name === current);
     }
-    const navTarget = current === 'session' ? Minna.views.session.origin() : current;
+    const navTarget = current === 'session' ? Minna.views.session.origin() : current === 'quiz' ? 'learn' : current;
     document.querySelectorAll('nav a').forEach((a) => {
       if (a.dataset.view === navTarget) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
