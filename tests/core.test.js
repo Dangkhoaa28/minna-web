@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-idmap.js', 'data/grammar.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-idmap.js', 'data/grammar.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -348,6 +348,23 @@ test('cloud.js gộp/đẩy trường zh và chịu được payload cũ chưa c
   const pushedFromZh = appZh.Minna.core.cloud.buildRemotePayload();
   assert.ok(pushedFromZh.cards[jaWord]);
   assert.strictEqual(pushedFromZh.zh.cards['1001:0:ni3hao3'].t, 500);
+});
+
+test('pinyin.js nhận dấu thanh, số thanh và không dấu; từ chối sai thanh', () => {
+  const { pinyin } = loadApp().Minna.core;
+  assert.strictEqual(pinyin.matches('nǐhǎo', 'nǐhǎo'), true);
+  assert.strictEqual(pinyin.matches('ni3hao3', 'nǐhǎo'), true);
+  assert.strictEqual(pinyin.matches('ni3 hao3', 'nǐhǎo'), true);
+  assert.strictEqual(pinyin.matches('nihao', 'nǐhǎo'), true);
+  assert.strictEqual(pinyin.matches('ni2hao3', 'nǐhǎo'), false);
+  assert.strictEqual(pinyin.matches('xiexie', 'xièxie'), true);
+  assert.strictEqual(pinyin.matches('xie4xie', 'xièxie'), true);
+  assert.strictEqual(pinyin.matches('xie4xie5', 'xièxie'), true);
+  assert.strictEqual(pinyin.matches('nv3er2', "nǚ'ér"), true);
+  assert.strictEqual(pinyin.matches('nver', "nǚ'ér"), true);
+  assert.strictEqual(pinyin.matches('youdianr', 'yǒu(yī)diǎnr'), true);
+  assert.strictEqual(pinyin.matches('youyidianr', 'yǒu(yī)diǎnr'), true);
+  assert.strictEqual(pinyin.matches('', 'nǐhǎo'), false);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
