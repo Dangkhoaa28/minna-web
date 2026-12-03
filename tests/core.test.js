@@ -487,4 +487,45 @@ test('progress.js lưu kết quả luyện viết chữ Hán và chuyển dữ l
   assert.ok(w.last);
 });
 
+test('lang.t trả đúng nhãn tiếng Nhật và tiếng Trung (Kanji vs Chữ Hán)', () => {
+  const { Minna: jaMinna } = loadApp();
+  assert.strictEqual(jaMinna.core.lang.t('kanjiPanelInWord'), 'Học kanji trong từ này');
+  assert.strictEqual(jaMinna.core.lang.t('kanjiPanelTitle'), 'Học kanji');
+  assert.strictEqual(jaMinna.core.lang.t('kanjiNew'), 'kanji mới');
+  assert.strictEqual(jaMinna.core.lang.t('kanjiReview'), 'lượt ôn kanji');
+
+  const { Minna: zhMinna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  assert.strictEqual(zhMinna.core.lang.t('kanjiPanelInWord'), 'Chữ Hán trong từ này');
+  assert.strictEqual(zhMinna.core.lang.t('kanjiPanelTitle'), 'Chữ Hán');
+  assert.strictEqual(zhMinna.core.lang.t('kanjiNew'), 'chữ Hán mới');
+  assert.strictEqual(zhMinna.core.lang.t('kanjiReview'), 'lượt ôn chữ Hán');
+
+  for (const key of Object.keys(zhMinna.core.lang.PACKAGES.ja.ui)) {
+    assert.ok(zhMinna.core.lang.PACKAGES.zh.ui[key], `Thiếu nhãn zh cho khóa ${key}`);
+  }
+});
+
+test('KanjiPanel ở chế độ zh hiển thị "Chữ Hán trong từ này" và dữ liệu HANZI_ZH', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  ctx.RADICALS = [];
+  ctx.RADICAL_ANIM = {};
+  ctx.KANJI_DECOMP = {};
+  ctx.clearTimeout = () => {};
+  ctx.setTimeout = () => 0;
+  for (const f of ['data/hanzi-zh.js', 'js/ui/kanji-panel.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
+  }
+  const el = { innerHTML: '', addEventListener() {}, querySelector() { return null; } };
+  const panel = new Minna.ui.KanjiPanel(el);
+  panel.show({ kanji: '你好' });
+  assert.ok(el.innerHTML.includes('Chữ Hán trong từ này'));
+  assert.ok(!el.innerHTML.includes('Học kanji'));
+  assert.ok(el.innerHTML.includes('Pinyin'));
+  assert.ok(el.innerHTML.includes(ctx.HANZI_ZH['你'].hv));
+
+  panel.show(null);
+  assert.ok(el.innerHTML.includes('Chữ Hán'));
+  assert.ok(!el.innerHTML.includes('Học kanji'));
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
