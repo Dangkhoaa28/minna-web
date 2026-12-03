@@ -141,7 +141,7 @@
 
   function renderGrammarOfDay() {
     const { grammar } = Minna.core;
-    const set = grammar.sets[progress.config.grammarSet] || grammar.sets.minna;
+    const set = grammar.sets[progress.config.grammarSet] || Object.values(grammar.sets)[0] || [];
     const items = set.flatMap((g) => g.items);
     const pool = items.filter((g) => !progress.grammarKnown(g.id));
     const list = pool.length ? pool : items;
@@ -149,6 +149,9 @@
     if (!g) { byId('t-gram').innerHTML = ''; return; }
     const known = progress.grammarKnown(g.id);
     const ex = g.examples[0];
+    const exHtml = !ex ? '' : ex.length >= 3
+      ? `<div><div class="jp">${esc(ex[0])}</div><div class="text-xs text-primary/80">${esc(ex[1])}</div><div class="text-sm opacity-70">${esc(ex[2])}</div></div>`
+      : `<div><div class="jp">${esc(ex[0])}</div><div class="text-sm opacity-70">${esc(ex[1])}</div></div>`;
     byId('t-gram').innerHTML = `
       <div class="flex items-center gap-2">
         <h2 class="card-title text-base">Ngữ pháp của ngày</h2>
@@ -159,7 +162,7 @@
       ${g.form ? `<p class="text-sm"><span class="badge badge-ghost badge-sm mr-1">Cách ghép</span><span class="jp">${esc(g.form)}</span></p>` : ''}
       ${ex ? `<div class="rounded-box bg-base-200 p-3 mt-1 flex gap-2 items-start">
         <button class="btn btn-ghost btn-xs btn-square" data-say-ex aria-label="Nghe câu ví dụ">🔊</button>
-        <div><div class="jp">${esc(ex[0])}</div><div class="text-sm opacity-70">${esc(ex[1])}</div></div>
+        ${exHtml}
       </div>` : ''}
       <div class="card-actions mt-2">
         <button class="btn btn-sm ${known ? 'btn-ghost' : 'btn-success'}" data-gram-mark="${esc(g.id)}">${known ? 'Đã thuộc ✓' : 'Đánh dấu đã thuộc'}</button>
@@ -169,7 +172,8 @@
   }
 
   function renderKanjiOfDay() {
-    const KANJI = window.KANJI || {};
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    const KANJI = (isZh ? window.HANZI_ZH : window.KANJI) || {};
     // Ưu tiên kanji trong các bài đang học.
     const lessonChars = new Set(vocab.wordsOf(progress.config.learnLessons).flatMap((w) => [...(w.kanji || '')]).filter((c) => KANJI[c]));
     const pool = lessonChars.size ? [...lessonChars] : Object.keys(KANJI);
@@ -211,7 +215,8 @@
   }
 
   function init() {
-    kanjiPanel = new Minna.ui.KanjiPanel(byId('t-kanji'), { title: 'Kanji của ngày' });
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    kanjiPanel = new Minna.ui.KanjiPanel(byId('t-kanji'), { title: isZh ? 'Chữ Hán của ngày' : 'Kanji của ngày' });
     byId('t-start').addEventListener('click', () => Minna.views.session.start('daily'));
     byId('t-review').addEventListener('click', () => {
       if (progress.dueIds().length) Minna.views.session.start('review');
@@ -223,7 +228,7 @@
       const { grammar } = Minna.core;
       const g = grammar.byId[byId('t-gram').dataset.id];
       if (!g) return;
-      if (e.target.closest('[data-say-ex]') && g.examples[0]) speak({ reading: g.examples[0][0] });
+      if (e.target.closest('[data-say-ex]') && g.examples[0]) speak({ kanji: g.examples[0][0], reading: g.examples[0][0] });
       else if (e.target.closest('[data-gram-mark]')) { progress.setGrammarKnown(g.id, !progress.grammarKnown(g.id)); renderGrammarOfDay(); }
       else if (e.target.closest('[data-gram-open]')) {
         progress.updateConfig({ grammarSet: grammar.byGroup[g.group].set, grammarGroup: g.group });

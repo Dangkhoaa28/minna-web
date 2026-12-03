@@ -37,7 +37,7 @@
     const gramKnown = grammar.all.filter((g) => progress.grammarKnown(g.id)).length;
     byId('st-gram').textContent = gramKnown;
     const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    byId('st-gram-d').textContent = isZh ? 'ngữ pháp HSK (đang cập nhật)' : `trên ${grammar.all.length} mẫu (Minna, N3, N2)`;
+    byId('st-gram-d').textContent = isZh ? `trên ${grammar.all.length} mẫu (HSK 1)` : `trên ${grammar.all.length} mẫu (Minna, N3, N2)`;
 
     const today = todayKey();
     const history = [];

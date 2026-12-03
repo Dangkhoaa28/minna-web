@@ -3,16 +3,27 @@
   'use strict';
 
   const { furigana, byId, shuffle, escapeHtml: esc } = Minna.core.utils;
-  const { progress, grammar } = Minna.core;
+  const { progress, grammar, lang } = Minna.core;
   const { speak } = Minna.ui.components;
+  const isZh = lang && lang.getCode() === 'zh';
 
   const OPTION_COUNT = 4;
   const QUIZ_SIZE = 10;
   let onlyUnknown = false;
   let quiz = null;
 
-  const currentGroup = () => grammar.byGroup[progress.config.grammarGroup] || grammar.sets.minna[0];
+  const currentGroup = () => grammar.byGroup[progress.config.grammarGroup]
+    || grammar.sets[progress.config.grammarSet]?.[0]
+    || Object.values(grammar.sets)[0]?.[0];
   const knownCount = (items) => items.filter((g) => progress.grammarKnown(g.id)).length;
+
+  function exampleBodyHtml(ex) {
+    if (isZh && ex.length >= 3) {
+      const showPy = progress.config.furigana !== false;
+      return `<div class="jp text-lg">${esc(ex[0])}</div>${showPy ? `<div class="text-sm text-primary/80">${esc(ex[1])}</div>` : ''}<div class="opacity-70 text-sm">${esc(ex[2])}</div>`;
+    }
+    return `<div class="jp text-lg furi">${furigana(ex[0])}</div><div class="opacity-70 text-sm">${esc(ex[1])}</div>`;
+  }
 
   /* ---------- danh sách ---------- */
 
@@ -45,10 +56,10 @@
 
   function itemHtml(g) {
     const known = progress.grammarKnown(g.id);
-    const examples = g.examples.map(([ja, vi], i) => `
+    const examples = g.examples.map((ex, i) => `
       <li class="flex gap-2 items-start">
         <button class="btn btn-ghost btn-xs btn-square" data-say="${esc(g.id)}" data-ex="${i}" aria-label="Nghe câu ví dụ">🔊</button>
-        <div><div class="jp text-lg furi">${furigana(ja)}</div><div class="opacity-70 text-sm">${esc(vi)}</div></div>
+        <div>${exampleBodyHtml(ex)}</div>
       </li>`).join('');
     return `<details class="collapse collapse-arrow bg-base-100 shadow-sm border border-base-300 gram-item">
       <summary class="collapse-title">
@@ -141,7 +152,7 @@
     byId('g-explain').innerHTML = `<div class="alert ${correct ? 'alert-success' : 'alert-error'} alert-soft">
       <div>
         <div class="font-semibold">${correct ? 'Đúng rồi!' : 'Chưa đúng.'} ${esc(item.pattern)}: ${esc(item.meaning)}</div>
-        ${ex ? `<div class="jp mt-1 furi">${furigana(ex[0])}</div><div class="text-sm opacity-80">${esc(ex[1])}</div>` : ''}
+        ${ex ? `<div class="mt-1">${exampleBodyHtml(ex)}</div>` : ''}
       </div>
     </div>`;
     run.querySelector('[data-action=next]').hidden = false;
@@ -190,10 +201,18 @@
   /* ---------- sự kiện ---------- */
 
   function init() {
+    if (isZh) {
+      byId('g-set').innerHTML = [
+        '<button role="tab" class="tab" data-set="hsk1">HSK 1</button>',
+        '<button role="tab" class="tab opacity-40" disabled title="Sắp ra mắt">HSK 2–9</button>',
+      ].join('');
+      const furiLabel = byId('g-furi').closest('label');
+      if (furiLabel && furiLabel.lastChild) furiLabel.lastChild.textContent = ' Hiện pinyin trong câu ví dụ';
+    }
     byId('g-furi').addEventListener('change', (e) => { progress.updateConfig({ furigana: e.target.checked }); render(); });
     byId('g-set').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-set]');
-      if (!btn) return;
+      if (!btn || !grammar.sets[btn.dataset.set]?.length) return;
       const first = grammar.sets[btn.dataset.set][0];
       progress.updateConfig({ grammarSet: btn.dataset.set, grammarGroup: first.key });
       render();
@@ -217,7 +236,7 @@
       const say = e.target.closest('[data-say]');
       if (say) {
         const ex = grammar.byId[say.dataset.say].examples[Number(say.dataset.ex)];
-        if (ex) speak({ reading: ex[0] });
+        if (ex) speak({ kanji: ex[0], reading: ex[0] });
       }
     });
     byId('g-run').addEventListener('click', (e) => {
@@ -235,7 +254,7 @@
     if (!quiz || quiz.finished) return;
     if (Minna.ui.components.isSpeakKey(e)) {
       const ex = grammar.byId[quiz.questions[quiz.index].id].examples[0];
-      if (ex) speak({ reading: ex[0] });
+      if (ex) speak({ kanji: ex[0], reading: ex[0] });
       return;
     }
     if (/^[1-4]$/.test(e.key)) pick(Number(e.key) - 1);

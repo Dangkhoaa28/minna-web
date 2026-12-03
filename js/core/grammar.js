@@ -2,13 +2,15 @@
 (function (Minna) {
   'use strict';
 
+  const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
   const minna1 = window.GRAMMAR_MINNA1 || [];
   const minna = window.GRAMMAR_MINNA || [];
   const n3 = window.GRAMMAR_N3 || [];
   const n2 = window.GRAMMAR_N2 || [];
+  const zhHsk1 = window.GRAMMAR_ZH_HSK1 || [];
 
   /** Các bộ ngữ pháp, mỗi bộ gồm nhiều nhóm. */
-  const sets = { minna1: [], minna: [], n3: [], n2: [] };
+  const sets = isZh ? { hsk1: [] } : { minna1: [], minna: [], n3: [], n2: [] };
   const all = [];
   const byId = {};
   const byGroup = {};
@@ -35,10 +37,14 @@
 
   const counters = {};
   const next = (key) => (counters[key] = (counters[key] || 0) + 1) - 1;
-  for (const raw of minna1) add('minna1', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
-  for (const raw of minna) add('minna', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
-  for (const raw of n3) add('n3', `n3-${raw.u}`, `N3 · Phần ${raw.u}`, raw, next(`n3-${raw.u}`));
-  for (const raw of n2) add('n2', `n2-${raw.u}`, `N2 · Phần ${raw.u}`, raw, next(`n2-${raw.u}`));
+  if (isZh) {
+    for (const raw of zhHsk1) add('hsk1', `hsk1-${raw.l}`, `Bài ${raw.l}`, raw, next(`hsk1-${raw.l}`));
+  } else {
+    for (const raw of minna1) add('minna1', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
+    for (const raw of minna) add('minna', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
+    for (const raw of n3) add('n3', `n3-${raw.u}`, `N3 · Phần ${raw.u}`, raw, next(`n3-${raw.u}`));
+    for (const raw of n2) add('n2', `n2-${raw.u}`, `N2 · Phần ${raw.u}`, raw, next(`n2-${raw.u}`));
+  }
 
   Minna.core.grammar = { sets, all, byId, byGroup };
 })(window.Minna);
