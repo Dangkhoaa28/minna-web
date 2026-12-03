@@ -211,17 +211,21 @@ Từ 01/12/2026 app chỉ dùng hình của Kanji alive: chữ là bộ thủ th
 cùng hoạt hình của từng bộ có trong Kanji alive (休 = 亻 + 木). Chữ không có bộ nào trong Kanji alive thì không có phần hình.
 Hình tự vẽ cũ (`data/pictures.js`, `data/strokeart.js`) không còn được nạp.
 
-## Học tiếng Trung (HSK 1–3)
+## Học tiếng Trung (HSK 1–9)
 
-Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang chế độ tiếng Trung (chữ giản thể). Tiến độ tiếng Trung lưu riêng ở khoá `mnn-app-zh` (và trường `zh` trên Supabase), không làm ảnh hưởng tiến độ tiếng Nhật.
+Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang chế độ tiếng Trung (chữ giản thể). Tiến độ tiếng Trung lưu riêng ở khoá `mnn-app-zh` (gồm cả `state.writing` lưu kết quả luyện viết và trường `zh` trên Supabase), không làm ảnh hưởng tiến độ tiếng Nhật.
 
-- **Từ vựng (`data/vocab-zh-hsk1.js`, `hsk2`, `hsk3`)**: đủ **1.000 từ HSK 1–3** theo đại cương HSK 3.0 bản 2025 (HSK 1: 300 từ, HSK 2: 200 từ, HSK 3: 500 từ), chia theo bài HSK Standard Course 1–3 và các phần *bổ sung*.
+- **Từ vựng (`data/vocab-zh-hsk1.js` … `hsk7-9.js`)**: đủ **11.000 từ HSK 1–9** theo đại cương HSK 3.0 bản 2025 (HSK 1: 300, HSK 2: 200, HSK 3: 500, HSK 4: 1.000, HSK 5: 1.600, HSK 6: 1.800, HSK 7–9: 5.600).
 - **Kiểm tra gõ pinyin (`js/core/pinyin.js`)**: chấp nhận cả pinyin có dấu (`nǐhǎo`), số thanh (`ni3hao3`) và không dấu (`nihao`).
-- **Phát âm & Luyện nghe (`data/listening-zh.js`)**: đọc bằng giọng `zh-CN` của trình duyệt; luyện nghe HSK gồm 2 phần (nghe câu chọn tranh & nghe hội thoại chọn đáp án).
-- **Chữ Hán (`data/hanzi-zh.js`)**: 655 chữ Hán giản thể trong HSK 1–3 kèm pinyin, âm Hán Việt, nghĩa, bộ thủ và hoạt hình thứ tự nét.
-- **Ngữ pháp (`data/grammar-zh.js`)**: các điểm ngữ pháp HSK 3.0 cấp 1–3 chia theo bài (15+15+20 bài), giải thích tiếng Việt, ví dụ tự viết có pinyin và kiểm tra nhanh.
+- **Pinyin trên chữ (`vendor/pinyin-pro.js`)**: tự động hiện pinyin nhỏ phía trên từng chữ Hán trong câu ví dụ Ngữ pháp và Luyện nghe (tắt/bật bằng công tắc "Hiện pinyin").
+- **Chữ Hán & luyện viết (`data/hanzi-zh.js`, `vendor/hanzi-writer.min.js`)**: 655 chữ Hán giản thể trong HSK 1–3 kèm pinyin, âm Hán Việt, bộ thủ, câu **💡 Cách nhớ** (tượng hình / hội ý / hình thanh), **▶ Xem nét** và **✍ Luyện viết** chấm từng nét bằng chuột hoặc ngón tay.
+- **Bộ thủ tiếng Trung (`data/radicals-zh.js`)**: 214 bộ thủ Khang Hy kèm biến thể giản thể (`讠`, `钅`, `饣`, `纟`, `见`, `贝`, `车`, `门`, `马`, `鱼`, `鸟`…) và danh sách chữ HSK chứa bộ.
+- **Ngữ pháp (`data/grammar-zh.js`)**: các điểm ngữ pháp HSK 3.0 cấp 1–3 chia theo bài (15+15+20 bài), giải thích tiếng Việt, ví dụ tự viết có pinyin trên chữ và kiểm tra nhanh.
+- **Luyện nghe (`data/listening-zh.js`)**: đọc bằng giọng `zh-CN` của trình duyệt; gồm Phần 1 (nghe câu chọn tranh) và Phần 2 (nghe hội thoại chọn đáp án).
 - **Nguồn dữ liệu & giấy phép**:
-  - Danh sách từ HSK 1–3 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
-  - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (giấy phép MIT); các từ thiếu được điền tay và đối chiếu với CC-CEDICT.
-  - Thứ tự nét & bộ thủ chữ Hán giản thể: [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) (giấy phép Arphic Public License / LGPL, xem `vendor/makemeahanzi-LICENSE.txt`). Sinh lại bằng `python tools/hsk/build-hsk1.py`, `build-hsk2.py`, `build-hsk3.py`, `build-hanzi.py`.
+  - Danh sách từ HSK 1–9 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
+  - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT); từ thiếu điền tay hoặc ghép từ MakeMeAHanzi.
+  - Pinyin theo ngữ cảnh: [pinyin-pro](https://github.com/zh-lx/pinyin-pro) 3.29.5 (MIT, `vendor/pinyin-pro.LICENSE`).
+  - Xem nét & luyện viết: [Hanzi Writer](https://github.com/chanind/hanzi-writer) 3.7.3 (MIT, `vendor/hanzi-writer.LICENSE`) + dữ liệu nét `hanzi-writer-data` (Arphic PL, `vendor/hanzi-writer-data.ARPHICPL.TXT`).
+  - Thứ tự nét, bộ thủ & nguồn gốc chữ: [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) (Arphic PL / LGPL, `vendor/makemeahanzi-LICENSE.txt`, `vendor/makemeahanzi-LGPL.txt`). Sinh lại bằng `tools/hsk/build-*.py` và `tools/hsk/build-hanzi-libs.js`.
   - Nghĩa tiếng Việt và cách phân bổ 15 bài + bổ sung: soạn lại để tự học, không chép nội dung sách bản quyền. Sinh lại bằng `python tools/hsk/build-hsk1.py`.
