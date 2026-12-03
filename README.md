@@ -1,0 +1,212 @@
+# Học tiếng Nhật Minna no Nihongo bài 1–50, N3 và N2
+
+Web học từ vựng chạy hoàn toàn trên máy: flashcard, ôn tập theo ngày (lặp lại ngắt quãng),
+kiểm tra trắc nghiệm, thống kê tiến độ và ô học kanji (thứ tự nét, Hán Việt, on/kun, các thành phần bộ thủ và câu chuyện liên tưởng).
+
+## Chạy
+
+Nhấp đúp `index.html` (Chrome hoặc Edge). Không cần cài đặt, không cần web server, không cần mạng
+(chỉ phông chữ tải từ Google Fonts; khi offline trình duyệt dùng phông thay thế).
+
+## Giao diện
+
+Giao diện dùng [daisyUI 5](https://daisyui.com) (bản CSS dựng sẵn, nằm trong `vendor/`) cùng Tailwind CSS 4
+chạy trong trình duyệt (`vendor/tailwind-browser.js`) cho các lớp tiện ích như `grid`, `gap-4`, `text-sm`.
+Chọn theme ở góc trên bên phải. Có 16 theme, mặc định là `winter`. Theme được lưu cùng tiến độ nên cũng đồng bộ qua Supabase.
+Muốn thêm theme, thêm tên vào mảng `THEMES` trong `js/ui/theme.js` (file `vendor/daisyui-themes.css` có đủ 35 theme).
+
+## Cấu trúc
+
+```
+minna-web/
+├── index.html              Khung HTML của 6 trang
+├── css/
+│   ├── app.css             Phần riêng ngoài daisyUI: thẻ lật 3D, chip chọn bài, biểu đồ, màn hình nhỏ
+│   └── kanji.css           Ô học kanji
+├── vendor/                 Thư viện bên ngoài, chép sẵn để chạy offline
+│   ├── daisyui.css         daisyUI 5.8.1 (MIT)
+│   ├── daisyui-themes.css  35 theme của daisyUI
+│   ├── tailwind-browser.js @tailwindcss/browser 4.3.4 (MIT)
+│   └── supabase.js         @supabase/supabase-js 2.119.0 (bản UMD, MIT)
+├── data/
+│   ├── vocab-n5.js         Từ vựng Minna bài 1–24 (N5, 963 từ): window.RAW_N5, cùng định dạng với vocab.js
+│   ├── vocab.js            Từ vựng: window.RAW = { bài: "kanji|cách đọc|nghĩa\n..." }
+│   ├── vocab-n3.js         2.023 từ N3 (không trùng Minna 25–50), 40 phần đánh số 101–140 (hiện là N3-1 … N3-40), xếp theo độ phổ biến
+│   ├── vocab-n2.js         1.652 từ N2 (không trùng Minna và N3), 33 phần đánh số 201–233 (hiện là N2-1 … N2-33), xếp theo độ phổ biến
+│   ├── kanji.js            625 kanji: window.KANJI = { 字: { hv, vi, s, on, kun, p } }
+│   └── grammar.js          Ngữ pháp: GRAMMAR_MINNA1 (bài 1–24, 120 mẫu), GRAMMAR_MINNA (bài 25–50, 99 mẫu), GRAMMAR_N3 (10 phần, 100 mẫu), GRAMMAR_N2 (11 phần, 110 mẫu)
+├── js/
+│   ├── config.js           Cấu hình Supabase mặc định (URL + khoá publishable)
+│   ├── core/               Lõi, không đụng tới DOM
+│   │   ├── namespace.js    Không gian tên window.Minna
+│   │   ├── utils.js        Ngày tháng, escape HTML, xáo trộn
+│   │   ├── storage.js      Bọc localStorage an toàn
+│   │   ├── vocab.js        Mô hình từ vựng (theo bài, theo id)
+│   │   ├── grammar.js      Mô hình ngữ pháp (theo bài/phần, theo id)
+│   │   ├── srs.js          Lịch ôn FSRS (dùng vendor/ts-fsrs.js)
+│   │   ├── progress.js     Kho tiến độ: thẻ, nhật ký, cấu hình, sao lưu, chuyển dữ liệu cũ
+│   │   └── cloud.js        Đồng bộ Supabase: đăng nhập, tải về, gộp, đẩy lên
+│   ├── ui/
+│   │   ├── components.js   Thẻ lật, chip chọn bài, biểu đồ cột, phát âm
+│   │   ├── theme.js        Chọn theme daisyUI, lưu vào cấu hình
+│   │   ├── kanji-panel.js  Lớp KanjiPanel: vẽ thứ tự nét, âm đọc, thành phần và cách nhớ
+│   │   └── cloud-panel.js  Ô kết nối Supabase ở trang Thống kê
+│   ├── views/              Mỗi trang một file, cùng giao diện { init, render, onKey? }
+│   │   ├── today.js  review.js  session.js  learn.js  quiz.js  cards.js  grammar.js  stats.js
+│   ├── router.js           Điều hướng bằng #hash
+│   └── main.js             Khởi động ứng dụng
+├── supabase/
+│   └── schema.sql          Tạo bảng study_progress + Row Level Security
+└── tests/
+    └── core.test.js        Kiểm thử phần lõi: `node tests/core.test.js`
+```
+
+Dùng script thường thay cho ES module vì trình duyệt chặn module khi mở file bằng `file://`.
+Thứ tự thẻ `<script>` trong `index.html` chính là thứ tự phụ thuộc.
+
+## Trang Hôm nay
+
+- **Bắt đầu hôm nay**: một phiên gộp các từ đến hạn ôn và từ mới còn lại theo chỉ tiêu. Vòng tròn hiện số thẻ đã xong / tổng hôm nay.
+- **Chuỗi ngày học**: lịch hoạt động 20 tuần (ô đậm = học nhiều, ô có viền vàng = đạt mục tiêu ngày), kỷ lục chuỗi ngày và huy hiệu 3 / 7 / 14 / 30 / 100 ngày.
+- **Từ hay quên nhất**: 8 từ bị quên nhiều lần nhất, có nút ôn riêng các từ này.
+- **Ngữ pháp của ngày** và **Kanji của ngày**: đổi mỗi ngày, ưu tiên mẫu chưa thuộc và kanji trong các bài đang học.
+- **Bao giờ học xong?**: tiến độ N5 / N4 / N3 / N2 và ngày dự kiến học xong theo tốc độ 14 ngày gần nhất.
+
+Phím tắt: Space lật thẻ, 1–4 chấm điểm, ← → chuyển thẻ, 1–4 chọn đáp án, **A** nghe phát âm (khi học, ôn, Flashcard và Kiểm tra).
+
+## Lịch ôn từng từ
+
+Trang **Ôn tập** (#review) có nút "Ôn từ đến hạn", nút "Ôn trước" (ôn tối đa 20 từ sắp đến hạn, không đổi lịch) và bảng lịch ôn chia trang 30 từ mỗi trang: mọi từ đã học, xếp theo hạn ôn (gần hạn nhất ở trên), kèm thời gian còn lại
+(ví dụ "Còn 5 giờ 30 phút", "Còn 2 ngày 5 giờ", "Quá hạn 3 ngày"). Một từ đến hạn vào 0 giờ (giờ máy) của ngày hạn.
+Có thể lọc "Cần ôn ngay" hoặc "7 ngày tới". Bảng tự cập nhật mỗi phút.
+
+## Thuật toán ôn tập
+
+Lịch ôn dùng thuật toán **FSRS** qua thư viện [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs) (MIT, `vendor/ts-fsrs.js`),
+áp dụng chung cho từ vựng, kanji và bộ thủ. Mỗi thẻ có độ bền trí nhớ và độ khó riêng; FSRS chọn ngày ôn để xác suất còn nhớ khoảng 90%.
+
+| Nút          | Ứng với FSRS | Ghi chú                                         |
+|--------------|--------------|-------------------------------------------------|
+| Quên         | Again        | Học lại ngay trong phiên, rồi ôn lại sau 4 giờ  |
+| Khó          | Hard         | Nhớ ra nhưng vất vả, khoảng ôn ngắn hơn         |
+| Nhớ          | Good         | Khoảng ôn tăng dần theo độ bền trí nhớ          |
+| Rất dễ       | Easy         | Nhớ ngay, khoảng ôn dài hơn hẳn                 |
+
+Mỗi nút ghi sẵn thời gian ôn tiếp mà FSRS tính ra (phím 1–4). Dưới các nút có dòng độ bền trí nhớ, độ khó và khả năng nhớ lúc này của thẻ.
+
+Từ có khoảng ôn từ 14 ngày trở lên được tính là "đã thuộc". Câu trả lời sai ở trang Kiểm tra được tính như "Quên".
+Tiến độ cũ (thuật toán SM-2 trước đây) được giữ nguyên: ngày ôn đã hẹn không đổi, đến lần ôn kế tiếp thẻ tự chuyển sang FSRS
+(độ bền lấy từ khoảng ôn cũ, độ khó suy từ hệ số dễ cũ).
+
+## Kiểm tra gõ cách đọc
+
+Trang Kiểm tra có hai kiểu: **Chọn nghĩa** (mặc định, 4 đáp án tiếng Việt) và **Gõ cách đọc**.
+Ở kiểu gõ, app hiện chữ Hán kèm nghĩa (từ chỉ có kana thì hiện nghĩa), bạn gõ romaji và chữ tự đổi sang hiragana
+nhờ thư viện [WanaKana](https://github.com/WaniKani/WanaKana) (MIT, `vendor/wanakana.js`). Gõ chữ hoa để ra katakana.
+Phần trong ngoặc vuông của cách đọc (ví dụ `[お]さら`) có hay không đều được tính đúng.
+
+## Luyện nghe JLPT N5
+
+Trang **Luyện nghe** (`#listen`) luyện 2 mondai cuối phần nghe N5: Mondai 3 発話表現 (nhìn tranh, người có mũi tên nên nói gì) và Mondai 4 即時応答 (nghe một câu, chọn câu đáp). Mỗi mondai 34 câu do Claude tự soạn theo dạng đề (`data/listening-n5.js`), tranh nét đen vẽ bằng SVG (`js/ui/listen-scenes.js`). Âm thanh dùng giọng đọc tiếng Nhật của trình duyệt (Web Speech API), đọc theo trình tự đề thi (lời dẫn, “N番”, giọng nam và nữ). Giọng tự nhiên nhất là Microsoft Nanami/Keita khi mở bằng Edge. Có link tới đề mẫu chính thức trên jlpt.jp. Có chọn tốc độ, nghe lại, bật/tắt chữ, xem lời thoại và dịch sau khi chọn. Kết quả từng câu được lưu và đồng bộ cùng tiến độ.
+
+## Từ vựng N3
+
+Ngoài 50 bài Minna (bài 1–24 và 25–50), có thêm 40 phần từ vựng N3 (mỗi phần 50 từ, phần cuối 73 từ, xếp theo độ phổ biến: từ hay gặp học trước).
+Ô chọn bài ở Học mới, Kiểm tra và Flashcard chia theo tab cấp độ: N5 (Minna 1–24), N4 (Minna 25–50), N3 và N2. Mỗi tab có nút chọn hoặc bỏ chọn cả cấp; số trên tab là số bài đang chọn ở cấp đó. Từ N3 và N2 được ôn tập giống hệt các bài Minna.
+
+Từ vựng N2 có 33 phần (`data/vocab-n2.js`, cùng nguồn danh sách và cùng cách dịch như N3).
+
+Độ phổ biến lấy từ tần suất từ trong tiếng Nhật của [wordfreq](https://github.com/rspeer/wordfreq) (dữ liệu CC BY-SA 4.0, chỉ dùng để xếp thứ tự). Tiến độ cũ được chuyển sang vị trí mới bằng `data/vocab-idmap.js`. Script xếp: `tools/vocab-freq/sort.py`.
+
+Ô học kanji chỉ hiện những chữ đã có trong `data/kanji.js` (625 chữ của Minna 25–50).
+
+Danh sách từ lấy từ [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT),
+dựa trên danh sách JLPT của Jonathan Waller ([tanos.co.uk](https://www.tanos.co.uk/jlpt/)). Nghĩa tiếng Việt do Claude dịch từ nghĩa tiếng Anh; nếu thấy sai, sửa trực tiếp trong `data/vocab-n3.js`.
+
+## Ngữ pháp
+
+Trang **Ngữ pháp** có bốn bộ: Minna bài 1–24, Minna bài 25–50, N3 và N2. Mỗi mẫu có nghĩa, cách ghép, ghi chú và câu ví dụ (bấm 🔊 để nghe).
+Đánh dấu mẫu đã thuộc, hoặc bấm **Kiểm tra nhóm này** để làm 10 câu trắc nghiệm (nhìn mẫu, chọn nghĩa). Trả lời sai sẽ bỏ đánh dấu đã thuộc.
+Đánh dấu được lưu cùng tiến độ (trường `grammar`) và đồng bộ qua Supabase.
+
+Để sửa hoặc thêm mẫu, mở `data/grammar.js`. Mỗi mục có dạng
+`{l: bài (hoặc u: phần), p: mẫu, m: nghĩa, f: cách ghép, n: ghi chú, ex: [[câu, nghĩa], ...]}`.
+Id gắn với vị trí trong bài, nên hãy thêm mẫu mới ở cuối bài.
+
+## Sửa hoặc thêm từ
+
+Mở `data/vocab.js` và sửa dòng tương ứng theo dạng `kanji|cách đọc|nghĩa` (để trống phần kanji nếu từ không có kanji).
+Tiến độ gắn với id `bài:vị trí:cách đọc`. Vì vậy hãy thêm từ mới ở cuối bài, và đừng chèn vào giữa hay đổi thứ tự những từ đã học.
+
+## Dữ liệu tiến độ
+
+Tiến độ luôn được lưu trong `localStorage` (khoá `mnn-app`) của trình duyệt. Trang này vẫn dùng được khi không có mạng.
+
+### Đồng bộ Supabase (tùy chọn)
+
+1. Tạo project trên [supabase.com](https://supabase.com).
+2. Vào **SQL Editor → New query**, dán nội dung `supabase/schema.sql` rồi bấm **Run**.
+3. Vào **Project Settings → API**, chép **Project URL** và khoá **anon public**.
+4. Mở trang Thống kê, dán hai giá trị đó vào ô **Đồng bộ Supabase**, rồi bấm **Lưu cấu hình**.
+5. Bấm **Tạo tài khoản** (bằng email và mật khẩu), rồi **Đăng nhập**. Nếu Supabase bật xác nhận email thì cần mở thư xác nhận trước khi đăng nhập.
+
+Khi đã đăng nhập, trang tự đồng bộ trong các trường hợp sau: lúc mở trang, 2 giây sau mỗi thay đổi, và khi bạn quay lại tab.
+Mỗi lần đồng bộ, trang tải bản trên máy chủ về, gộp với bản trên máy (mỗi từ lấy bản mới hơn), rồi ghi lại lên máy chủ. Nhờ vậy học trên nhiều máy không ghi đè lên nhau.
+Khoá anon được phép nằm ở phía trình duyệt: Row Level Security chỉ cho mỗi tài khoản đọc và ghi đúng dòng của mình.
+Tuyệt đối không dán khoá `service_role` vào trang.
+
+## Nguồn dữ liệu
+
+- Thứ tự nét: [KanjiVG](https://kanjivg.tagaini.net) (CC BY-SA 3.0)
+- Âm on/kun: KANJIDIC2, [EDRDG](https://www.edrdg.org) (CC BY-SA 4.0)
+- Từ vựng, âm Hán Việt, nghĩa và mẹo nhớ do Claude soạn theo giáo trình Minna no Nihongo Sơ cấp II (bản 2)
+
+## Cách nhớ kanji (liên tưởng hình ảnh)
+
+Mỗi kanji trong `data/kanji.js` có `c` (danh sách thành phần) và `s` (câu chuyện liên tưởng kết thúc bằng âm Hán Việt).
+Nghĩa và cách đọc của từng thành phần nằm trong `window.KANJI_PARTS` (`[Hán Việt, nghĩa, cách đọc hoặc tên bộ]`).
+Ô kanji hiện danh sách thành phần trước, rồi đến câu chuyện ở một khung riêng.
+
+## Trang Kanji theo cấp độ (#kanji)
+
+- Tab N5 (79 chữ), N4 (166 chữ), N3 (367 chữ), N2 (367 chữ) theo danh sách JLPT mới (nguồn: davidluzgouveia/kanji-data, MIT), xếp theo lớp học và độ phổ biến.
+- `lv` trong `data/kanji.js` là cấp độ của chữ (0 = chữ chỉ có trong từ vựng, ngoài N5–N2).
+- Bấm vào chữ để xem nét viết, Hán Việt, on/kun, thành phần, câu chuyện và từ ví dụ lấy từ kho từ vựng.
+- Học chữ mới (mặc định 5 chữ mỗi ngày) và ôn theo lịch như từ vựng. Thẻ kanji lưu trong `cards` với id `k:<chữ>`,
+  nhật ký ghi riêng `kn`/`kr` nên không ăn vào chỉ tiêu từ mới. Phím: Space lật, 1/2/3 chấm, A đọc từ ví dụ, Esc thoát.
+
+## Trang Bộ thủ (#radicals)
+
+- `data/radicals.js`: 214 bộ thủ Khang Hy (số thứ tự, bộ, biến thể như 亻 氵 扌, số nét, Hán Việt, tên tiếng Nhật, nghĩa, mẹo nhớ hình, cờ ⭐ hay gặp cho 95 bộ).
+  Nét viết lấy từ KanjiVG; `ks` là các kanji trong app có chứa bộ (tìm cả bộ lồng bên trong, cả dạng biến thể), chữ N5 trước.
+- Tab: ⭐ Hay gặp, 1–2 nét, 3 nét, 4 nét, 5–6 nét, 7–9 nét, 10–17 nét. Bấm một kanji trong danh sách để mở chữ đó ở trang Kanji.
+- Học/ôn theo lịch như kanji; thẻ id `r:<số bộ>`, nhật ký `rn`/`rr`, mặc định 5 bộ mới mỗi ngày.
+- `Minna.ui.strokes` (trong `kanji-panel.js`) dùng chung để vẽ và chạy thứ tự nét.
+
+## Furigana trong câu ví dụ
+
+Câu ví dụ ở trang Ngữ pháp có furigana (cách đọc nhỏ trên chữ Hán), bật/tắt bằng công tắc ở đầu trang.
+Furigana được tính sẵn bằng [kuromoji.js](https://github.com/takuyaa/kuromoji.js) (Apache-2.0, xem `vendor/kuromoji.LICENSE`)
+và lưu trong `data/furigana.js`, nên app vẫn chạy khi mở thẳng `index.html` mà không cần tải từ điển.
+Định dạng `{chữ Hán|cách đọc}`; nếu thấy đọc sai thì sửa tay trong file đó. Sau khi thêm câu ví dụ mới, tạo lại bằng:
+`npm i kuromoji && node tools/furigana-build.js .`
+
+## Hình liên tưởng
+
+Ô kanji (ở Học, Ôn, Flashcard, trang Kanji) và trang Bộ thủ có khối **🎨 Hình liên tưởng**: chữ được tô màu theo từng
+thành phần (màu khớp với danh sách thành phần và câu chuyện), kèm hình minh họa tự vẽ của từng bộ. Chữ tượng hình như 川, 山, 木
+có hình đặt ngay trên chữ.
+- `data/pictures.js`: 138 hình SVG gốc tự vẽ (viewBox 0 0 100 100): các bộ, chữ tượng hình hay gặp và hình theo nghĩa cho toàn bộ 79 kanji N5; `PICTURE_ALIAS` cho dạng
+  biến thể dùng chung hình (氵 → 水, 亻 → 人 ...). Thêm hình mới bằng cách thêm khóa vào `PICTURES`.
+- Trường `pc` trong `data/kanji.js`: mỗi nét thuộc thành phần thứ mấy trong `c` (tính từ nhóm nét của KanjiVG; `-` = nét chung, tô xám).
+
+### Hoạt hình nguồn gốc bộ thủ
+
+`data/radical-anim.js` (≈2,1 MB) chứa hoạt hình 3 khung (hình vẽ xưa → biến đổi → chữ ngày nay) cho 161 bộ thủ, lấy từ
+[Kanji alive](https://kanjialive.com) – [kanjialive/kanji-data-media](https://github.com/kanjialive/kanji-data-media), thư mục `radical-animations`,
+giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (xem `vendor/kanjialive-LICENSE.md`). Chỉ bỏ phần đầu XML, hình giữ nguyên.
+Hiện ở trang Bộ thủ và ở ô kanji khi chữ đó cũng là một bộ thủ (山, 火, 水, 女…). Bộ nào Kanji alive không có hình thì giữ nguyên như cũ.
+Tạo lại: giải nén `radical-animations.zip` vào `ra/`, rồi chạy `python3 tools/kanjialive/map.py && python3 tools/kanjialive/build.py`.
+Từ 01/12/2026 app chỉ dùng hình của Kanji alive: chữ là bộ thủ thì hiện hoạt hình của chính nó, chữ ghép thì hiện chữ tô màu theo thành phần
+cùng hoạt hình của từng bộ có trong Kanji alive (休 = 亻 + 木). Chữ không có bộ nào trong Kanji alive thì không có phần hình.
+Hình tự vẽ cũ (`data/pictures.js`, `data/strokeart.js`) không còn được nạp.

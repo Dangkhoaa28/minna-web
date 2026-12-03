@@ -1,0 +1,472 @@
+/**
+ * Kho tiến độ học: thẻ ôn tập, nhật ký theo ngày, cấu hình người dùng.
+ * Mọi thay đổi đi qua module này để luôn được lưu xuống localStorage.
+ */
+(function (Minna) {
+  'use strict';
+
+  const { storage, utils, srs, vocab } = Minna.core;
+
+  const STORAGE_KEY = 'mnn-app';
+  const LEGACY_KNOWN_KEY = 'mnn-known';
+  const LEGACY_SELECTION_KEY = 'mnn-sel';
+  const SCHEMA_VERSION = 2; // 2: từ N3/N2 xếp lại theo độ phổ biến (mã từ đổi)
+
+  /** Trạng thái của một từ. */
+  const Status = Object.freeze({ NEW: 'new', LEARNING: 'learn', KNOWN: 'known' });
+
+  function defaultConfig() {
+    return {
+      newPerDay: 10,
+      learnLessons: [25],
+      quizLessons: [25],
+      cardLessons: [25],
+      quizSize: 10,
+      quizMode: 'choice',
+      furigana: true,
+      cardsOnlyUnknown: false,
+      cardsReverse: false,
+      theme: 'winter',
+      lessonLevel: 'n4',
+      grammarSet: 'minna',
+      grammarGroup: 'm25',
+      kanjiLevel: 'n5',
+      kanjiPerDay: 5,
+      radicalGroup: 'common',
+      radicalPerDay: 5,
+      updatedAt: 0,
+    };
+  }
+
+  function emptyState() {
+    return { v: SCHEMA_VERSION, cards: {}, log: {}, grammar: {}, listen: {}, config: defaultConfig() };
+  }
+
+  /**
+   * Bản 1 xếp từ N3/N2 theo あいうえお; bản 2 xếp theo độ phổ biến nên mã "phần:vị trí:cách đọc" đổi.
+   * Chuyển thẻ sang mã mới theo bảng window.VOCAB_ID_MAP_V1 để không mất tiến độ.
+   */
+  function remapVocabV1(state) {
+    const map = window.VOCAB_ID_MAP_V1 || {};
+    const cards = {};
+    for (const id in state.cards) {
+      const card = state.cards[id];
+      const m = /^(\d+):(\d+):(.*)$/.exec(id);
+      let next = id;
+      if (m && Number(m[1]) > 100) {
+        const to = map[m[1]]?.[Number(m[2])];
+        if (to) next = `${to[0]}:${to[1]}:${m[3]}`;
+      }
+      if (!cards[next] || (card.t || 0) > (cards[next].t || 0)) cards[next] = card;
+    }
+    const config = { ...state.config };
+    for (const key of ['learnLessons', 'quizLessons', 'cardLessons']) {
+      if (!Array.isArray(config[key])) continue;
+      const kept = config[key].filter((l) => vocab.byLesson[l]);
+      config[key] = kept.length ? kept : [25];
+    }
+    return { ...state, v: SCHEMA_VERSION, cards, config };
+  }
+
+  /** Chuyển dữ liệu từ các phiên bản cũ sang cấu trúc hiện tại. */
+  function migrate(saved) {
+    const state = migrateShape(saved);
+    return saved && (saved.v || 0) < 2 ? remapVocabV1(state) : state;
+  }
+
+  function migrateShape(saved) {
+    if (!saved) {
+      const state = emptyState();
+      const today = utils.todayKey();
+      for (const id of storage.read(LEGACY_KNOWN_KEY, [])) {
+        if (!vocab.byId[id]) continue;
+        state.cards[id] = {
+          iv: srs.KNOWN_INTERVAL, ef: 2.5, r: 2, l: 0,
+          due: utils.addDays(today, srs.KNOWN_INTERVAL), t: Date.now(),
+        };
+      }
+      const oldSelection = storage.read(LEGACY_SELECTION_KEY, null);
+      if (Array.isArray(oldSelection) && oldSelection.length) state.config.cardLessons = oldSelection;
+      return state;
+    }
+    // Bản trước dùng tên trường ngắn (w, cfg.np, cfg.ls ...).
+    if (saved.w && !saved.cards) {
+      const c = saved.cfg || {};
+      return {
+        v: SCHEMA_VERSION,
+        cards: saved.w,
+        log: saved.log || {},
+        grammar: {},
+        config: {
+          ...defaultConfig(),
+          newPerDay: c.np ?? 10,
+          learnLessons: c.ls ?? [25],
+          quizLessons: c.qls ?? [25],
+          cardLessons: c.cls ?? [25],
+          quizSize: c.qn ?? 10,
+          cardsOnlyUnknown: !!c.cOnly,
+          cardsReverse: !!c.cRev,
+          updatedAt: c.upd || 0,
+        },
+      };
+    }
+    return { ...emptyState(), ...saved, config: { ...defaultConfig(), ...saved.config } };
+  }
+
+  const savedState = storage.read(STORAGE_KEY, null);
+  let state = migrate(savedState);
+  // Lưu ngay bản đã chuyển mã, để lần mở sau không chuyển lại lần nữa.
+  if (savedState && (savedState.v || 0) < SCHEMA_VERSION) storage.write(STORAGE_KEY, state);
+  const listeners = new Set();
+
+  function persist() {
+    storage.write(STORAGE_KEY, state);
+    listeners.forEach((fn) => fn(state));
+  }
+
+  function dayLog(dateKey) {
+    if (!state.log[dateKey]) state.log[dateKey] = { n: 0, r: 0, q: 0, qc: 0 };
+    return state.log[dateKey];
+  }
+
+  /* ---------- truy vấn ---------- */
+
+  function statusOf(id) {
+    const card = state.cards[id];
+    if (!card) return Status.NEW;
+    return card.iv >= srs.KNOWN_INTERVAL && !srs.isRelearning(card) ? Status.KNOWN : Status.LEARNING;
+  }
+
+  function cardOf(id) {
+    return state.cards[id] || null;
+  }
+
+  function countByStatus(words = vocab.all) {
+    const counts = { [Status.NEW]: 0, [Status.LEARNING]: 0, [Status.KNOWN]: 0 };
+    for (const w of words) counts[statusOf(w.id)] += 1;
+    return counts;
+  }
+
+  const byDue = (a, b) => srs.dueTime(state.cards[a]) - srs.dueTime(state.cards[b]);
+
+  /** Các từ đến hạn ôn (hạn <= hôm nay; từ vừa quên thì đủ 4 giờ), hạn sớm nhất trước. */
+  function dueIds() {
+    const today = utils.todayKey();
+    const now = Date.now();
+    return Object.keys(state.cards)
+      .filter((id) => vocab.byId[id] && srs.isDue(state.cards[id], today, now))
+      .sort(byDue);
+  }
+
+  /** Toàn bộ lịch ôn: [{ id, card }] của các từ đã học, hạn sớm nhất trước (cùng hạn thì khoảng ôn ngắn trước). */
+  function schedule() {
+    return Object.keys(state.cards)
+      .filter((id) => vocab.byId[id])
+      .map((id) => ({ id, card: state.cards[id] }))
+      .sort((a, b) => srs.dueTime(a.card) - srs.dueTime(b.card) || a.card.iv - b.card.iv);
+  }
+
+  /** Số từ cần ôn vào ngày `dateKey`; nếu `includeOverdue` thì tính cả từ quá hạn. */
+  function dueCountOn(dateKey, includeOverdue) {
+    let n = 0;
+    for (const id in state.cards) {
+      if (!vocab.byId[id]) continue;
+      const due = state.cards[id].due;
+      if (includeOverdue ? due <= dateKey : due === dateKey) n += 1;
+    }
+    return n;
+  }
+
+  /** Các từ vựng (id) đã học hoặc ôn trong ngày `dateKey` mà hiện không còn đến hạn. Mỗi từ tính một lần. */
+  function wordsDoneOn(dateKey) {
+    const start = utils.dayStart(dateKey);
+    const end = utils.dayStart(utils.addDays(dateKey, 1));
+    const today = utils.todayKey();
+    const now = Date.now();
+    return Object.keys(state.cards).filter((id) => {
+      const c = state.cards[id];
+      const t = c.lr || c.t || 0;
+      return vocab.byId[id] && t >= start && t < end && !srs.isDue(c, today, now);
+    });
+  }
+
+  function newLeftToday() {
+    const learned = state.log[utils.todayKey()]?.n || 0;
+    return Math.max(0, state.config.newPerDay - learned);
+  }
+
+  function activityOn(dateKey) {
+    const l = state.log[dateKey];
+    return l ? l.n + l.r + l.q + (l.kn || 0) + (l.kr || 0) + (l.rn || 0) + (l.rr || 0) : 0;
+  }
+
+  /** Số ngày học liên tục, tính đến hôm nay (hoặc hôm qua nếu hôm nay chưa học). */
+  function streak() {
+    let day = utils.todayKey();
+    if (!activityOn(day)) day = utils.addDays(day, -1);
+    let n = 0;
+    while (activityOn(day)) {
+      n += 1;
+      day = utils.addDays(day, -1);
+    }
+    return n;
+  }
+
+  /** Nhật ký một ngày: { n: từ mới, r: lượt ôn, q: câu kiểm tra, qc: câu đúng, kn: kanji mới, kr: lượt ôn kanji, rn/rr: bộ thủ mới/lượt ôn }. */
+  function logOn(dateKey) {
+    return { n: 0, r: 0, q: 0, qc: 0, ...(state.log[dateKey] || {}) };
+  }
+
+  /** Chuỗi ngày học dài nhất từ trước tới nay. */
+  function bestStreak() {
+    const days = Object.keys(state.log).filter(activityOn).sort();
+    let best = 0;
+    let run = 0;
+    let prev = null;
+    for (const day of days) {
+      run = prev && utils.addDays(prev, 1) === day ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = day;
+    }
+    return best;
+  }
+
+  /** Các từ hay quên nhất: quên nhiều lần nhất, cùng số lần thì độ khó (FSRS) cao hơn trước. */
+  function hardestWords(limit = 8) {
+    return Object.keys(state.cards)
+      .filter((id) => vocab.byId[id] && state.cards[id].l > 0)
+      .sort((a, b) => state.cards[b].l - state.cards[a].l || hardness(state.cards[b]) - hardness(state.cards[a]))
+      .slice(0, limit);
+  }
+
+  /** Độ khó để so sánh: dùng d của FSRS, thẻ cũ thì suy từ hệ số dễ. */
+  const hardness = (c) => (c.d != null ? c.d : 5 + (2.5 - (c.ef ?? 2.5)) * 4);
+
+  /** Số từ mới trung bình mỗi ngày trong `days` ngày gần nhất (chỉ tính ngày có học). */
+  function averageNewPerDay(days = 14) {
+    let total = 0;
+    let active = 0;
+    let day = utils.todayKey();
+    for (let i = 0; i < days; i++) {
+      const n = state.log[day]?.n || 0;
+      if (n) { total += n; active += 1; }
+      day = utils.addDays(day, -1);
+    }
+    return active ? total / active : 0;
+  }
+
+  /* ---------- thay đổi ---------- */
+
+  function grade(id, gradeValue) {
+    const old = state.cards[id];
+    state.cards[id] = srs.review(old, gradeValue, utils.todayKey(), utils.addDays);
+    const log = dayLog(utils.todayKey());
+    const [newKey, reviewKey] = logKeys(id);
+    const key = old ? reviewKey : newKey;
+    log[key] = (log[key] || 0) + 1;
+    persist();
+  }
+
+  /** Đánh dấu "đã thuộc" thủ công từ trang Flashcard. */
+  function markKnown(id) {
+    const old = state.cards[id];
+    const card = old ? { ...old } : srs.newCard();
+    const now = Date.now();
+    card.iv = Math.max(srs.KNOWN_INTERVAL, card.iv || 0);
+    card.r = Math.max(2, card.r || 0);
+    card.s = Math.max(card.iv, card.s || 0);
+    card.d = card.d ?? 5;
+    card.st = 2;
+    card.lr = now;
+    delete card.at;
+    delete card.ls;
+    card.due = utils.addDays(utils.todayKey(), card.iv);
+    card.t = now;
+    state.cards[id] = card;
+    if (!old) {
+      const log = dayLog(utils.todayKey());
+      const key = logKeys(id)[0];
+      log[key] = (log[key] || 0) + 1;
+    }
+    persist();
+  }
+
+  /** Ghi kết quả một câu kiểm tra. Câu sai được đưa vào lịch ôn. */
+  function recordQuizAnswer(id, correct) {
+    const log = dayLog(utils.todayKey());
+    log.q += 1;
+    if (correct) {
+      log.qc += 1;
+      persist();
+      return;
+    }
+    if (state.cards[id]) {
+      grade(id, srs.Grade.AGAIN);
+    } else {
+      const today = utils.todayKey();
+      // Từ chưa học mà làm sai: đưa vào lịch ôn hôm nay, nhưng không tính là "từ mới" (không trừ chỉ tiêu từ mới).
+      state.cards[id] = { ...srs.review(null, srs.Grade.AGAIN, today, utils.addDays), l: 1, due: today };
+      persist();
+    }
+  }
+
+  function updateConfig(patch) {
+    state.config = { ...state.config, ...patch, updatedAt: Date.now() };
+    persist();
+  }
+
+  /** Bật/tắt một bài trong danh sách bài đã chọn (key: learnLessons, quizLessons, cardLessons). */
+  function toggleLesson(key, lesson) {
+    const set = new Set(state.config[key]);
+    set.has(lesson) ? set.delete(lesson) : set.add(lesson);
+    updateConfig({ [key]: [...set].sort((a, b) => a - b) });
+  }
+
+  /* ---------- ngữ pháp ---------- */
+
+  /** Mẫu ngữ pháp đã được đánh dấu "đã thuộc" chưa. */
+  function grammarKnown(id) {
+    const mark = state.grammar[id];
+    return !!(mark && mark.k);
+  }
+
+  function setGrammarKnown(id, known) {
+    state.grammar[id] = { k: known ? 1 : 0, t: Date.now() };
+    persist();
+  }
+
+  /** Ghi một câu kiểm tra ngữ pháp. Câu sai bỏ đánh dấu "đã thuộc". */
+  function recordGrammarAnswer(id, correct) {
+    const log = dayLog(utils.todayKey());
+    log.q += 1;
+    if (correct) log.qc += 1;
+    else if (grammarKnown(id)) state.grammar[id] = { k: 0, t: Date.now() };
+    persist();
+  }
+
+  /* ---------- kanji ---------- */
+
+  const KANJI_PREFIX = 'k:';
+  const RADICAL_PREFIX = 'r:';
+  const isKanjiId = (id) => id.startsWith(KANJI_PREFIX);
+  const kanjiId = (ch) => KANJI_PREFIX + ch;
+  const radicalId = (n) => RADICAL_PREFIX + n;
+
+  /** Khóa nhật ký [mới, ôn] theo loại thẻ: từ vựng n/r, kanji kn/kr, bộ thủ rn/rr. */
+  function logKeys(id) {
+    if (id.startsWith(KANJI_PREFIX)) return ['kn', 'kr'];
+    if (id.startsWith(RADICAL_PREFIX)) return ['rn', 'rr'];
+    return ['n', 'r'];
+  }
+
+  /** Các thẻ (theo id) đến hạn hôm nay, hạn sớm nhất trước. */
+  function dueAmong(ids) {
+    const today = utils.todayKey();
+    const now = Date.now();
+    return ids.filter((id) => srs.isDue(state.cards[id], today, now)).sort(byDue);
+  }
+
+  /** Số bộ thủ mới còn được học hôm nay. */
+  function radicalNewLeftToday() {
+    const learned = state.log[utils.todayKey()]?.rn || 0;
+    return Math.max(0, (state.config.radicalPerDay || 5) - learned);
+  }
+
+  /** Kanji cần ôn hôm nay (trong danh sách `chars`), hạn sớm nhất trước. */
+  function kanjiDue(chars) {
+    return dueAmong(chars.map(kanjiId)).map((id) => id.slice(KANJI_PREFIX.length));
+  }
+
+  /** Số kanji mới còn được học hôm nay. */
+  function kanjiNewLeftToday() {
+    const learned = state.log[utils.todayKey()]?.kn || 0;
+    return Math.max(0, (state.config.kanjiPerDay || 5) - learned);
+  }
+
+  /* ---------- luyện nghe JLPT ---------- */
+
+  /** Kết quả lần làm gần nhất của câu nghe: { ok, n (số lần làm), c (số lần đúng), t } hoặc null. */
+  function listenResult(id) {
+    return (state.listen || {})[id] || null;
+  }
+
+  function recordListen(id, correct) {
+    if (!state.listen) state.listen = {};
+    const old = state.listen[id] || { n: 0, c: 0 };
+    state.listen[id] = { ok: !!correct, n: old.n + 1, c: old.c + (correct ? 1 : 0), t: Date.now() };
+    persist();
+  }
+
+  /* ---------- sao lưu ---------- */
+
+  /** Gộp hai trạng thái: mỗi thẻ lấy bản mới hơn, nhật ký lấy giá trị lớn hơn. */
+  function merge(a, b) {
+    const out = emptyState();
+    for (const src of [a, b]) {
+      for (const id in src.cards) {
+        const card = src.cards[id];
+        if (!out.cards[id] || (card.t || 0) > (out.cards[id].t || 0)) out.cards[id] = card;
+      }
+      for (const day in src.log) {
+        const target = out.log[day] || (out.log[day] = { n: 0, r: 0, q: 0, qc: 0 });
+        for (const k of ['n', 'r', 'q', 'qc', 'kn', 'kr', 'rn', 'rr']) target[k] = Math.max(target[k] || 0, src.log[day][k] || 0);
+      }
+    }
+    for (const src of [a, b]) {
+      for (const id in src.grammar || {}) {
+        const mark = src.grammar[id];
+        if (!out.grammar[id] || (mark.t || 0) > (out.grammar[id].t || 0)) out.grammar[id] = mark;
+      }
+    }
+    for (const src of [a, b]) {
+      for (const id in src.listen || {}) {
+        const mark = src.listen[id];
+        if (!out.listen[id] || (mark.t || 0) > (out.listen[id].t || 0)) out.listen[id] = mark;
+      }
+    }
+    out.config = (a.config.updatedAt || 0) >= (b.config.updatedAt || 0) ? a.config : b.config;
+    return out;
+  }
+
+  function exportJson() {
+    return JSON.stringify(state);
+  }
+
+  /** Bản sao trạng thái hiện tại (dùng để đẩy lên máy chủ). */
+  function snapshot() {
+    return JSON.parse(JSON.stringify(state));
+  }
+
+  /** Gộp một trạng thái lấy từ nơi khác (máy chủ, file sao lưu) vào tiến độ hiện có. */
+  function mergeState(other) {
+    if (!other || (typeof other.cards !== 'object' && typeof other.w !== 'object')) {
+      throw new Error('Dữ liệu tiến độ không hợp lệ');
+    }
+    state = merge(state, migrate(other));
+    persist();
+  }
+
+  /** Nhập mã sao lưu (định dạng mới hoặc cũ), gộp với tiến độ hiện có. */
+  function importJson(text) {
+    mergeState(JSON.parse(text));
+  }
+
+  function resetProgress() {
+    const config = state.config;
+    state = emptyState();
+    state.config = { ...config, updatedAt: Date.now() };
+    persist();
+  }
+
+  Minna.core.progress = {
+    Status,
+    get config() { return state.config; },
+    statusOf, cardOf, countByStatus, dueIds, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
+    logOn, bestStreak, hardestWords, averageNewPerDay,
+    grade, markKnown, recordQuizAnswer, updateConfig, toggleLesson,
+    grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen,
+    kanjiId, isKanjiId, kanjiDue, kanjiNewLeftToday, radicalId, dueAmong, radicalNewLeftToday,
+    exportJson, importJson, snapshot, mergeState, resetProgress,
+    onChange: (fn) => listeners.add(fn),
+  };
+})(window.Minna);

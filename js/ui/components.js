@@ -1,0 +1,216 @@
+/** Các khối giao diện dùng lại giữa nhiều trang. */
+(function (Minna) {
+  'use strict';
+
+  const { escapeHtml: esc } = Minna.core.utils;
+  const { vocab, progress } = Minna.core;
+
+  /** Mặt trước thẻ: kanji to + cách đọc nhỏ (hoặc chỉ kana nếu không có kanji). */
+  function japaneseFace(word) {
+    if (!word.kanji) return `<div class="big jp">${esc(word.reading)}</div>`;
+    return `<div class="big jp">${esc(word.kanji)}</div><div class="kana jp">${esc(word.reading)}</div>`;
+  }
+
+  /** Mặt sau thẻ: kanji nhỏ, cách đọc, và nghĩa (tùy chọn). */
+  function answerFace(word, { showMeaning = true } = {}) {
+    const kanji = word.kanji ? `<div class="kana jp top">${esc(word.kanji)}</div>` : '';
+    const meaning = showMeaning ? `<div class="vi">${esc(word.meaning)}</div>` : '';
+    return `${kanji}<div class="big jp sm">${esc(word.reading)}</div>${meaning}`;
+  }
+
+  /**
+   * HTML của một thẻ lật.
+   * @param {object} o  { id, front, back, tag, hint, flipped, stamped }
+   */
+  function flashcard({ id, front, back, tag = '', hint = 'Bấm để lật', flipped = false, stamped = false }) {
+    const stamp = '<span class="stamp">Đã<br>thuộc</span>';
+    const classes = ['card3d', flipped && 'flip', stamped && 'known'].filter(Boolean).join(' ');
+    const badge = `<span class="tag badge badge-ghost badge-sm">${esc(tag)}</span>`;
+    return `<div class="${classes}" id="${id}" role="button" tabindex="0" aria-label="Thẻ từ, bấm để lật">
+      <div class="face front">${stamp}${badge}${front}<span class="hint">${esc(hint)}</span></div>
+      <div class="face back">${stamp}${badge}${back}</div>
+    </div>`;
+  }
+
+  /** Gắn vuốt trái/phải trên màn hình cảm ứng. */
+  function onSwipe(el, handler) {
+    let startX = null;
+    el.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 50) {
+        e.preventDefault();
+        handler(dx < 0 ? 1 : -1);
+      }
+    });
+  }
+
+  /**
+   * Ô chọn bài theo cấp độ: tab N5 / N4 / N3 / N2, lưới bài của cấp đang mở, nút chọn cả cấp.
+   * @param {number[]} selected  các bài đang chọn
+   * @param {'new'|'known'} subtitle  hiện số từ mới còn lại, hoặc số từ đã thuộc
+   */
+  function lessonChips(selected, subtitle) {
+    const level = activeLevel(selected);
+    const group = vocab.groups.find((g) => g.key === level) || vocab.groups[0];
+
+    const tabs = vocab.groups.map((g) => {
+      const count = g.lessons.filter((l) => selected.includes(l)).length;
+      const on = g.key === group.key;
+      return `<button role="tab" class="tab gap-1 ${on ? 'tab-active' : ''}" data-level="${g.key}" aria-selected="${on}" title="${esc(g.desc)}">
+        ${esc(g.name)}${count ? `<span class="badge badge-primary badge-xs">${count}</span>` : ''}
+      </button>`;
+    }).join('');
+
+    const chips = group.lessons.map((lesson) => {
+      const words = vocab.byLesson[lesson];
+      const counts = progress.countByStatus(words);
+      const done = subtitle === 'new' ? words.length - counts.new : counts.known;
+      const sub = subtitle === 'new'
+        ? (counts.new ? `${counts.new} từ mới` : 'đã học hết')
+        : `${counts.known}/${words.length}`;
+      const on = selected.includes(lesson);
+      const name = vocab.label(lesson);
+      return `<button class="btn btn-sm ${on ? 'btn-primary' : 'btn-soft'}" data-lesson="${lesson}" aria-pressed="${on}">
+        <span>${esc(name)}</span><small>${sub}</small>
+        <progress class="progress ${on ? '' : 'progress-success'}" value="${done}" max="${words.length}" aria-hidden="true"></progress>
+      </button>`;
+    }).join('');
+
+    const picked = [...selected].sort((x, y) => x - y).map(vocab.label);
+    const summary = picked.length
+      ? `Đang chọn ${picked.length} bài: ${esc(picked.slice(0, 6).join(', '))}${picked.length > 6 ? '…' : ''}`
+      : 'Chưa chọn bài nào';
+
+    return `<div class="flex flex-wrap items-center gap-2 mb-2">
+        <div role="tablist" class="tabs tabs-box">${tabs}</div>
+        <span class="text-sm opacity-70 hidden sm:inline">${esc(group.desc)}</span>
+        <span class="flex-1"></span>
+        <button class="btn btn-ghost btn-sm" data-pick="all">Chọn cả ${esc(group.name)}</button>
+        <button class="btn btn-ghost btn-sm" data-pick="none">Bỏ chọn ${esc(group.name)}</button>
+      </div>
+      <div class="lesson-grid" role="group" aria-label="Các bài ${esc(group.name)}">${chips}</div>
+      <p class="text-sm opacity-70 mt-2">${summary}</p>`;
+  }
+
+  /** Cấp độ đang mở: cấp đã lưu, hoặc cấp của bài đầu tiên đang chọn. */
+  function activeLevel(selected) {
+    const saved = progress.config.lessonLevel;
+    if (vocab.groups.some((g) => g.key === saved)) return saved;
+    const first = selected.length ? vocab.groupOf(Math.min(...selected)) : null;
+    return (first || vocab.groups[0]).key;
+  }
+
+  /**
+   * Gắn sự kiện cho ô chọn bài.
+   * @param {HTMLElement} container
+   * @param {string} configKey  learnLessons | quizLessons | cardLessons
+   * @param {Function} onChange  gọi lại sau mỗi thay đổi (để vẽ lại trang)
+   */
+  function bindLessonChips(container, configKey, onChange) {
+    container.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-level]');
+      const chip = e.target.closest('[data-lesson]');
+      const pick = e.target.closest('[data-pick]');
+      if (tab) {
+        progress.updateConfig({ lessonLevel: tab.dataset.level });
+      } else if (chip) {
+        progress.toggleLesson(configKey, Number(chip.dataset.lesson));
+      } else if (pick) {
+        const group = vocab.groups.find((g) => g.key === activeLevel(progress.config[configKey]));
+        const rest = progress.config[configKey].filter((l) => !group.lessons.includes(l));
+        const next = pick.dataset.pick === 'all' ? [...rest, ...group.lessons] : rest;
+        progress.updateConfig({ [configKey]: next.sort((x, y) => x - y) });
+      } else {
+        return;
+      }
+      onChange();
+    });
+  }
+
+  /** Biểu đồ cột HTML đơn giản. data: [[nhãn, giá trị], ...] */
+  function barChart(container, data) {
+    const max = Math.max(1, ...data.map(([, v]) => v));
+    container.innerHTML = data.map(([label, value, tip], i) => `
+      <div data-bar="${i}" title="${esc(tip || `${label}: ${value}`)}" data-tip="${esc(tip || `${label}: ${value}`)}" tabindex="0">
+        <b>${value || ''}</b><i style="height:${(value / max) * 100}%"></i><span>${esc(label)}</span>
+      </div>`).join('');
+  }
+
+  const GRADE_BUTTONS = [
+    { label: 'Quên', cls: 'btn-error', tip: 'Không nhớ ra' },
+    { label: 'Khó', cls: 'btn-warning', tip: 'Nhớ ra nhưng rất vất vả' },
+    { label: 'Nhớ', cls: 'btn-success', tip: 'Nhớ ra sau khi nghĩ một chút' },
+    { label: 'Rất dễ', cls: 'btn-info', tip: 'Nhớ ngay lập tức' },
+  ];
+
+  /**
+   * Bốn nút chấm điểm kiểu FSRS (Quên / Khó / Nhớ / Rất dễ, phím 1–4), mỗi nút ghi thời gian ôn tiếp FSRS tính ra.
+   * `failed`: thẻ đã quên trong phiên này, lịch không đổi nữa nên không ghi thời gian.
+   */
+  function gradeButtons(card, { failed = false } = {}) {
+    const { srs } = Minna.core;
+    const now = Date.now();
+    // Thẻ đã chấm "Quên" trong phiên này: mức chấm tiếp theo không còn quyết định lịch nữa.
+    // - Từ mới: chấm Khó / Nhớ / Rất dễ đều được lưu như "Khó".
+    // - Từ đã học: lịch đã hạ ngay lần quên đầu, giữ nguyên hẹn ôn lại đó.
+    const failedText = !failed ? ''
+      : card ? `ôn lại sau ${srs.formatInterval(Math.max(0, srs.dueTime(card) - now) / 86400000)}`
+        : srs.formatInterval(srs.nextInterval(null, srs.Grade.HARD, now));
+    const hint = (g) => {
+      if (g === srs.Grade.AGAIN) return card && !failed ? `ôn lại sau ${srs.formatInterval(srs.nextInterval(card, g, now))}` : 'học lại ngay';
+      return failed ? failedText : srs.formatInterval(srs.nextInterval(card, g, now));
+    };
+    const buttons = srs.GRADES.map((g) => {
+      const b = GRADE_BUTTONS[g];
+      return `<button class="btn ${b.cls} h-auto min-h-14 py-2 px-1 flex-col gap-0" data-grade="${g}" title="${b.tip}">
+        <span>${b.label} <kbd class="kbd kbd-xs">${g + 1}</kbd></span><small class="font-normal opacity-80 text-xs">${hint(g)}</small></button>`;
+    }).join('');
+    const note = failed
+      ? `<p class="text-xs opacity-70 text-center mt-2">Bạn vừa quên thẻ này trong phiên nên ${card
+        ? 'lịch ôn đã được hạ xuống; chấm mức nào cũng giữ hẹn ôn lại này'
+        : `chấm mức nào cũng được tính là "Khó" (ôn lại sau ${failedText})`}.</p>`
+      : '';
+    return `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${buttons}</div>${note}${memoryLine(card)}`;
+  }
+
+  /** Một dòng tóm tắt trí nhớ FSRS của thẻ: độ bền, độ khó, khả năng nhớ. */
+  function memoryLine(card) {
+    const m = Minna.core.srs.memory(card);
+    if (!m) return '';
+    const fmt = (x) => x.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+    return `<p class="text-xs opacity-70 text-center mt-2" title="Theo thuật toán FSRS">
+      Độ bền trí nhớ ${Minna.core.srs.formatInterval(m.s)} · Độ khó ${fmt(m.d)}/10 · Khả năng nhớ lúc này ${Math.round(m.r * 100)}%</p>`;
+  }
+
+  /** Khung trống / thông báo lớn ở giữa vùng thẻ. `inner` là HTML đã được thoát. */
+  function emptyState(inner) {
+    return `<div class="card bg-base-100 border-2 border-dashed border-base-300 w-full max-w-[620px] min-h-56">
+      <div class="card-body items-center justify-center text-center">${inner}</div>
+    </div>`;
+  }
+
+  /** Phím A (không kèm Ctrl/Cmd/Alt) để phát âm. */
+  function isSpeakKey(e) {
+    return (e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey;
+  }
+
+  /** Đọc cách đọc tiếng Nhật bằng giọng của trình duyệt. */
+  function speak(word) {
+    if (!word || !('speechSynthesis' in window)) return;
+    const text = (word.reading || '').replace(/\[[^\]]*\]|[～－]/g, '');
+    try {
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ja-JP';
+      utterance.rate = 0.9;
+      speechSynthesis.speak(utterance);
+    } catch (err) {
+      console.warn('[speak]', err);
+    }
+  }
+
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, isSpeakKey };
+})(window.Minna);

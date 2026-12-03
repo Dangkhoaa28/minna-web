@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="winter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Học tiếng Nhật Minna · N5–N2</title>
+<meta name="description" content="Flashcard, ôn tập theo ngày và kiểm tra từ vựng, ngữ pháp Minna no Nihongo bài 1–50, N3 và N2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<!-- daisyUI 5 (bản dựng sẵn, chạy offline) + Tailwind CSS 4 chạy trong trình duyệt cho các lớp tiện ích -->
+<link rel="stylesheet" href="vendor/daisyui.css?v=20261202r">
+<link rel="stylesheet" href="vendor/daisyui-themes.css?v=20261202r">
+<script src="vendor/tailwind-browser.js?v=20261202r"></script>
+<link rel="stylesheet" href="css/app.css?v=20261202r">
+<link rel="stylesheet" href="css/kanji.css?v=20261202r">
+</head>
+<body class="min-h-screen bg-base-200 text-base-content pb-24 lg:pb-8">
+
+<!-- Thanh điều hướng -->
+<header class="navbar bg-base-100 shadow-sm sticky top-0 z-30 px-3 sm:px-6 gap-2">
+  <div class="flex-1 min-w-0">
+    <a href="#today" class="block text-lg sm:text-xl font-bold truncate">Minna <span class="text-primary">N5–N2</span></a>
+  </div>
+  <nav class="hidden lg:flex" aria-label="Trang">
+    <ul class="menu menu-horizontal flex-nowrap gap-0.5 xl:gap-1 px-0 text-sm xl:text-base main-menu">
+      <li><a href="#today" data-view="today">Hôm nay</a></li>
+      <li><a href="#review" data-view="review" class="relative">Ôn tập<span class="nav-due badge badge-error badge-xs" hidden></span></a></li>
+      <li><a href="#learn" data-view="learn">Học mới</a></li>
+      <li><a href="#quiz" data-view="quiz">Kiểm tra</a></li>
+      <li><a href="#cards" data-view="cards">Flashcard</a></li>
+      <li><a href="#kanji" data-view="kanji">Kanji</a></li>
+      <li><a href="#radicals" data-view="radicals">Bộ thủ</a></li>
+      <li><a href="#grammar" data-view="grammar">Ngữ pháp</a></li>
+      <li><a href="#listen" data-view="listen">Luyện nghe</a></li>
+      <li><a href="#stats" data-view="stats">Thống kê</a></li>
+    </ul>
+  </nav>
+  <span class="badge badge-ghost badge-sm hidden sm:inline-flex lg:hidden 2xl:inline-flex sync" id="sync-badge" aria-live="polite">Đang lưu trên máy này</span>
+  <select id="theme-select" class="select select-sm w-32" aria-label="Chọn giao diện"></select>
+</header>
+
+<!-- Thanh điều hướng dưới đáy trên điện thoại -->
+<nav class="dock dock-md lg:hidden z-30 bg-base-100" aria-label="Trang">
+  <a href="#today" data-view="today"><span class="dock-icon" aria-hidden="true">◎</span><span class="dock-label">Hôm nay</span></a>
+  <a href="#review" data-view="review" class="relative"><span class="nav-due badge badge-error badge-xs" hidden></span><span class="dock-icon" aria-hidden="true">↻</span><span class="dock-label">Ôn tập</span></a>
+  <a href="#learn" data-view="learn"><span class="dock-icon" aria-hidden="true">＋</span><span class="dock-label">Học</span></a>
+  <a href="#quiz" data-view="quiz"><span class="dock-icon" aria-hidden="true">✓</span><span class="dock-label">Kiểm tra</span></a>
+  <a href="#cards" data-view="cards"><span class="dock-icon" aria-hidden="true">▤</span><span class="dock-label">Thẻ</span></a>
+  <a href="#kanji" data-view="kanji"><span class="dock-icon jp" aria-hidden="true">字</span><span class="dock-label">Kanji</span></a>
+  <a href="#radicals" data-view="radicals"><span class="dock-icon jp" aria-hidden="true">部</span><span class="dock-label">Bộ thủ</span></a>
+  <a href="#grammar" data-view="grammar"><span class="dock-icon" aria-hidden="true">文</span><span class="dock-label">Ngữ pháp</span></a>
+  <a href="#listen" data-view="listen"><span class="dock-icon jp" aria-hidden="true">聴</span><span class="dock-label">Nghe</span></a>
+  <a href="#stats" data-view="stats"><span class="dock-icon" aria-hidden="true">▥</span><span class="dock-label">Thống kê</span></a>
+</nav>
+
+<main class="max-w-6xl mx-auto px-3 sm:px-6 py-6">
+
+<!-- HÔM NAY -->
+<section class="view" id="v-today">
+  <!-- 1. Mục tiêu hôm nay -->
+  <div class="card bg-base-100 shadow-md">
+    <div class="card-body flex-col md:flex-row md:items-center gap-6">
+      <div class="radial-progress text-primary shrink-0 self-center" id="t-ring" style="--value:0;--size:9rem;--thickness:0.8rem" role="progressbar" aria-label="Tiến độ hôm nay">
+        <div class="text-center leading-tight"><div class="text-3xl font-bold" id="t-ring-n">0/0</div><div class="text-xs opacity-70">từ hôm nay</div></div>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm opacity-70" id="t-date">Hôm nay</p>
+        <h1 class="text-2xl font-bold" id="t-headline">Mục tiêu hôm nay</h1>
+        <p class="opacity-80 mt-1" id="t-plan"></p>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button class="btn btn-primary btn-lg" id="t-start">Bắt đầu hôm nay</button>
+          <button class="btn btn-outline" id="t-review">Chỉ ôn</button>
+          <button class="btn btn-outline" id="t-learn">Chỉ học từ mới</button>
+        </div>
+        <p class="text-xs opacity-60 mt-2">Phím tắt khi học: Space lật thẻ, 1–4 chấm điểm (Quên, Khó, Nhớ, Rất dễ), A nghe phát âm.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Chuỗi ngày + lịch hoạt động -->
+  <div class="grid gap-4 lg:grid-cols-3 mt-4">
+    <div class="card bg-base-100 shadow-md lg:col-span-2">
+      <div class="card-body">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="card-title">Chuỗi ngày học</h2>
+          <span class="badge badge-lg badge-secondary" id="t-streak">0 ngày</span>
+          <span class="flex-1"></span>
+          <span class="text-sm opacity-70" id="t-best"></span>
+        </div>
+        <div class="heat-wrap overflow-x-auto"><div class="heat" id="t-heat" role="img" aria-label="Lịch hoạt động 20 tuần gần nhất"></div></div>
+        <div class="flex flex-wrap items-center gap-2 text-xs opacity-70">
+          <span>Ít</span><i class="heat-cell l0"></i><i class="heat-cell l1"></i><i class="heat-cell l2"></i><i class="heat-cell l3"></i><i class="heat-cell l4"></i><span>Nhiều</span>
+          <span class="flex-1"></span><span>Ô có viền: ngày đạt mục tiêu</span>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-2" id="t-badges"></div>
+      </div>
+    </div>
+    <div class="card bg-base-100 shadow-md">
+      <div class="card-body">
+        <h2 class="card-title">Tổng quan</h2>
+        <div class="stats stats-vertical bg-base-200">
+          <div class="stat py-2"><div class="stat-title">Đã thuộc</div><div class="stat-value text-success text-3xl" id="m-known">0</div><div class="stat-desc">khoảng ôn từ 14 ngày</div></div>
+          <div class="stat py-2"><div class="stat-title">Đang học</div><div class="stat-value text-warning text-3xl" id="m-learn">0</div><div class="stat-desc">trong lịch ôn</div></div>
+          <div class="stat py-2"><div class="stat-title">Ngữ pháp đã thuộc</div><div class="stat-value text-primary text-3xl" id="m-gram">0</div><div class="stat-desc" id="m-gram-d"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Từ hay quên -->
+  <div class="card bg-base-100 shadow-md mt-4">
+    <div class="card-body">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="card-title">Từ hay quên nhất</h2>
+        <span class="flex-1"></span>
+        <button class="btn btn-error btn-sm" id="t-hard-go">Ôn riêng các từ này</button>
+      </div>
+      <div id="t-hard"></div>
+    </div>
+  </div>
+
+  <!-- 4. Ngữ pháp & kanji của ngày -->
+  <div class="grid gap-4 md:grid-cols-2 mt-4">
+    <div class="card bg-base-100 shadow-md">
+      <div class="card-body" id="t-gram"></div>
+    </div>
+    <div class="card bg-base-100 shadow-md">
+      <div class="card-body kp" id="t-kanji"></div>
+    </div>
+  </div>
+
+  <!-- 5. Dự báo + ước tính -->
+  <div class="grid gap-4 lg:grid-cols-2 mt-4">
+    <div class="card bg-base-100 shadow-md">
+      <div class="card-body">
+        <h2 class="card-title">Số từ cần ôn trong 7 ngày tới</h2>
+        <div class="bars" id="t-fc"></div>
+      </div>
+    </div>
+    <div class="card bg-base-100 shadow-md">
+      <div class="card-body">
+        <h2 class="card-title">Bao giờ học xong?</h2>
+        <p class="text-sm opacity-70" id="t-pace"></p>
+        <div class="space-y-3 mt-1" id="t-eta"></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ÔN TẬP -->
+<section class="view" id="v-review">
+  <div class="card bg-base-100 shadow-md">
+    <div class="card-body">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="card-title">Lịch ôn từng từ</h2>
+        <div role="tablist" class="tabs tabs-box tabs-sm" id="sc-filter">
+          <button role="tab" class="tab tab-active" data-filter="all">Tất cả</button>
+          <button role="tab" class="tab" data-filter="due">Cần ôn ngay</button>
+          <button role="tab" class="tab" data-filter="week">7 ngày tới</button>
+        </div>
+        <span class="text-sm opacity-70 ml-auto" id="sc-count"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 rounded-box bg-base-200 p-3">
+        <button class="btn btn-primary" id="sc-review">Ôn từ đến hạn</button>
+        <button class="btn btn-outline" id="sc-practice">Ôn trước</button>
+        <span class="text-sm opacity-70 basis-full sm:basis-auto sm:flex-1" id="sc-review-note"></span>
+      </div>
+      <p class="text-sm opacity-70">Xếp theo hạn ôn, từ nào gần hạn nhất ở trên. Từ đến hạn vào 0 giờ của ngày hạn.</p>
+      <div class="overflow-x-auto">
+        <table class="table table-sm">
+          <thead><tr><th>#</th><th>Từ</th><th>Nghĩa</th><th>Bài</th><th>Hạn ôn</th><th>Còn lại</th><th class="hidden sm:table-cell">Khoảng ôn</th></tr></thead>
+          <tbody id="sc-tb"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-wrap justify-center items-center gap-2" id="sc-pager" hidden>
+        <button class="btn btn-sm" id="sc-prev">‹ Trước</button>
+        <div class="join" id="sc-pages"></div>
+        <button class="btn btn-sm" id="sc-next">Sau ›</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHIÊN HỌC / ÔN -->
+<section class="view" id="v-session">
+  <div class="layout-with-panel">
+    <div>
+      <div class="flex justify-between items-center mb-3 max-w-[620px] mx-auto">
+        <span class="font-semibold" id="s-title">Ôn tập</span>
+        <span class="badge badge-outline" id="s-count"></span>
+      </div>
+      <div class="stage" id="s-stage"></div>
+      <div id="s-btns" class="max-w-[620px] mx-auto"></div>
+      <div class="flex flex-wrap justify-center gap-2 mt-4">
+        <button class="btn btn-ghost btn-sm" id="s-say">🔊 Nghe phát âm (A)</button>
+        <button class="btn btn-ghost btn-sm" id="s-exit">Dừng và về trang Hôm nay</button>
+      </div>
+    </div>
+    <aside class="card bg-base-100 shadow-md kp" id="s-kp"></aside>
+  </div>
+</section>
+
+<!-- HỌC MỚI -->
+<section class="view" id="v-learn">
+  <h1 class="text-2xl font-bold mb-1">Học từ mới</h1>
+  <p class="opacity-70 mb-4">Chọn bài muốn học. Mỗi ngày học tối đa số từ bạn đặt; học xong, từ tự vào lịch ôn.</p>
+  <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="l-chips" aria-label="Chọn bài để học"></div>
+  <div class="card bg-base-100 shadow-md max-w-xl mt-4">
+    <div class="card-body">
+      <label class="flex items-center gap-3">
+        <span>Số từ mới mỗi ngày</span>
+        <select id="l-np" class="select select-sm w-24"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select>
+      </label>
+      <div class="flex items-baseline gap-2 mt-2"><span class="text-6xl font-bold text-primary" id="l-n">0</span><span class="opacity-70 font-semibold">từ sẵn sàng</span></div>
+      <p id="l-note" class="opacity-80"></p>
+      <div class="card-actions"><button class="btn btn-primary btn-block" id="l-go">Bắt đầu học</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- KIỂM TRA -->
+<section class="view" id="v-quiz">
+  <div id="q-setup">
+    <h1 class="text-2xl font-bold mb-1">Kiểm tra</h1>
+    <p class="opacity-70 mb-4">Chọn nghĩa: nhìn từ tiếng Nhật, chọn nghĩa tiếng Việt đúng trong 4 đáp án. Gõ cách đọc: nhìn chữ Hán và nghĩa, gõ cách đọc bằng romaji (ví dụ <span class="jp">taberu</span> tự thành <span class="jp">たべる</span>). Câu sai được đưa vào lịch ôn.</p>
+    <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="q-chips" aria-label="Chọn bài để kiểm tra"></div>
+    <div class="card bg-base-100 shadow-md max-w-xl mt-4">
+      <div class="card-body gap-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2" role="radiogroup" aria-label="Kiểu kiểm tra"><span>Kiểu</span>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="qmode" value="choice" class="radio radio-primary radio-sm" checked> Chọn nghĩa (4 đáp án)</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="qmode" value="type" class="radio radio-primary radio-sm"> Gõ cách đọc</label>
+        </div>
+        <label class="flex items-center gap-3"><span>Số câu</span>
+          <select id="q-n" class="select select-sm w-24"><option>10</option><option>20</option><option>30</option><option>50</option></select>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="qsrc" value="all" class="radio radio-primary radio-sm" checked> Mọi từ trong bài</label>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="qsrc" value="learned" class="radio radio-primary radio-sm"> Chỉ từ đã học</label>
+        <button class="btn btn-primary" id="q-go">Bắt đầu kiểm tra</button>
+        <p class="text-error text-sm min-h-5" id="q-msg"></p>
+      </div>
+    </div>
+  </div>
+  <div id="q-run" class="max-w-2xl mx-auto" hidden></div>
+</section>
+
+<!-- FLASHCARD -->
+<section class="view" id="v-cards">
+  <p class="opacity-70 mb-3">Lật thẻ tự do để xem lại. Phím tắt: Space lật thẻ, ← → chuyển thẻ, A nghe phát âm.</p>
+  <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="c-chips" aria-label="Chọn bài"></div>
+  <div class="flex flex-wrap items-center gap-3 my-3">
+    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="c-onlyU" class="toggle toggle-sm toggle-primary"> Chỉ từ chưa thuộc</label>
+    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="c-rev" class="toggle toggle-sm toggle-primary"> Mặt trước tiếng Việt</label>
+  </div>
+  <div class="layout-with-panel">
+    <div>
+      <div class="stage" id="c-stage"></div>
+      <div class="grid grid-cols-3 gap-2 max-w-[620px] mx-auto">
+        <button class="btn" id="c-prev" aria-label="Thẻ trước">← Trước</button>
+        <button class="btn btn-primary" id="c-flip">Lật thẻ</button>
+        <button class="btn" id="c-next" aria-label="Thẻ sau">Sau →</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 max-w-[620px] mx-auto mt-2">
+        <button class="btn btn-error btn-soft" id="c-markN">Chưa thuộc</button>
+        <button class="btn btn-success" id="c-markY">Đã thuộc ✓</button>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2 mt-3">
+        <button class="btn btn-ghost btn-sm" id="c-shuf">Xáo trộn</button>
+        <button class="btn btn-ghost btn-sm" id="c-order">Theo thứ tự</button>
+        <button class="btn btn-ghost btn-sm" id="c-say">🔊 Nghe phát âm (A)</button>
+      </div>
+    </div>
+    <aside class="card bg-base-100 shadow-md kp" id="c-kp"></aside>
+  </div>
+  <div class="card bg-base-100 shadow-md mt-6">
+    <div class="card-body">
+      <h2 class="card-title" id="c-lh">Danh sách từ</h2>
+      <div class="overflow-x-auto">
+        <table class="table table-zebra">
+          <thead><tr><th>Từ</th><th class="hidden sm:table-cell">Cách đọc</th><th>Nghĩa</th><th>Bài</th><th><span class="sr-only">Trạng thái</span></th></tr></thead>
+          <tbody id="c-tb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NGỮ PHÁP -->
+<section class="view" id="v-kanji">
+  <div id="k-browse">
+    <h1 class="text-2xl font-bold mb-1">Kanji theo cấp độ</h1>
+    <p class="opacity-70 mb-3">Các chữ Hán cần thuộc cho từng cấp JLPT N5–N2. Bấm vào chữ để xem nét viết, thành phần và cách nhớ; học chữ mới mỗi ngày rồi ôn theo lịch.</p>
+    <div role="tablist" class="tabs tabs-box w-fit mb-3" id="k-level" aria-label="Chọn cấp độ"></div>
+    <div class="layout-with-panel">
+      <div>
+        <div class="card bg-base-100 shadow-sm mb-3">
+          <div class="card-body p-3 sm:p-4">
+            <div class="stats stats-horizontal w-full bg-transparent" id="k-sum"></div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <label class="flex items-center gap-2 text-sm">Chữ mới mỗi ngày
+                <select id="k-pd" class="select select-sm w-20"><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option></select>
+              </label>
+              <button class="btn btn-primary btn-sm" id="k-learn">Học chữ mới</button>
+              <button class="btn btn-secondary btn-sm" id="k-review">Ôn chữ đến hạn</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1 mb-2" id="k-filter" role="group" aria-label="Lọc theo trạng thái"></div>
+        <div class="kgrid" id="k-grid"></div>
+      </div>
+      <aside id="k-side" class="space-y-3">
+        <div class="card bg-base-100 shadow-md kp" id="k-kp"></div>
+        <div class="card bg-base-100 shadow-sm p-4" id="k-ex"></div>
+      </aside>
+    </div>
+  </div>
+  <div id="k-run" hidden>
+    <div class="layout-with-panel">
+      <div>
+        <div class="flex justify-between items-center mb-3 max-w-[620px] mx-auto">
+          <span class="font-semibold" id="k-rtitle">Kanji</span>
+          <span class="badge badge-outline" id="k-rcount"></span>
+        </div>
+        <div class="max-w-[620px] mx-auto" id="k-stage"></div>
+        <div class="max-w-[620px] mx-auto" id="k-btns"></div>
+        <div class="flex justify-center mt-4"><button class="btn btn-ghost btn-sm" id="k-stop">Dừng và về danh sách</button></div>
+      </div>
+      <aside class="card bg-base-100 shadow-md kp" id="k-rkp" hidden></aside>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-radicals">
+  <div id="r-browse">
+    <h1 class="text-2xl font-bold mb-1">Bộ thủ</h1>
+    <p class="opacity-70 mb-3">214 bộ thủ Khang Hy, chia theo số nét. Nên học nhóm ⭐ hay gặp trước: nhớ bộ rồi thì tách và nhớ kanji dễ hơn nhiều.</p>
+    <div role="tablist" class="tabs tabs-box w-fit mb-3 flex-wrap" id="r-group" aria-label="Chọn nhóm bộ thủ"></div>
+    <div class="layout-with-panel">
+      <div>
+        <div class="card bg-base-100 shadow-sm mb-3">
+          <div class="card-body p-3 sm:p-4">
+            <div class="stats stats-horizontal w-full bg-transparent" id="r-sum"></div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <label class="flex items-center gap-2 text-sm">Bộ mới mỗi ngày
+                <select id="r-pd" class="select select-sm w-20"><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option></select>
+              </label>
+              <button class="btn btn-primary btn-sm" id="r-learn">Học bộ mới</button>
+              <button class="btn btn-secondary btn-sm" id="r-review">Ôn bộ đến hạn</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1 mb-2" id="r-filter" role="group" aria-label="Lọc theo trạng thái"></div>
+        <div class="rgrid" id="r-grid"></div>
+      </div>
+      <aside class="card bg-base-100 shadow-md kp" id="r-detail"></aside>
+    </div>
+  </div>
+  <div id="r-run" class="max-w-[620px] mx-auto" hidden>
+    <div class="flex justify-between items-center mb-3">
+      <span class="font-semibold" id="r-rtitle">Bộ thủ</span>
+      <span class="badge badge-outline" id="r-rcount"></span>
+    </div>
+    <div id="r-stage"></div>
+    <div id="r-btns"></div>
+    <div class="flex justify-center mt-4"><button class="btn btn-ghost btn-sm" id="r-stop">Dừng và về danh sách</button></div>
+  </div>
+</section>
+
+<section class="view" id="v-grammar">
+  <div id="g-browse">
+    <h1 class="text-2xl font-bold mb-1">Ngữ pháp</h1>
+    <p class="opacity-70 mb-3">Bấm vào từng mẫu để xem cách ghép và câu ví dụ. Đánh dấu mẫu đã thuộc, hoặc làm bài kiểm tra nhanh cho cả nhóm.</p>
+    <div role="tablist" class="tabs tabs-box w-fit mb-3" id="g-set">
+      <button role="tab" class="tab" data-set="minna1">Minna bài 1–24</button>
+      <button role="tab" class="tab" data-set="minna">Minna bài 25–50</button>
+      <button role="tab" class="tab" data-set="n3">N3</button>
+      <button role="tab" class="tab" data-set="n2">N2</button>
+    </div>
+    <label class="flex items-center gap-2 cursor-pointer mb-3 w-fit"><input type="checkbox" id="g-furi" class="toggle toggle-sm toggle-primary" checked> Hiện furigana (cách đọc nhỏ trên chữ Hán) trong câu ví dụ</label>
+    <div class="chips" id="g-chips" role="group" aria-label="Chọn nhóm ngữ pháp"></div>
+    <div class="flex flex-wrap items-center gap-3 my-3">
+      <span class="font-semibold" id="g-count"></span>
+      <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="toggle toggle-sm toggle-primary" id="g-onlyU"> Chỉ mẫu chưa thuộc</label>
+      <button class="btn btn-primary btn-sm ml-auto" id="g-quiz">Kiểm tra nhóm này</button>
+    </div>
+    <div class="space-y-2" id="g-list"></div>
+  </div>
+  <div id="g-run" class="max-w-2xl mx-auto" hidden></div>
+</section>
+
+<!-- LUYỆN NGHE JLPT -->
+<section class="view" id="v-listen"></section>
+
+<!-- THỐNG KÊ -->
+<section class="view" id="v-stats">
+  <h1 class="text-2xl font-bold mb-4">Thống kê tiến độ</h1>
+  <div class="stats stats-vertical sm:stats-horizontal bg-base-100 shadow-md w-full">
+    <div class="stat"><div class="stat-title">Đã thuộc</div><div class="stat-value text-success" id="st-known">0</div><div class="stat-desc">khoảng ôn từ 14 ngày</div></div>
+    <div class="stat"><div class="stat-title">Đang học</div><div class="stat-value text-warning" id="st-learn">0</div><div class="stat-desc">trong lịch ôn</div></div>
+    <div class="stat"><div class="stat-title">Chưa học</div><div class="stat-value" id="st-new">0</div><div class="stat-desc">từ còn lại</div></div>
+    <div class="stat"><div class="stat-title">Ngữ pháp đã thuộc</div><div class="stat-value text-primary" id="st-gram">0</div><div class="stat-desc" id="st-gram-d">mẫu</div></div>
+  </div>
+
+  <div class="card bg-base-100 shadow-md mt-4">
+    <div class="card-body">
+      <h2 class="card-title">Lượt học mỗi ngày (30 ngày qua)</h2>
+      <p class="text-sm opacity-70">Mỗi cột là một ngày: từ mới + lượt ôn + câu kiểm tra + kanji và bộ thủ. Rê chuột hoặc chạm vào cột để xem chi tiết.</p>
+      <div class="bars" id="st-30"></div>
+      <div class="rounded-box bg-base-200 text-sm font-medium mt-3 px-3 py-2" id="st-30-tip" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 shadow-md mt-4">
+    <div class="card-body">
+      <h2 class="card-title">Theo từng bài</h2>
+      <div class="flex flex-wrap gap-4 text-sm opacity-80">
+        <span class="flex items-center gap-2"><span class="status status-success"></span>Đã thuộc</span>
+        <span class="flex items-center gap-2"><span class="status status-warning"></span>Đang học</span>
+        <span class="flex items-center gap-2"><span class="status"></span>Chưa học</span>
+      </div>
+      <div id="st-ls" class="mt-2"></div>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 shadow-md mt-4" id="cloud">
+    <div class="card-body">
+      <h2 class="card-title">Đồng bộ Supabase</h2>
+      <div role="status" class="alert alert-soft" id="cl-alert"><span id="cl-status"></span></div>
+
+      <form id="cl-config" class="grid gap-3 max-w-xl" autocomplete="off">
+        <label class="floating-label"><span>Project URL</span><input id="cl-url" type="url" class="input w-full" placeholder="https://xxxx.supabase.co" required></label>
+        <label class="floating-label"><span>Khoá publishable / anon</span><input id="cl-key" type="password" class="input w-full" placeholder="sb_publishable_..." required></label>
+        <div><button class="btn btn-primary" type="submit">Lưu cấu hình</button></div>
+      </form>
+
+      <form id="cl-auth" class="grid gap-3 max-w-xl" hidden>
+        <label class="floating-label"><span>Email</span><input id="cl-email" type="email" class="input w-full" placeholder="Email" autocomplete="username" required></label>
+        <label class="floating-label"><span>Mật khẩu</span><input id="cl-pass" type="password" class="input w-full" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password" minlength="6" required></label>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit">Đăng nhập</button>
+          <button class="btn" type="button" id="cl-signup">Tạo tài khoản</button>
+        </div>
+      </form>
+
+      <div id="cl-account" class="flex flex-wrap gap-2" hidden>
+        <button class="btn btn-primary" id="cl-sync">Đồng bộ ngay</button>
+        <button class="btn" id="cl-signout">Đăng xuất</button>
+        <button class="btn btn-ghost" id="cl-edit">Đổi project</button>
+      </div>
+      <p class="text-sm min-h-5" id="cl-msg"></p>
+      <p class="text-xs opacity-70">Lần đầu: tạo project trên supabase.com, chạy file <code>supabase/schema.sql</code> trong SQL Editor, rồi dán Project URL và khoá publishable (Project Settings → API Keys).</p>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 shadow-md mt-4" id="data">
+    <div class="card-body">
+      <h2 class="card-title">Sao lưu và khôi phục</h2>
+      <p class="opacity-70">Ngoài đồng bộ Supabase, bạn có thể tải file sao lưu để giữ một bản trên máy.</p>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" id="d-copy">Sao chép mã sao lưu</button>
+        <button class="btn" id="d-dl">Tải file sao lưu</button>
+        <label class="btn">Mở file sao lưu<input type="file" id="d-file" accept=".json,application/json" class="sr-only"></label>
+      </div>
+      <textarea id="d-in" class="textarea w-full font-mono text-xs h-28" placeholder="Dán mã sao lưu vào đây rồi bấm Khôi phục" aria-label="Mã sao lưu"></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" id="d-imp">Khôi phục từ mã</button>
+        <button class="btn btn-error btn-outline" id="d-reset">Xoá toàn bộ tiến độ</button>
+      </div>
+      <p class="text-sm min-h-5" id="d-msg"></p>
+    </div>
+  </div>
+
+  <p class="text-xs opacity-70 mt-6">Tiến độ luôn được lưu trong trình duyệt của máy này; khi đã đăng nhập Supabase, nó được đồng bộ thêm lên tài khoản của bạn.</p>
+  <p class="text-xs opacity-70 mt-2">Từ vựng soạn theo Minna no Nihongo Sơ cấp II (bản 2). Ô kanji: thứ tự nét từ <a class="link" href="https://kanjivg.tagaini.net">KanjiVG</a> (CC BY-SA 3.0), âm on/kun từ KANJIDIC2 của <a class="link" href="https://www.edrdg.org">EDRDG</a> (CC BY-SA 4.0). Giao diện: <a class="link" href="https://daisyui.com">daisyUI</a> (MIT). Âm Hán Việt, nghĩa và mẹo nhớ do Claude soạn.</p>
+</section>
+</main>
+
+<!-- Dữ liệu -->
+<script src="data/vocab-n5.js?v=20261202r"></script>
+<script src="data/vocab.js?v=20261202r"></script>
+<script src="data/vocab-n3.js?v=20261202r"></script>
+<script src="data/vocab-n2.js?v=20261202r"></script>
+<script src="data/vocab-idmap.js?v=20261202r"></script>
+<script src="data/kanji.js?v=20261202r"></script>
+<script src="data/radicals.js?v=20261202r"></script>
+<script src="data/radical-anim.js?v=20261202r"></script>
+<script src="data/symbol-anim.js?v=20261202r"></script>
+<script src="data/grammar.js?v=20261202r"></script>
+<script src="data/furigana.js?v=20261202r"></script>
+<script src="data/listening-n5.js?v=20261202r"></script>
+<script src="js/config.js?v=20261202r"></script>
+<!-- Lõi: không phụ thuộc giao diện -->
+<script src="js/core/namespace.js?v=20261202r"></script>
+<script src="js/core/utils.js?v=20261202r"></script>
+<script src="js/core/storage.js?v=20261202r"></script>
+<script src="js/core/vocab.js?v=20261202r"></script>
+<script src="js/core/grammar.js?v=20261202r"></script>
+<script src="vendor/ts-fsrs.js?v=20261202r"></script>
+<script src="vendor/wanakana.js?v=20261202r"></script>
+<script src="js/core/srs.js?v=20261202r"></script>
+<script src="js/core/progress.js?v=20261202r"></script>
+<script src="vendor/supabase.js?v=20261202r"></script>
+<script src="js/core/cloud.js?v=20261202r"></script>
+<!-- Thành phần giao diện dùng chung -->
+<script src="js/ui/theme.js?v=20261202r"></script>
+<script src="js/ui/components.js?v=20261202r"></script>
+<script src="js/ui/kanji-panel.js?v=20261202r"></script>
+<script src="js/ui/cloud-panel.js?v=20261202r"></script>
+<script src="js/ui/listen-scenes.js?v=20261202r"></script>
+<!-- Từng trang -->
+<script src="js/views/today.js?v=20261202r"></script>
+<script src="js/views/review.js?v=20261202r"></script>
+<script src="js/views/session.js?v=20261202r"></script>
+<script src="js/views/learn.js?v=20261202r"></script>
+<script src="js/views/quiz.js?v=20261202r"></script>
+<script src="js/views/cards.js?v=20261202r"></script>
+<script src="js/views/kanji.js?v=20261202r"></script>
+<script src="js/views/radicals.js?v=20261202r"></script>
+<script src="js/views/grammar.js?v=20261202r"></script>
+<script src="js/views/listen.js?v=20261202r"></script>
+<script src="js/views/stats.js?v=20261202r"></script>
+<script src="js/router.js?v=20261202r"></script>
+<script src="js/main.js?v=20261202r"></script>
+</body>
+</html>
