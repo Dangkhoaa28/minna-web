@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -58,7 +58,7 @@ test('từ N3/N2 xếp theo độ phổ biến; tiến độ cũ (xếp あい�
   const idea = vocab.all.find((w) => w.lesson > 200 && w.reading === 'アイデア');
   assert.strictEqual(progress.cardOf(idea.id).t, 5);
   const saved = JSON.parse(store['mnn-app']);
-  assert.strictEqual(saved.v, 5);
+  assert.strictEqual(saved.v, 6);
   assert.deepStrictEqual(saved.config.learnLessons, [101]);
   assert.deepStrictEqual(saved.config.quizLessons, [25]);
   // Bản cũ trên máy chủ (v1) gộp vào cũng được chuyển mã.
@@ -370,11 +370,11 @@ test('pinyin.js nhận dấu thanh, số thanh và không dấu; từ chối sai
 test('chế độ tiếng Trung nạp đủ 11.000 từ HSK 1–9 (7 cấp độ), không trùng số bài', () => {
   const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
   const { vocab, progress } = Minna.core;
-  assert.strictEqual(vocab.all.length, 11000);
+  assert.strictEqual(vocab.all.length, 10985);
   assert.strictEqual(vocab.groups.length, 7);
   assert.strictEqual(
     JSON.stringify(vocab.groups.map((g) => vocab.wordsOf(g.lessons).length)),
-    JSON.stringify([300, 200, 500, 1000, 1600, 1800, 5600])
+    JSON.stringify([300, 200, 500, 1000, 1600, 1800, 5585])
   );
   assert.strictEqual(vocab.label(1001), 'Bài 1');
   assert.strictEqual(vocab.label(4001), 'Bài 1');
@@ -475,7 +475,7 @@ test('progress.js lưu kết quả luyện viết chữ Hán và chuyển dữ l
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV2) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 5);
+  assert.strictEqual(saved.v, 6);
   assert.deepStrictEqual(saved.writing, {});
 
   progress.recordWriting('好', 4, 6);
@@ -585,7 +585,7 @@ test('progress.js v4 gộp 3 danh sách bài cũ thành zhLessons và giữ nguy
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV3) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 5);
+  assert.strictEqual(saved.v, 6);
   assert.deepStrictEqual(saved.config.zhLessons, [1001, 1002, 1003, 1004]);
   assert.strictEqual(saved.config.zhCurrent, null);
   assert.strictEqual(saved.config.zhChunk, 5);
@@ -841,6 +841,40 @@ test('SC-001 (006): mọi bài zh có tên đồng nhất và không còn "HSK n
   const l16 = vocab.lessonLabel(1016);
   assert.strictEqual(l16.main, 'HSK 1 · Bài 16 · Đại từ & từ chỉ định');
   assert.ok(l16.sub.includes('Mở rộng'));
+});
+
+test('SC-002 & SC-003 (006): HSK 4-6 có nghĩa tiếng Việt, không còn dạng ghép A · B', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { vocab } = Minna.core;
+  const VI_DIACRITIC = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+  const ALLOWED_PLAIN = new Set([
+    'ai', 'mua', 'cao', 'cha', 'anh em trai', 'con voi', 'ban cho, cho', 'tham gia', 'xung quanh',
+    'tem', 'tre', 'gara', 'thanh kem, kem que', 'nhi khoa', 'khoan', 'hoa', 'nhanh', 'bi quan',
+    'virus', 'fax', 'che', 'vua', 'mililit', 'ngang', 'gen', 'vai', 'bi-a', 'vitamin', 'xoay',
+    'oxy', 'kim, ghim', 'micro', 'khí co2',
+  ]);
+  const hsk46 = vocab.all.filter((w) => w.lesson >= 4000 && w.lesson < 7000);
+  assert.strictEqual(hsk46.length, 4400);
+  for (const w of hsk46) {
+    assert.ok(!w.meaning.includes(' · '), `${w.id} (${w.kanji}) còn nghĩa ghép: ${w.meaning}`);
+    assert.ok(VI_DIACRITIC.test(w.meaning) || ALLOWED_PLAIN.has(w.meaning.toLowerCase()), `${w.id} (${w.kanji}) nghi chưa dịch: ${w.meaning}`);
+  }
+});
+
+test('SC-004 (006): chuyển id từ HSK 4-6 theo VOCAB_ZH_ID_MAP không làm mất thẻ cũ', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const entries = Object.entries(ctx.VOCAB_ZH_ID_MAP || {});
+  assert.ok(entries.length > 0, 'Phải có bảng chuyển id HSK 4-6');
+  const [oldId, newId] = entries[0];
+  const oldState = {
+    v: 5,
+    cards: { [oldId]: { iv: 7, due: '2026-12-10', t: 12345 } },
+    log: {}, grammar: {}, listen: {}, writing: {},
+    config: { updatedAt: 1 },
+  };
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldState) });
+  assert.ok(Minna.core.progress.cardOf(newId), `Thẻ ${oldId} phải chuyển sang ${newId}`);
+  assert.strictEqual(Minna.core.progress.cardOf(newId).t, 12345);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

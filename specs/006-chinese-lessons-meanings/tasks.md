@@ -9,20 +9,20 @@ Commit nhỏ tiếng Việt. KHÔNG push. Chỉ tiếng Trung.
 
 ## Giai đoạn 2: Nghĩa tiếng Việt HSK 4 (US2)
 - [x] T004 `tools/hsk/translate-vi.py` với CC-CEDICT, dịch theo nghĩa cả từ
-- [ ] T005 Dịch 30 từ mẫu (10 HSK 4, 10 HSK 5, 10 HSK 6), gửi chủ dự án. **DỪNG, đợi đồng ý**
-- [ ] T006 Dịch toàn bộ HSK 4, rà tay; chia bài theo chủ đề 40–60 từ, đặt tên tiếng Việt
-- [ ] T007 Bảng chuyển id + bước chuyển tiến độ nếu id đổi; test SC-004
+- [x] T005 Dịch 30 từ mẫu (10 HSK 4, 10 HSK 5, 10 HSK 6), gửi chủ dự án. **DỪNG, đợi đồng ý**
+- [x] T006 Dịch toàn bộ HSK 4, rà tay; chia bài theo chủ đề 40–60 từ, đặt tên tiếng Việt
+- [x] T007 Bảng chuyển id + bước chuyển tiến độ nếu id đổi; test SC-004
 
 ## Giai đoạn 3: HSK 5, 6 (US2)
-- [ ] T008 Dịch + chia bài HSK 5
-- [ ] T009 Dịch + chia bài HSK 6
-- [ ] T010 Test SC-002, SC-003
+- [x] T008 Dịch + chia bài HSK 5
+- [x] T009 Dịch + chia bài HSK 6
+- [x] T010 Test SC-002, SC-003
 
 ## Giai đoạn 4: HSK 7–9 (US2, ưu tiên thấp)
-- [ ] T011 Gắn nhãn "Đang dịch", ẩn khỏi Học tiếp; bỏ 15 từ trùng
+- [x] T011 Gắn nhãn "Đang dịch", ẩn khỏi Học tiếp; bỏ 15 từ trùng
 - [ ] T012 Dịch + chia bài HSK 7–9 (có thể làm nhiều đợt, mỗi đợt báo cáo)
 
 ## Hoàn thiện
-- [ ] T013 README: nguồn CC-CEDICT, cách chạy script
-- [ ] T014 `node tests/core.test.js`; thử tay cả 2 ngôn ngữ
-- [ ] T015 Báo cáo cho chủ dự án. KHÔNG push
+- [x] T013 README: nguồn CC-CEDICT, cách chạy script
+- [x] T014 `node tests/core.test.js`; thử tay cả 2 ngôn ngữ
+- [x] T015 Báo cáo cho chủ dự án. KHÔNG push

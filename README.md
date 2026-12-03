@@ -226,6 +226,7 @@ Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang c
 - **Nguồn dữ liệu & giấy phép**:
   - Danh sách từ HSK 1–9 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
   - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT); từ thiếu điền tay hoặc ghép từ MakeMeAHanzi.
+  - Nghĩa tiếng Việt HSK 4–6: tra theo từ hoàn chỉnh từ [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-dict) (CC BY-SA 4.0) và dịch sang tiếng Việt bằng `python tools/hsk/translate-vi.py`.
   - Pinyin theo ngữ cảnh: [pinyin-pro](https://github.com/zh-lx/pinyin-pro) 3.29.5 (MIT, `vendor/pinyin-pro.LICENSE`).
   - Xem nét & luyện viết: [Hanzi Writer](https://github.com/chanind/hanzi-writer) 3.7.3 (MIT, `vendor/hanzi-writer.LICENSE`) + dữ liệu nét `hanzi-writer-data` (Arphic PL, `vendor/hanzi-writer-data.ARPHICPL.TXT`).
   - Thứ tự nét, bộ thủ & nguồn gốc chữ: [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) (Arphic PL / LGPL, `vendor/makemeahanzi-LICENSE.txt`, `vendor/makemeahanzi-LGPL.txt`). Sinh lại bằng `tools/hsk/build-*.py` và `tools/hsk/build-hanzi-libs.js`.
