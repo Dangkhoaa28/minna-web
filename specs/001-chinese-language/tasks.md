@@ -36,7 +36,7 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 - [x] T019 [P] [US3] Kiểm tra giấy phép Hanzi Writer và dữ liệu nét; chép vào `vendor/`
 - [x] T020 [P] [US3] `data/zh/hanzi.js`: Hán Việt, pinyin, nghĩa, thành phần cho chữ HSK 1
-- [x] T021 [US3] Câu chuyện nhớ cho từng chữ HSK 1
+- [ ] T021 [US3] Câu chuyện nhớ cho từng chữ HSK 1
 - [x] T022 [US3] `ui/kanji-panel.js` + `views/kanji.js`: chế độ "Chữ Hán" cho `zh`
 
 ## Giai đoạn 4: Ngữ pháp HSK 1 (bước 4)
@@ -46,9 +46,15 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 ## Giai đoạn 5: Mở rộng (bước 5)
 
-- [x] T025 [US5] Từ vựng HSK 2, 3 (rồi 4–6, 7–9) theo cùng quy trình T010–T012
+- [ ] T025 [US5] Từ vựng HSK 2, 3 (rồi 4–6, 7–9) theo cùng quy trình T010–T012
 - [x] T026 [US5] Luyện nghe HSK: dạng câu hỏi, tranh, giọng `zh-CN`
 - [ ] T027 [US5] Bộ thủ tiếng Trung (dùng lại `radicals.js` với dữ liệu giản thể)
+
+## Giai đoạn 6: Hội tụ (Convergence)
+
+- [ ] T028 [US3] Bổ sung câu "Cách nhớ" (trường `s`) cho 655 chữ trong `data/hanzi-zh.js` (hoặc ghi chú chuyển sang spec `002` nếu làm bằng MakeMeAHanzi)
+- [ ] T029 [US5] Từ vựng HSK 4, 5, 6 và nhóm 7–9 (HSK 3.0 bản 2025: `becky82/mteh` + pinyin `ivankra/hsk30`): `data/vocab-zh-hsk4.js`, `hsk5.js`, `hsk6.js`, `hsk7-9.js`, nghĩa Việt, phần ~50 từ, số bài không trùng, tab cấp độ, "Bao giờ học xong?", có test đếm số từ
+- [ ] T030 [US5] Bật trang Bộ thủ cho tiếng Trung (bỏ `'radicals'` khỏi `disabledViews` trong `js/core/lang.js`), dùng lại `js/views/radicals.js` với dữ liệu bộ thủ giản thể, có test
 
 ## Thứ tự
 
