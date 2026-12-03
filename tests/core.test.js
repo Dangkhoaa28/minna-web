@@ -808,4 +808,23 @@ test('SC-001 & SC-002: câu Cách nhớ không còn mẫu vô nghĩa, 100% HSK 1
   assert.ok(!ctx.HANZI_ZH['好'].vi.includes('thích'));
 });
 
+test('resolveAudioSrc tra đúng file mp3 từ, chữ đơn → âm tiết, và fallback null khi không có file', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/audio-zh.js'), 'utf8'), ctx, { filename: 'data/audio-zh.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const { resolveAudioSrc } = Minna.ui.components;
+  const srcWord = resolveAudioSrc({ kanji: '学生', reading: 'xuéshēng' });
+  assert.ok(srcWord && srcWord.startsWith('audio/zh/hsk/cmn-'));
+  const srcChar = resolveAudioSrc({ kanji: '好', reading: 'hǎo' });
+  assert.ok(srcChar && (srcChar.startsWith('audio/zh/hsk/') || srcChar.startsWith('audio/zh/syllabs/')));
+  const srcMiss = resolveAudioSrc({ kanji: '不存在的词', reading: 'bucunzaideci' });
+  assert.strictEqual(srcMiss, null);
+
+  const { ctx: jaCtx, Minna: jaMinna } = loadApp();
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/components.js'), 'utf8'), jaCtx, { filename: 'js/ui/components.js' });
+  assert.strictEqual(jaMinna.ui.components.resolveAudioSrc({ kanji: '愛', reading: 'あい' }), null);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
