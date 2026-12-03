@@ -17,7 +17,7 @@ function loadApp(initialStorage = {}) {
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
   for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/vocab-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
-    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/cloud.js']) {
+    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return { Minna: ctx.Minna, store, ctx };
@@ -58,7 +58,7 @@ test('từ N3/N2 xếp theo độ phổ biến; tiến độ cũ (xếp あい�
   const idea = vocab.all.find((w) => w.lesson > 200 && w.reading === 'アイデア');
   assert.strictEqual(progress.cardOf(idea.id).t, 5);
   const saved = JSON.parse(store['mnn-app']);
-  assert.strictEqual(saved.v, 3);
+  assert.strictEqual(saved.v, 4);
   assert.deepStrictEqual(saved.config.learnLessons, [101]);
   assert.deepStrictEqual(saved.config.quizLessons, [25]);
   // Bản cũ trên máy chủ (v1) gộp vào cũng được chuyển mã.
@@ -475,7 +475,7 @@ test('progress.js lưu kết quả luyện viết chữ Hán và chuyển dữ l
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV2) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 3);
+  assert.strictEqual(saved.v, 4);
   assert.deepStrictEqual(saved.writing, {});
 
   progress.recordWriting('好', 4, 6);
@@ -561,6 +561,98 @@ test('Chế độ zh nạp hanzi-writer đúng thẻ script, CSS không đè .hw
   assert.ok(el.innerHTML.includes('✍ Luyện viết'));
   assert.ok(!el.innerHTML.includes('<svg viewBox="0 0 109 109"'));
   assert.ok(animated);
+});
+
+test('progress.js v4 gộp 3 danh sách bài cũ thành zhLessons và giữ nguyên thẻ từ, k:, r:', () => {
+  const oldV3 = {
+    v: 3,
+    cards: {
+      '1001:0:nǐ': { iv: 3, t: 10 },
+      'k:你': { iv: 2, t: 20 },
+      'r:9': { iv: 5, t: 30 },
+    },
+    log: {},
+    grammar: {},
+    listen: {},
+    writing: { '你': { n: 1, best: 7, total: 7, last: 50 } },
+    config: {
+      learnLessons: [1001, 1002],
+      quizLessons: [1002, 1003],
+      cardLessons: [1001, 1004],
+      updatedAt: 100,
+    },
+  };
+  const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV3) });
+  const { progress } = Minna.core;
+  const saved = JSON.parse(store['mnn-app-zh']);
+  assert.strictEqual(saved.v, 4);
+  assert.deepStrictEqual(saved.config.zhLessons, [1001, 1002, 1003, 1004]);
+  assert.strictEqual(saved.config.zhCurrent, null);
+  assert.strictEqual(saved.config.zhChunk, 5);
+  assert.strictEqual(saved.config.zhWriteStep, true);
+  assert.strictEqual(saved.config.zhQuizMode, 'mix');
+  assert.ok(saved.cards['1001:0:nǐ']);
+  assert.ok(saved.cards['k:你']);
+  assert.ok(saved.cards['r:9']);
+  assert.strictEqual(progress.writingOf('你').best, 7);
+
+  const { Minna: jaMinna } = loadApp();
+  assert.strictEqual(jaMinna.core.progress.config.zhLessons, undefined);
+});
+
+test('learnflow: 1 từ có 2 chữ mới tạo 1 thẻ từ + 2 thẻ chữ và giảm chỉ tiêu từ mới đi 1 (SC-003)', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
+  const { progress, learnflow, vocab, srs } = Minna.core;
+  const { Grade } = srs;
+
+  assert.strictEqual(learnflow.currentLesson(), 1001);
+  assert.strictEqual(learnflow.firstGrade({ firstTry: true }), Grade.GOOD);
+  assert.strictEqual(learnflow.firstGrade({ firstTry: false, missesBeforeCorrect: 1 }), Grade.HARD);
+  assert.strictEqual(learnflow.firstGrade({ firstTry: false, missesBeforeCorrect: 2 }), Grade.AGAIN);
+
+  const word = vocab.wordsOf([1001]).find((w) => w.kanji && [...new Set([...w.kanji].filter((c) => ctx.HANZI_ZH[c]))].length === 2);
+  assert.ok(word, 'Tìm được từ có 2 chữ Hán mới trong bài 1001');
+
+  const beforeQuota = progress.newLeftToday();
+  const newChars = learnflow.newCharsOf(word);
+  assert.strictEqual(newChars.length, 2);
+
+  progress.grade(word.id, learnflow.firstGrade({ firstTry: true }));
+  const added = learnflow.addCharCards(word);
+  assert.strictEqual(added.length, 2);
+  assert.ok(progress.cardOf(word.id));
+  assert.ok(progress.cardOf(progress.kanjiId(added[0])));
+  assert.ok(progress.cardOf(progress.kanjiId(added[1])));
+  assert.strictEqual(progress.newLeftToday(), beforeQuota - 1);
+  assert.strictEqual(learnflow.newCharsOf(word).length, 0);
+
+  const chunk = learnflow.nextChunk(5, { lesson: 1001 });
+  assert.ok(chunk.length > 0 && chunk.length <= 5);
+  assert.ok(!chunk.some((w) => w.id === word.id));
+});
+
+test('router: zh có 6 mục menu và đổi hướng đường dẫn cũ; ja giữ nguyên (SC-002, SC-006)', () => {
+  const { ctx: zhCtx, Minna: zhMinna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  assert.deepStrictEqual([...zhMinna.core.lang.current().nav], ['today', 'learn', 'review', 'kanji', 'grammar', 'stats']);
+  zhCtx.location = { hash: '' };
+  zhMinna.views = {};
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/router.js'), 'utf8'), zhCtx, { filename: 'js/router.js' });
+  assert.deepStrictEqual({ ...zhMinna.router.resolve('#quiz') }, { name: 'learn', param: 'quiz' });
+  assert.deepStrictEqual({ ...zhMinna.router.resolve('#cards') }, { name: 'learn', param: 'cards' });
+  assert.deepStrictEqual({ ...zhMinna.router.resolve('#radicals') }, { name: 'kanji', param: 'radicals' });
+  assert.deepStrictEqual({ ...zhMinna.router.resolve('#listen') }, { name: 'grammar', param: 'listen' });
+  assert.deepStrictEqual({ ...zhMinna.router.resolve('#learn/list') }, { name: 'learn', param: 'list' });
+
+  const { ctx: jaCtx, Minna: jaMinna } = loadApp();
+  assert.strictEqual(jaMinna.core.lang.current().nav.length, 9);
+  jaCtx.location = { hash: '' };
+  jaMinna.views = {};
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/router.js'), 'utf8'), jaCtx, { filename: 'js/router.js' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#quiz') }, { name: 'quiz', param: '' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#cards') }, { name: 'cards', param: '' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#radicals') }, { name: 'radicals', param: '' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#listen') }, { name: 'listen', param: '' });
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
