@@ -58,7 +58,7 @@ EXTRA_HV = {
 
 def load_var(path, var):
     txt = open(path, encoding='utf-8').read()
-    m = re.search(rf'window\.{var}\s*=\s*', txt)
+    m = re.search(rf'window\.{var}\s*=\s*(?:window\.{var}\|\|\{{}},)?', txt)
     return json.JSONDecoder().raw_decode(txt, m.end())[0]
 
 

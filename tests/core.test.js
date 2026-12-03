@@ -907,4 +907,23 @@ test('SC-001 (007): 655 chữ HSK 1–3 có parts, câu s <= 80 ký tự không 
   assert.ok(xie.sa && xie.sa.includes('射'));
 });
 
+test('SC-003 (007): HSK 4–9 gộp đủ 3.088 chữ Hán vào HANZI_ZH và không ảnh hưởng tiếng Nhật', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  for (const f of ['data/hanzi-zh.js', 'data/hanzi-zh-hsk4-6.js', 'data/hanzi-zh-hsk7-9.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
+  }
+  const all = Object.entries(ctx.HANZI_ZH);
+  assert.strictEqual(all.length, 3088);
+  const idsRe = /[⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻]/;
+  for (const [ch, d] of all) {
+    assert.ok(Array.isArray(d.parts), `${ch}: thiếu parts`);
+    assert.ok(d.s && d.s.length <= 80, `${ch}: câu s quá dài`);
+    assert.ok(!idsRe.test(d.s), `${ch}: câu s còn IDS`);
+  }
+  const ja = loadApp();
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/kanji.js'), 'utf8'), ja.ctx, { filename: 'data/kanji.js' });
+  assert.strictEqual(ja.Minna.core.lang.getCode(), 'ja');
+  assert.ok(ja.ctx.KANJI && ja.ctx.KANJI['日']);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

@@ -21,9 +21,9 @@ Commit nhỏ tiếng Việt. KHÔNG push. Chỉ tiếng Trung.
 - [x] T012 Báo cáo số chữ, dung lượng
 
 ## Giai đoạn 4: Chữ HSK 7–9 (US4, làm sau cùng)
-- [ ] T013 Như T010–T011 cho HSK 7–9, chia đợt, mỗi đợt báo cáo
+- [x] T013 Như T010–T011 cho HSK 7–9, chia đợt, mỗi đợt báo cáo
 
 ## Hoàn thiện
-- [ ] T014 README: nguồn dữ liệu mới
-- [ ] T015 `node tests/core.test.js`; thử tay SC-003 cả 2 ngôn ngữ
-- [ ] T016 Báo cáo cho chủ dự án. KHÔNG push
+- [x] T014 README: nguồn dữ liệu mới
+- [x] T015 `node tests/core.test.js`; thử tay SC-003 cả 2 ngôn ngữ
+- [x] T016 Báo cáo cho chủ dự án. KHÔNG push
