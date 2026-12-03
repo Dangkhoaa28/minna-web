@@ -28,7 +28,7 @@
       flag: '🇨🇳',
       speechLang: 'zh-CN',
       storageKey: 'mnn-app-zh',
-      levels: ['hsk1', 'hsk2'],
+      levels: ['hsk1', 'hsk2', 'hsk3'],
       disabledViews: ['radicals', 'listen'],
     }),
   });

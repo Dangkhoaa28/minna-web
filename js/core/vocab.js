@@ -13,7 +13,7 @@
   const N2_OFFSET = 200;
   const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
   const raw = isZh
-    ? { ...(window.RAW_ZH_HSK1 || {}), ...(window.RAW_ZH_HSK2 || {}) }
+    ? { ...(window.RAW_ZH_HSK1 || {}), ...(window.RAW_ZH_HSK2 || {}), ...(window.RAW_ZH_HSK3 || {}) }
     : { ...(window.RAW_N5 || {}), ...(window.RAW || {}), ...(window.RAW_N3 || {}), ...(window.RAW_N2 || {}) };
   const zhTitles = window.ZH_LESSON_TITLES || {};
   const lessons = Object.keys(raw).map(Number).sort((a, b) => a - b);
@@ -38,7 +38,8 @@
   const label = (lesson) => {
     if (isZh) {
       const n = lesson % 1000;
-      return n <= 15 ? `Bài ${n}` : `Bổ sung ${n - 15}`;
+      const stdCount = lesson >= 3000 ? 20 : 15;
+      return n <= stdCount ? `Bài ${n}` : `Bổ sung ${n - stdCount}`;
     }
     return isN2(lesson) ? `N2-${lesson - N2_OFFSET}` : isN3(lesson) ? `N3-${lesson - N3_OFFSET}` : `Bài ${lesson}`;
   };
@@ -50,6 +51,7 @@
     ? [
       { key: 'hsk1', name: 'HSK 1', desc: 'HSK 3.0 · 15 bài + bổ sung', lessons: lessons.filter((l) => l >= 1001 && l < 2000) },
       { key: 'hsk2', name: 'HSK 2', desc: 'HSK 3.0 · 15 bài + bổ sung', lessons: lessons.filter((l) => l >= 2001 && l < 3000) },
+      { key: 'hsk3', name: 'HSK 3', desc: 'HSK 3.0 · 20 bài + bổ sung', lessons: lessons.filter((l) => l >= 3001 && l < 4000) },
     ]
     : [
       { key: 'n5', name: 'N5', desc: 'Minna bài 1–24', lessons: lessons.filter((l) => l < 25) },
