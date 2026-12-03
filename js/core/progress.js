@@ -17,18 +17,19 @@
   const Status = Object.freeze({ NEW: 'new', LEARNING: 'learn', KNOWN: 'known' });
 
   function defaultConfig() {
+    const isZh = LANG_CODE === 'zh';
     return {
       newPerDay: 10,
-      learnLessons: [25],
-      quizLessons: [25],
-      cardLessons: [25],
+      learnLessons: [isZh ? 1001 : 25],
+      quizLessons: [isZh ? 1001 : 25],
+      cardLessons: [isZh ? 1001 : 25],
       quizSize: 10,
       quizMode: 'choice',
       furigana: true,
       cardsOnlyUnknown: false,
       cardsReverse: false,
       theme: 'winter',
-      lessonLevel: 'n4',
+      lessonLevel: isZh ? 'hsk1' : 'n4',
       grammarSet: 'minna',
       grammarGroup: 'm25',
       kanjiLevel: 'n5',
