@@ -391,7 +391,7 @@ test('data/hanzi-zh.js đủ 248 chữ Hán HSK 1 kèm pinyin, Hán Việt, bộ
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
   const H = ctx.HANZI_ZH;
   const expectedChars = new Set();
-  for (const w of Minna.core.vocab.all) {
+  for (const w of Minna.core.vocab.all.filter((x) => x.lesson < 2000)) {
     for (const ch of w.kanji) {
       if (ch >= '\u4e00' && ch <= '\u9fff') expectedChars.add(ch);
     }
