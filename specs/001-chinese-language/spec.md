@@ -56,8 +56,8 @@ Thêm từ vựng HSK 2 đến 7–9 theo từng đợt; trang Luyện nghe có 
 - **FR-001**: Có nút đổi ngôn ngữ Nhật/Trung ở thanh trên (máy tính và điện thoại), nhớ lựa chọn qua các lần mở.
 - **FR-002**: Tiến độ, nhật ký học, cấu hình bài đã chọn được lưu riêng cho từng ngôn ngữ; tiến độ tiếng Nhật hiện có không bị đổi.
 - **FR-003**: Đồng bộ Supabase lưu cả hai ngôn ngữ mà không bắt chủ dự án chạy lại SQL.
-- **FR-004**: Từ vựng tiếng Trung dùng chữ giản thể, theo danh sách HSK 3.0 (cấp 1–6 và nhóm 7–9), có pinyin dấu thanh và nghĩa tiếng Việt.
-- **FR-005**: Từ HSK 1 chia theo bài của giáo trình HSK Standard Course (nếu có bảng đối chiếu); nếu không, chia theo phần 20–30 từ.
+- **FR-004**: Từ vựng tiếng Trung dùng chữ giản thể, theo **đại cương HSK 3.0 bản 2025** (cấp 1: 300 từ, cấp 2: 200 từ mới, cấp 3: 500 từ mới, …, nhóm 7–9), có pinyin dấu thanh và nghĩa tiếng Việt.
+- **FR-005**: Từ HSK 1 chia thành **15 bài theo HSK Standard Course 1** (tên bài giữ như sách: 你好, 谢谢你, 你叫什么名字, …, 我是坐飞机来的). Từ của HSK 1 bản 2025 mà sách không dạy được gom vào các phần **"HSK 1 bổ sung"** sau bài 15, mỗi phần khoảng 25 từ, xếp theo chủ đề.
 - **FR-006**: Các trang Hôm nay, Ôn tập, Học, Flashcard, Kiểm tra, Thống kê dùng chung cho cả hai ngôn ngữ.
 - **FR-007**: Kiểm tra gõ cách đọc ở tiếng Trung nhận pinyin (dấu, số thanh, hoặc không dấu nếu bật tuỳ chọn).
 - **FR-008**: Phát âm dùng `zh-CN` khi ở tiếng Trung.
@@ -81,11 +81,14 @@ Thêm từ vựng HSK 2 đến 7–9 theo từng đợt; trang Luyện nghe có 
 ## Giả định
 
 - Bắt đầu từ HSK 1; các cấp sau làm dần.
-- Danh sách từ lấy từ nguồn mở có giấy phép rõ ràng (ví dụ complete-hsk-vocabulary, MIT); nghĩa tiếng Việt do Claude dịch, chủ dự án sửa nếu sai.
-- Không chép nội dung sách HSK Standard Course; chỉ dùng thứ tự bài để nhóm từ.
+- Danh sách từ: đại cương chính thức 《新版HSK考试大纲（词汇、汉字、语法）》 công bố tháng 12/2025 (chinesetest.cn), bản chép thành file chữ ở repo becky82/mteh (`sources/HSK3.1`). Đã kiểm tra: cấp 1 có 300 từ.
+- Pinyin: ghép từ ivankra/hsk30 (MIT); 9 từ cấp 1 không có ở đó (你好, 这个, 一下, …) thì điền tay và kiểm tra với CC-CEDICT.
+- Nghĩa tiếng Việt do Claude dịch, chủ dự án sửa nếu sai.
+- Sách HSK Standard Course 1 soạn cho HSK cũ (khoảng 150 từ, 15 bài). Nhà xuất bản BLCU đã phát hành gói nâng cấp miễn phí cho HSK 3.0 nhưng không có danh sách từ công khai. Không tìm thấy nguồn mở nào ghi từ theo từng bài, nên việc xếp từ vào bài do Claude làm dựa trên chủ đề và ngữ pháp từng bài (nguồn tên bài và ngữ pháp: AllSet Learning Chinese Grammar Wiki). Đây là bản gần đúng, chủ dự án đối chiếu với sách và báo lại nếu lệch.
+- Không chép nội dung sách (hội thoại, bài tập); chỉ dùng tên bài để nhóm từ.
 - Giao diện vẫn bằng tiếng Việt cho cả hai ngôn ngữ.
 
 ## Câu hỏi còn mở
 
-- Giáo trình HSK Standard Course quen thuộc (6 quyển) soạn theo HSK cũ 6 cấp. Chủ dự án đang dùng bản nào? Cần tên sách hoặc ảnh mục lục để chia bài.
+- Nếu chủ dự án có sách, đối chiếu từ của từng bài để sửa chỗ xếp lệch.
 - Có cần tuỳ chọn ẩn/hiện pinyin trên thẻ (để luyện nhớ mặt chữ) không?

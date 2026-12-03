@@ -20,9 +20,9 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 ## Giai đoạn 2: Từ vựng HSK 1 (bước 2)
 
-- [ ] T010 [P] [US2] `tools/hsk/`: script lấy danh sách HSK 3.0 cấp 1 từ nguồn mở, xuất `data/zh/vocab-hsk1.js`
+- [ ] T010 [P] [US2] `tools/hsk/`: script đọc danh sách 300 từ HSK 1 (đại cương 2025, qua becky82/mteh), ghép pinyin từ ivankra/hsk30, xuất `data/zh/vocab-hsk1.js`
 - [ ] T011 [US2] Dịch nghĩa tiếng Việt cho HSK 1, rà lại các từ nhiều cách đọc
-- [ ] T012 [US2] Chia HSK 1 theo bài giáo trình (cần mục lục từ chủ dự án) hoặc theo phần 20–30 từ
+- [ ] T012 [US2] Xếp từ vào 15 bài HSK Standard Course 1 theo chủ đề/ngữ pháp từng bài; phần còn lại vào "HSK 1 bổ sung" (khoảng 25 từ mỗi phần)
 - [ ] T013 [P] [US2] `js/core/pinyin.js`: so pinyin dấu / số thanh / không dấu; có test
 - [ ] T014 [US2] `js/core/vocab.js` đọc dữ liệu theo gói; tab cấp độ HSK ở Học, Flashcard
 - [ ] T015 [US2] `js/views/quiz.js`: kiểu gõ pinyin khi ở `zh`
