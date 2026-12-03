@@ -775,4 +775,21 @@ test('SC-003: guidedState lưu và khôi phục đúng bài, nhóm, bước, v�
   assert.strictEqual(guidedState.load(), null);
 });
 
+test('KanjiPanel ở zh hiện mục "📜 Nhìn hình nhớ chữ" cho các chữ có hình và ghi chú phồn thể (SC-003)', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  ctx.RADICALS = [];
+  ctx.KANJI_DECOMP = {};
+  ctx.clearTimeout = () => {};
+  ctx.setTimeout = () => 0;
+  for (const f of ['data/hanzi-zh.js', 'data/radical-anim.js', 'data/symbol-anim.js', 'js/ui/kanji-panel.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
+  }
+  const withPic = Object.keys(ctx.HANZI_ZH).filter((ch) => Minna.ui.pictureSection(ch));
+  assert.ok(withPic.length >= 60, `Chỉ có ${withPic.length} chữ có hình`);
+  const shan = Minna.ui.pictureSection('山');
+  assert.ok(shan.includes('📜 Nhìn hình nhớ chữ'));
+  const ma = Minna.ui.pictureSection('马');
+  assert.ok(ma.includes('Hình gốc của dạng phồn thể 馬'));
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

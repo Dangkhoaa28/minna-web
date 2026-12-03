@@ -98,6 +98,26 @@
       </div></div>`;
   }
 
+  const SIMP_TO_TRAD = {
+    '马': '馬', '鱼': '魚', '车': '車', '门': '門', '鸟': '鳥', '见': '見', '贝': '貝', '长': '長',
+    '风': '風', '飞': '飛', '页': '頁', '书': '書', '东': '東', '电': '電', '两': '兩', '麦': '麥',
+    '齿': '齒', '龙': '龍', '龟': '龜', '齐': '齊', '云': '雲', '买': '買', '卖': '賣', '开': '開',
+    '关': '關', '时': '時', '说': '說', '读': '讀', '听': '聽', '写': '寫', '画': '畫', '国': '國',
+    '学': '學', '体': '體', '会': '會', '来': '來', '气': '氣', '汉': '漢', '爱': '愛', '问': '問',
+    '间': '間', '钱': '錢', '饭': '飯', '饮': '飲', '面': '麵', '对': '對', '错': '錯', '热': '熱',
+  };
+
+  /** Hoạt hình nguồn gốc (Kanji alive / hình tự vẽ) dùng chung cho cả Nhật và Trung. */
+  function pictureSection(ch) {
+    const direct = originHtml(ch, '📜 Nhìn hình nhớ chữ');
+    if (direct) return direct;
+    const trad = SIMP_TO_TRAD[ch];
+    if (!trad) return '';
+    const html = originHtml(trad, '📜 Nhìn hình nhớ chữ');
+    if (!html) return '';
+    return html.replace('</div>', `<div class="ranim-src">Hình gốc của dạng phồn thể ${esc(trad)}</div></div>`);
+  }
+
   /** Hoạt hình nguồn gốc (Kanji alive): hình vẽ cổ → biến đổi → chữ ngày nay. Chỉ khi có trong data/radical-anim.js. */
   function originHtml(ch, title = '📜 Chữ này bắt nguồn từ hình gì') {
     const own = (window.SYMBOL_ANIM || {})[ch];
@@ -249,6 +269,7 @@
           </div>
           ${wStat ? `<p class="text-xs opacity-70 mt-2">Luyện viết: tốt nhất ${wStat.best}/${wStat.total} nét · đã tập ${wStat.n} lần</p>` : ''}
           <p class="mt-3 text-sm"><b>${esc(ch)}（${esc(d.hv)}）</b> – ${esc(d.vi)}${d.d ? ` · Cấu tạo: <span class="font-mono">${esc(d.d)}</span>` : ''}</p>
+          ${pictureSection(ch)}
           ${d.s ? `<div class="alert mt-2 text-sm"><span><b>💡 Cách nhớ${etyLabel ? ` (${esc(etyLabel)})` : ''}:</b> ${esc(d.s)}</span></div>` : ''}
           <div class="ranim-src mt-2">Thứ tự nét & bộ thủ: MakeMeAHanzi / Hanzi Writer (Arphic PL / LGPL)</div>`;
         if (useHw) {
@@ -325,5 +346,6 @@
   }
 
   Minna.ui.KanjiPanel = KanjiPanel;
-  Minna.ui.strokes = { strokeSvg, animateStrokes, coloredGlyph, partColor, originHtml };
+  Minna.ui.pictureSection = pictureSection;
+  Minna.ui.strokes = { strokeSvg, animateStrokes, coloredGlyph, partColor, originHtml, pictureSection };
 })(window.Minna);
