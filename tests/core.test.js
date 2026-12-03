@@ -58,7 +58,7 @@ test('từ N3/N2 xếp theo độ phổ biến; tiến độ cũ (xếp あい�
   const idea = vocab.all.find((w) => w.lesson > 200 && w.reading === 'アイデア');
   assert.strictEqual(progress.cardOf(idea.id).t, 5);
   const saved = JSON.parse(store['mnn-app']);
-  assert.strictEqual(saved.v, 2);
+  assert.strictEqual(saved.v, 3);
   assert.deepStrictEqual(saved.config.learnLessons, [101]);
   assert.deepStrictEqual(saved.config.quizLessons, [25]);
   // Bản cũ trên máy chủ (v1) gộp vào cũng được chuyển mã.
@@ -459,6 +459,23 @@ test('pinyinRuby chuyển đúng 多音字, giữ nguyên dấu câu/số/chữ 
   assert.ok(pinyinRuby('觉得').includes('<ruby>觉<rt>jué</rt></ruby>'));
   assert.ok(pinyinRuby('睡觉').includes('<ruby>觉<rt>jiào</rt></ruby>'));
   assert.strictEqual(pinyinRuby('A1：<tag>'), 'A1：&lt;tag&gt;');
+});
+
+test('progress.js lưu kết quả luyện viết chữ Hán và chuyển dữ liệu từ v2 sang v3', () => {
+  const oldV2 = { v: 2, cards: { '1001:0:nǐ': { iv: 1, t: 10 } }, log: {}, grammar: {}, listen: {}, config: { updatedAt: 1 } };
+  const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV2) });
+  const { progress } = Minna.core;
+  const saved = JSON.parse(store['mnn-app-zh']);
+  assert.strictEqual(saved.v, 3);
+  assert.deepStrictEqual(saved.writing, {});
+
+  progress.recordWriting('好', 4, 6);
+  progress.recordWriting('好', 6, 6);
+  const w = progress.writingOf('好');
+  assert.strictEqual(w.n, 2);
+  assert.strictEqual(w.best, 6);
+  assert.strictEqual(w.total, 6);
+  assert.ok(w.last);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

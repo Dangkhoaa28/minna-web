@@ -11,7 +11,7 @@
   const STORAGE_KEY = (lang && lang.current().storageKey) || 'mnn-app';
   const LEGACY_KNOWN_KEY = 'mnn-known';
   const LEGACY_SELECTION_KEY = 'mnn-sel';
-  const SCHEMA_VERSION = 2; // 2: từ N3/N2 xếp lại theo độ phổ biến (mã từ đổi)
+  const SCHEMA_VERSION = 3; // 3: thêm state.writing lưu kết quả luyện viết chữ Hán
 
   /** Trạng thái của một từ. */
   const Status = Object.freeze({ NEW: 'new', LEARNING: 'learn', KNOWN: 'known' });
@@ -41,7 +41,7 @@
   }
 
   function emptyState() {
-    return { v: SCHEMA_VERSION, cards: {}, log: {}, grammar: {}, listen: {}, config: defaultConfig() };
+    return { v: SCHEMA_VERSION, cards: {}, log: {}, grammar: {}, listen: {}, writing: {}, config: defaultConfig() };
   }
 
   /**
@@ -113,7 +113,7 @@
         },
       };
     }
-    return { ...emptyState(), ...saved, config: { ...defaultConfig(), ...saved.config } };
+    return { ...emptyState(), ...saved, v: SCHEMA_VERSION, writing: (saved && saved.writing) || {}, config: { ...defaultConfig(), ...saved.config } };
   }
 
   const savedState = storage.read(STORAGE_KEY, null);
@@ -400,6 +400,25 @@
     persist();
   }
 
+  /* ---------- luyện viết chữ Hán ---------- */
+
+  function writingOf(ch) {
+    return (state.writing || {})[ch] || null;
+  }
+
+  function recordWriting(ch, correct, total) {
+    if (!state.writing) state.writing = {};
+    const old = state.writing[ch] || { n: 0, best: 0 };
+    state.writing[ch] = {
+      n: old.n + 1,
+      best: Math.max(old.best, correct),
+      total,
+      last: utils.todayKey(),
+      t: Date.now(),
+    };
+    persist();
+  }
+
   /* ---------- sao lưu ---------- */
 
   /** Gộp hai trạng thái: mỗi thẻ lấy bản mới hơn, nhật ký lấy giá trị lớn hơn. */
@@ -425,6 +444,10 @@
       for (const id in src.listen || {}) {
         const mark = src.listen[id];
         if (!out.listen[id] || (mark.t || 0) > (out.listen[id].t || 0)) out.listen[id] = mark;
+      }
+      for (const ch in src.writing || {}) {
+        const mark = src.writing[ch];
+        if (!out.writing[ch] || (mark.t || 0) > (out.writing[ch].t || 0)) out.writing[ch] = mark;
       }
     }
     out.config = (a.config.updatedAt || 0) >= (b.config.updatedAt || 0) ? a.config : b.config;
@@ -472,7 +495,7 @@
     statusOf, cardOf, countByStatus, dueIds, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
     logOn, bestStreak, hardestWords, averageNewPerDay,
     grade, markKnown, recordQuizAnswer, updateConfig, toggleLesson,
-    grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen,
+    grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen, writingOf, recordWriting,
     kanjiId, isKanjiId, kanjiDue, kanjiNewLeftToday, radicalId, dueAmong, radicalNewLeftToday,
     exportJson, importJson, snapshot, mergeState, resetProgress, flush, emptyState, migrate, merge,
     onChange: (fn) => listeners.add(fn),
