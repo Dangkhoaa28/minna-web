@@ -20,7 +20,10 @@
       storageKey: 'mnn-app',
       levels: ['n5', 'n4', 'n3', 'n2'],
       disabledViews: [],
+      nav: ['today', 'review', 'learn', 'cards', 'kanji', 'radicals', 'grammar', 'listen', 'stats'],
       ui: Object.freeze({
+        navLearn: 'Học mới',
+        navGrammar: 'Ngữ pháp',
         kanjiNav: 'Kanji',
         kanjiHeading: 'Kanji theo cấp độ',
         kanjiPanelInWord: 'Học kanji trong từ này',
@@ -48,7 +51,10 @@
       storageKey: 'mnn-app-zh',
       levels: ['hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6', 'hsk7-9'],
       disabledViews: [],
+      nav: ['today', 'learn', 'review', 'kanji', 'grammar', 'stats'],
       ui: Object.freeze({
+        navLearn: 'Học',
+        navGrammar: 'Ngữ pháp & Nghe',
         kanjiNav: 'Chữ Hán',
         kanjiHeading: 'Chữ Hán HSK 1–3',
         kanjiDesc: '655 chữ Hán giản thể trong từ vựng HSK 1–3. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.',

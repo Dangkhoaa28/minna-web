@@ -17,6 +17,16 @@
         if (lbl) lbl.textContent = lang.t('kanjiNav');
         else a.textContent = lang.t('kanjiNav');
       });
+      document.querySelectorAll('nav a[data-view="learn"]').forEach((a) => {
+        const lbl = a.querySelector('.dock-label');
+        if (lbl) lbl.textContent = lang.t('navLearn');
+        else a.textContent = lang.t('navLearn');
+      });
+      document.querySelectorAll('nav a[data-view="grammar"]').forEach((a) => {
+        const lbl = a.querySelector('.dock-label');
+        if (lbl) lbl.textContent = lang.t('navGrammar');
+        else a.textContent = lang.t('navGrammar');
+      });
       const kHead = document.querySelector('#v-kanji h1');
       if (kHead) kHead.textContent = lang.t('kanjiHeading');
       const kDesc = document.querySelector('#v-kanji #k-browse > p');
