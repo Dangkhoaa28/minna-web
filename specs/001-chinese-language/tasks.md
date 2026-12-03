@@ -20,15 +20,15 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 ## Giai đoạn 2: Từ vựng HSK 1 (bước 2)
 
-- [ ] T010 [P] [US2] `tools/hsk/`: script đọc danh sách 300 từ HSK 1 (đại cương 2025, qua becky82/mteh), ghép pinyin từ ivankra/hsk30, xuất `data/zh/vocab-hsk1.js`
-- [ ] T011 [US2] Dịch nghĩa tiếng Việt cho HSK 1, rà lại các từ nhiều cách đọc
-- [ ] T012 [US2] Xếp từ vào 15 bài HSK Standard Course 1 theo chủ đề/ngữ pháp từng bài; phần còn lại vào "HSK 1 bổ sung" (khoảng 25 từ mỗi phần)
-- [ ] T013 [P] [US2] `js/core/pinyin.js`: so pinyin dấu / số thanh / không dấu; có test
-- [ ] T014 [US2] `js/core/vocab.js` đọc dữ liệu theo gói; tab cấp độ HSK ở Học, Flashcard
-- [ ] T015 [US2] `js/views/quiz.js`: kiểu gõ pinyin khi ở `zh`
-- [ ] T016 [US2] Trang Hôm nay, Thống kê: nhãn "Bao giờ học xong?" theo HSK
-- [ ] T017 [US2] README: mục tiếng Trung, nguồn dữ liệu, giấy phép
-- [ ] T018 [US2] Chép file đã đổi sang thư mục trên máy chủ dự án
+- [x] T010 [P] [US2] `tools/hsk/`: script đọc danh sách 300 từ HSK 1 (đại cương 2025, qua becky82/mteh), ghép pinyin từ ivankra/hsk30, xuất `data/zh/vocab-hsk1.js`
+- [x] T011 [US2] Dịch nghĩa tiếng Việt cho HSK 1, rà lại các từ nhiều cách đọc
+- [x] T012 [US2] Xếp từ vào 15 bài HSK Standard Course 1 theo chủ đề/ngữ pháp từng bài; phần còn lại vào "HSK 1 bổ sung" (khoảng 25 từ mỗi phần)
+- [x] T013 [P] [US2] `js/core/pinyin.js`: so pinyin dấu / số thanh / không dấu; có test
+- [x] T014 [US2] `js/core/vocab.js` đọc dữ liệu theo gói; tab cấp độ HSK ở Học, Flashcard
+- [x] T015 [US2] `js/views/quiz.js`: kiểu gõ pinyin khi ở `zh`
+- [x] T016 [US2] Trang Hôm nay, Thống kê: nhãn "Bao giờ học xong?" theo HSK
+- [x] T017 [US2] README: mục tiếng Trung, nguồn dữ liệu, giấy phép
+- [x] T018 [US2] Chép file đã đổi sang thư mục trên máy chủ dự án
 
 **Điểm dừng (MVP)**: học, ôn, kiểm tra được HSK 1.
 
