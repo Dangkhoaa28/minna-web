@@ -95,13 +95,17 @@
       : `${rows.length} từ`;
     byId('sc-tb').innerHTML = rows.length
       ? rows.slice(from, from + PAGE_SIZE).map(({ id, card }, i) => {
-        const w = vocab.byId[id];
+        const isChar = progress.isKanjiId(id);
+        const ch = isChar ? id.slice(2) : '';
+        const hd = isChar && window.HANZI_ZH ? window.HANZI_ZH[ch] : null;
+        const w = vocab.byId[id] || (hd ? { kanji: ch, reading: hd.py || '', meaning: `${hd.hv} · ${hd.vi}`, lesson: null } : null);
+        if (!w) return '';
         const left = srs.isRelearning(card) ? relearnLeft(card.at, now) : timeUntil(card.due, now);
         return `<tr>
           <td class="opacity-60">${from + i + 1}</td>
           <td><span class="jp font-semibold">${esc(w.kanji || w.reading)}</span>${w.kanji ? `<div class="jp text-xs opacity-70">${esc(w.reading)}</div>` : ''}</td>
           <td>${esc(w.meaning)}</td>
-          <td class="whitespace-nowrap">${esc(vocab.label(w.lesson))}</td>
+          <td class="whitespace-nowrap">${isChar ? 'Chữ Hán' : esc(vocab.label(w.lesson))}</td>
           <td class="whitespace-nowrap">${shortDate(card.due)}</td>
           <td><span class="badge badge-sm ${BADGE[left.state]} whitespace-nowrap">${left.text}</span></td>
           <td class="hidden sm:table-cell whitespace-nowrap">${srs.intervalText(card)}</td>

@@ -40,9 +40,12 @@
 
   function renderGoal() {
     const cfg = progress.config;
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    const { learnflow } = Minna.core;
     const log = progress.logOn(todayKey());
     const due = progress.dueIds().length;
-    const left = Minna.views.session.dailyCount();
+    const zhNew = isZh && learnflow ? learnflow.nextChunk(progress.newLeftToday()).length : 0;
+    const left = isZh ? (due + zhNew) : Minna.views.session.dailyCount();
     const newLeft = left - due;
     // Đếm theo số từ (mỗi từ một lần), khớp với bảng lịch ôn; số lượt hiện ở dòng nhỏ.
     const done = progress.wordsDoneOn(todayKey()).length;
@@ -61,7 +64,10 @@
       : left ? `Còn ${left} từ cho hôm nay` : 'Xong mục tiêu hôm nay 🎉';
     const parts = [];
     if (due) parts.push(`${due} từ cần ôn`);
-    if (newLeft) parts.push(`${newLeft} từ mới (${cfg.learnLessons.map(vocab.label).join(', ') || 'chưa chọn bài'})`);
+    const lessonsLabel = isZh && learnflow
+      ? vocab.label(learnflow.currentLesson())
+      : (cfg.learnLessons.map(vocab.label).join(', ') || 'chưa chọn bài');
+    if (newLeft) parts.push(`${newLeft} từ mới (${lessonsLabel})`);
     byId('t-plan').textContent = left
       ? `Hôm nay: ${parts.join(' + ')}. Đã xong ${log.n} từ mới và ${log.r} lượt ôn.`
       : total
@@ -175,7 +181,10 @@
     const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
     const KANJI = (isZh ? window.HANZI_ZH : window.KANJI) || {};
     // Ưu tiên kanji trong các bài đang học.
-    const lessonChars = new Set(vocab.wordsOf(progress.config.learnLessons).flatMap((w) => [...(w.kanji || '')]).filter((c) => KANJI[c]));
+    const curLessons = isZh && Minna.core.learnflow
+      ? [Minna.core.learnflow.currentLesson()].filter(Boolean)
+      : progress.config.learnLessons;
+    const lessonChars = new Set(vocab.wordsOf(curLessons).flatMap((w) => [...(w.kanji || '')]).filter((c) => KANJI[c]));
     const pool = lessonChars.size ? [...lessonChars] : Object.keys(KANJI);
     const ch = pool[dayNumber() % pool.length];
     if (!ch || ch === kanjiShown) return; // không vẽ lại mỗi phút
@@ -217,7 +226,14 @@
   function init() {
     const lang = Minna.core.lang;
     kanjiPanel = new Minna.ui.KanjiPanel(byId('t-kanji'), { title: lang && lang.t ? lang.t('kanjiOfDay') : 'Kanji của ngày' });
-    byId('t-start').addEventListener('click', () => Minna.views.session.start('daily'));
+    byId('t-start').addEventListener('click', () => {
+      const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+      if (isZh && !progress.dueIds().length && Minna.core.learnflow) {
+        Minna.views.session.start('guided', { lesson: Minna.core.learnflow.currentLesson() });
+      } else {
+        Minna.views.session.start('daily');
+      }
+    });
     byId('t-review').addEventListener('click', () => {
       if (progress.dueIds().length) Minna.views.session.start('review');
       else Minna.views.session.start('practice', progress.schedule().slice(0, PRACTICE_SIZE).map(({ id }) => id));

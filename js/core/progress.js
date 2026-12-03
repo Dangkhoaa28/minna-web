@@ -172,18 +172,22 @@
   const byDue = (a, b) => srs.dueTime(state.cards[a]) - srs.dueTime(state.cards[b]);
 
   /** Các từ đến hạn ôn (hạn <= hôm nay; từ vừa quên thì đủ 4 giờ), hạn sớm nhất trước. */
+  const isReviewableId = (id) => Boolean(
+    vocab.byId[id] || (LANG_CODE === 'zh' && id.startsWith('k:') && window.HANZI_ZH && window.HANZI_ZH[id.slice(2)])
+  );
+
   function dueIds() {
     const today = utils.todayKey();
     const now = Date.now();
     return Object.keys(state.cards)
-      .filter((id) => vocab.byId[id] && srs.isDue(state.cards[id], today, now))
+      .filter((id) => isReviewableId(id) && srs.isDue(state.cards[id], today, now))
       .sort(byDue);
   }
 
   /** Toàn bộ lịch ôn: [{ id, card }] của các từ đã học, hạn sớm nhất trước (cùng hạn thì khoảng ôn ngắn trước). */
   function schedule() {
     return Object.keys(state.cards)
-      .filter((id) => vocab.byId[id])
+      .filter((id) => isReviewableId(id))
       .map((id) => ({ id, card: state.cards[id] }))
       .sort((a, b) => srs.dueTime(a.card) - srs.dueTime(b.card) || a.card.iv - b.card.iv);
   }
@@ -192,7 +196,7 @@
   function dueCountOn(dateKey, includeOverdue) {
     let n = 0;
     for (const id in state.cards) {
-      if (!vocab.byId[id]) continue;
+      if (!isReviewableId(id)) continue;
       const due = state.cards[id].due;
       if (includeOverdue ? due <= dateKey : due === dateKey) n += 1;
     }
@@ -208,7 +212,7 @@
     return Object.keys(state.cards).filter((id) => {
       const c = state.cards[id];
       const t = c.lr || c.t || 0;
-      return vocab.byId[id] && t >= start && t < end && !srs.isDue(c, today, now);
+      return isReviewableId(id) && t >= start && t < end && !srs.isDue(c, today, now);
     });
   }
 

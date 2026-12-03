@@ -23,7 +23,17 @@
   const origin = () => (session ? session.from : lastFrom) || 'today';
   let kanjiPanel = null;
 
-  const currentWord = () => (session && session.queue.length ? vocab.byId[session.queue[0]] : null);
+  function itemOf(id) {
+    if (vocab.byId[id]) return vocab.byId[id];
+    if (progress.isKanjiId(id) && window.HANZI_ZH) {
+      const ch = id.slice(2);
+      const d = window.HANZI_ZH[ch];
+      if (d) return { id, isChar: true, kanji: ch, reading: d.py || '', meaning: `${d.hv} · ${d.vi}`, d };
+    }
+    return null;
+  }
+
+  const currentWord = () => (session && session.queue.length ? itemOf(session.queue[0]) : null);
 
   const TITLES = { daily: 'Học hôm nay', review: 'Ôn tập hôm nay', learn: 'Học từ mới', hard: 'Ôn từ hay quên', practice: 'Ôn thêm (không đổi lịch)' };
 
@@ -297,11 +307,20 @@
 
     byId('s-title').textContent = TITLES[session.kind] || 'Học';
     byId('s-count').textContent = `Còn ${session.queue.length} thẻ · xong ${session.done}/${session.total}`;
+    const front = word.isChar
+      ? `<div class="big jp">${esc(word.kanji)}</div>`
+      : japaneseFace(word);
+    const back = word.isChar
+      ? `<div class="kana jp top">${esc(word.kanji)}</div><div class="big jp sm">${esc(word.d.py || '')}</div><div class="vi">${esc(word.d.hv)} · ${esc(word.d.vi)}</div>${word.d.s ? `<div class="text-xs opacity-75 mt-2">${esc(word.d.s)}</div>` : ''}`
+      : answerFace(word);
+    const tag = word.isChar
+      ? 'Chữ Hán'
+      : (session.newIds.has(word.id) ? `${vocab.label(word.lesson)} · từ mới` : vocab.label(word.lesson));
     byId('s-stage').innerHTML = flashcard({
       id: 's-card',
-      front: japaneseFace(word),
-      back: answerFace(word),
-      tag: session.newIds.has(word.id) ? `${vocab.label(word.lesson)} · từ mới` : vocab.label(word.lesson),
+      front,
+      back,
+      tag,
       hint: 'Nhớ nghĩa rồi bấm để lật',
       flipped: session.flipped,
     });

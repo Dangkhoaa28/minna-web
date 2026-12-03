@@ -13,10 +13,12 @@
   function dayDetail(day) {
     const l = progress.logOn(day);
     const { lang } = Minna.core;
+    const isZh = lang && lang.getCode() === 'zh';
     const t = (k, fb) => (lang && lang.t ? lang.t(k) : fb);
     const parts = [
       [l.n, 'từ mới'], [l.r, 'lượt ôn từ'], [l.q, `câu kiểm tra (đúng ${l.qc})`],
-      [l.kn, t('kanjiNew', 'kanji mới')], [l.kr, t('kanjiReview', 'lượt ôn kanji')], [l.rn, 'bộ thủ mới'], [l.rr, 'lượt ôn bộ thủ'],
+      [l.kn, t('kanjiNew', 'kanji mới')], [l.kr, t('kanjiReview', 'lượt ôn kanji')],
+      ...(isZh ? [] : [[l.rn, 'bộ thủ mới'], [l.rr, 'lượt ôn bộ thủ']]),
     ].filter(([n]) => n).map(([n, name]) => `${n} ${name}`);
     return `${shortDate(day)}: ${parts.length ? parts.join(' · ') : 'chưa học'}`;
   }
