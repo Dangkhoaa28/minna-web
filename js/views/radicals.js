@@ -222,7 +222,7 @@
       const b = e.target.closest('[data-group]');
       if (!b) return;
       selected = null;
-      progress.updateConfig({ radicalGroup: b.dataset.group });
+      progress.updateConfig({ radicalGroup: b.dataset.group }, { sync: false });
       render();
     });
     byId('r-filter').addEventListener('click', (e) => {

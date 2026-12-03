@@ -231,7 +231,7 @@
           const first = g.lessons.find((l) => learnflow.lessonProgress(l).remaining > 0) || g.lessons[0];
           const set = new Set(progress.config.zhLessons || []);
           set.add(first);
-          progress.updateConfig({ zhCurrent: first, zhLessons: [...set].sort((a, b) => a - b) });
+          progress.updateConfig({ zhCurrent: first, zhLessons: [...set].sort((a, b) => a - b) }, { sync: false });
           const curTool = String(Minna.router.param || '').split('/')[0];
           if (curTool && Minna.router.param !== curTool) history.replaceState(null, '', `#learn/${curTool}`);
           renderZh(curTool);
@@ -240,7 +240,7 @@
         const l = Number(e.target.value);
         const set = new Set(progress.config.zhLessons || []);
         set.add(l);
-        progress.updateConfig({ zhCurrent: l, zhLessons: [...set].sort((a, b) => a - b) });
+        progress.updateConfig({ zhCurrent: l, zhLessons: [...set].sort((a, b) => a - b) }, { sync: false });
         const curTool = String(Minna.router.param || '').split('/')[0];
         if (curTool && Minna.router.param !== curTool) history.replaceState(null, '', `#learn/${curTool}`);
         renderZh(curTool);

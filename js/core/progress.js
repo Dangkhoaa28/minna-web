@@ -156,9 +156,9 @@
   if (savedState && (savedState.v || 0) < SCHEMA_VERSION) storage.write(STORAGE_KEY, state);
   const listeners = new Set();
 
-  function persist() {
+  function persist(notify = true) {
     storage.write(STORAGE_KEY, state);
-    listeners.forEach((fn) => fn(state));
+    if (notify) listeners.forEach((fn) => fn(state));
   }
 
   function dayLog(dateKey) {
@@ -357,9 +357,9 @@
     }
   }
 
-  function updateConfig(patch) {
+  function updateConfig(patch, { sync = true } = {}) {
     state.config = { ...state.config, ...patch, updatedAt: Date.now() };
-    persist();
+    persist(sync);
   }
 
   /** Bật/tắt một bài trong danh sách bài đã chọn (key: learnLessons, quizLessons, cardLessons). */

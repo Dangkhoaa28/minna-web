@@ -62,7 +62,7 @@
       const targetSet = `hsk${lv}`;
       const gKey = `hsk${lv}-${num}`;
       if (grammar.byGroup[gKey] && (progress.config.grammarSet !== targetSet || progress.config.grammarGroup !== gKey)) {
-        progress.updateConfig({ grammarSet: targetSet, grammarGroup: gKey });
+        progress.updateConfig({ grammarSet: targetSet, grammarGroup: gKey }, { sync: false });
       }
     }
     const group = currentGroup();
@@ -253,14 +253,14 @@
       if (!btn || !grammar.sets[btn.dataset.set]?.length) return;
       const first = grammar.sets[btn.dataset.set][0];
       if (isZh && Minna.router && Minna.router.param) history.replaceState(null, '', '#grammar');
-      progress.updateConfig({ grammarSet: btn.dataset.set, grammarGroup: first.key, ...(isZh ? { _gramManual: true } : {}) });
+      progress.updateConfig({ grammarSet: btn.dataset.set, grammarGroup: first.key, ...(isZh ? { _gramManual: true } : {}) }, { sync: false });
       render();
     });
     byId('g-chips').addEventListener('click', (e) => {
       const chip = e.target.closest('[data-group]');
       if (!chip) return;
       if (isZh && Minna.router && Minna.router.param) history.replaceState(null, '', '#grammar');
-      progress.updateConfig({ grammarGroup: chip.dataset.group, ...(isZh ? { _gramManual: true } : {}) });
+      progress.updateConfig({ grammarGroup: chip.dataset.group, ...(isZh ? { _gramManual: true } : {}) }, { sync: false });
       render();
     });
     byId('g-onlyU').addEventListener('change', (e) => { onlyUnknown = e.target.checked; render(); });

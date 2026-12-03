@@ -250,7 +250,7 @@
       const b = e.target.closest('[data-level]');
       if (!b) return;
       selected = null;
-      progress.updateConfig({ kanjiLevel: b.dataset.level });
+      progress.updateConfig({ kanjiLevel: b.dataset.level }, { sync: false });
       render();
     });
     byId('k-filter').addEventListener('click', (e) => {
