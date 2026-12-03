@@ -14,7 +14,7 @@ Mỗi lỗi commit riêng, tiếng Việt (fix:/style:/test:/docs:). KHÔNG push
 - [x] T006 [US2] Test SC-002; ghi chú vào spec 003 (FR-006 đã đổi)
 
 ## Lỗi 3: Văng ra khỏi phiên (US3) ⚠ báo cáo trước
-- [ ] T007 [US3] Thử tái hiện các nguyên nhân a–d (và tìm thêm), viết `specs/004-chinese-learn-fixes/bao-cao-loi-3.md`, gửi chủ dự án. **DỪNG, đợi đồng ý**
+- [x] T007 [US3] Thử tái hiện các nguyên nhân a–d (và tìm thêm), viết `specs/004-chinese-learn-fixes/bao-cao-loi-3.md`, gửi chủ dự án. **DỪNG, đợi đồng ý**
 - [ ] T008 [US3] Bộ thủ hiện tại chỗ khi đang trong phiên/hộp chi tiết
 - [ ] T009 [US3] Nút ✕ góc trên + hộp xác nhận daisyUI, bỏ `#s-exit`
 - [ ] T010 [US3] Lưu/khôi phục phiên guided bằng `sessionStorage`; router khôi phục `#session`; test SC-003
