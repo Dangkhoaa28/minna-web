@@ -6,15 +6,15 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 ## Giai đoạn 1: Nền tảng (bước 1)
 
-- [ ] T001 [US1] Tạo `js/core/lang.js`: đọc/ghi `mnn-lang`, khai báo gói `ja` và `zh`
-- [ ] T002 [US1] Test cho `lang.js` trong `tests/core.test.js`
-- [ ] T003 [US1] `js/core/progress.js`: khoá lưu theo ngôn ngữ, giữ `mnn-app` cho tiếng Nhật
-- [ ] T004 [US1] Test: đổi ngôn ngữ không làm đổi thẻ tiếng Nhật
-- [ ] T005 [US1] `js/core/cloud.js`: gộp/đẩy trường `zh`, chịu được payload cũ; thêm test
-- [ ] T006 [US1] `index.html` + `js/ui/theme.js` (hoặc file mới): nút 🇯🇵/🇨🇳 trên thanh trên và menu điện thoại
-- [ ] T007 [US1] `js/ui/components.js`: giọng đọc theo gói ngôn ngữ
-- [ ] T008 [US1] Ẩn trang chưa có bản tiếng Trung (Bộ thủ, Luyện nghe) khi ở `zh`
-- [ ] T009 [US1] Chép file đã đổi sang `C:\Users\HP\Downloads\minna-web`
+- [x] T001 [US1] Tạo `js/core/lang.js`: đọc/ghi `mnn-lang`, khai báo gói `ja` và `zh`
+- [x] T002 [US1] Test cho `lang.js` trong `tests/core.test.js`
+- [x] T003 [US1] `js/core/progress.js`: khoá lưu theo ngôn ngữ, giữ `mnn-app` cho tiếng Nhật
+- [x] T004 [US1] Test: đổi ngôn ngữ không làm đổi thẻ tiếng Nhật
+- [x] T005 [US1] `js/core/cloud.js`: gộp/đẩy trường `zh`, chịu được payload cũ; thêm test
+- [x] T006 [US1] `index.html` + `js/ui/theme.js` (hoặc file mới): nút 🇯🇵/🇨🇳 trên thanh trên và menu điện thoại
+- [x] T007 [US1] `js/ui/components.js`: giọng đọc theo gói ngôn ngữ
+- [x] T008 [US1] Ẩn trang chưa có bản tiếng Trung (Bộ thủ, Luyện nghe) khi ở `zh`
+- [x] T009 [US1] Chép file đã đổi sang `C:\Users\HP\Downloads\minna-web`
 
 **Điểm dừng**: bấm đổi được, tiến độ tiếng Nhật nguyên vẹn, tiếng Trung còn trống dữ liệu.
 
