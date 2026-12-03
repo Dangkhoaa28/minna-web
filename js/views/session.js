@@ -166,34 +166,28 @@
 
     const next = learnflow.nextChunk(progress.config.zhChunk || 5, { lesson: g.lesson, ignoreQuota: g.ignoreQuota });
     if (next.length) {
-      g.chunk = next;
-      g.chunkNum += 1;
-      g.step = 'intro';
-      g.idx = 0;
-      g.chars = [];
-      g.charIdx = 0;
-      g.misses = {};
-      g.answered = null;
-      renderGuided();
+      g.nextChunk = next;
+      finishGuided(g, { hasMore: true });
       return;
     }
     learnflow.advanceIfDone();
-    finishGuided(g);
+    finishGuided(g, { hasMore: false });
   }
 
-  function finishGuided(g) {
-    session = null;
+  function finishGuided(g, { hasMore = false } = {}) {
     lastFrom = 'learn';
-    byId('s-title').textContent = 'Hoàn thành nhóm học';
+    if (!hasMore) session = null;
+    byId('s-title').textContent = hasMore ? `Xong nhóm ${g.chunkNum}` : 'Hoàn thành!';
     byId('s-count').textContent = '';
     byId('s-stage').innerHTML = emptyState(`
       <div class="text-4xl mb-2">🎉</div>
-      <h2 class="card-title text-2xl">Đã hoàn thành!</h2>
+      <h2 class="card-title text-2xl">${hasMore ? `Xong nhóm ${g.chunkNum}/${g.totalChunks}!` : 'Đã hoàn thành!'}</h2>
       <p class="opacity-80">Đã học <b>${g.totalWords}</b> từ mới · thêm <b>${g.totalNewChars}</b> chữ Hán vào hàng ôn · ${g.totalWrong} lượt trả lời sai.</p>
       <div class="flex flex-wrap justify-center gap-2 mt-3">
-        <button class="btn btn-primary" data-gfin="grammar">Ngữ pháp bài này</button>
+        ${hasMore ? `<button class="btn btn-primary" data-gfin="next-chunk">Học tiếp nhóm sau (${g.nextChunk.length} từ)</button>` : ''}
+        <button class="btn ${hasMore ? 'btn-outline' : 'btn-primary'}" data-gfin="learn">Về trang Học</button>
+        <button class="btn btn-outline" data-gfin="grammar">Ngữ pháp bài này</button>
         <button class="btn btn-outline" data-gfin="cards">Lật thẻ bài này</button>
-        <button class="btn btn-outline" data-gfin="learn">Về trang Học</button>
       </div>`);
     byId('s-btns').innerHTML = '';
     kanjiPanel.show(null);
@@ -486,20 +480,35 @@
       }
     });
     byId('s-stage').addEventListener('click', (e) => {
+      const gfin = e.target.closest('[data-gfin]');
+      if (gfin) {
+        const dest = gfin.dataset.gfin;
+        if (dest === 'next-chunk' && session && session.kind === 'guided' && session.guided.nextChunk) {
+          const g = session.guided;
+          g.chunk = g.nextChunk;
+          g.nextChunk = null;
+          g.chunkNum += 1;
+          g.step = 'intro';
+          g.idx = 0;
+          g.chars = [];
+          g.charIdx = 0;
+          g.misses = {};
+          g.answered = null;
+          renderGuided();
+          return;
+        }
+        session = null;
+        if (dest === 'grammar') Minna.router.go('grammar');
+        else if (dest === 'cards') Minna.router.go('learn', 'cards');
+        else Minna.router.go('learn');
+        return;
+      }
       if (session && session.kind === 'guided') {
         const g = session.guided;
         if (e.target.closest('[data-g="say"]')) speak(g.chunk[g.idx]);
         else if (e.target.closest('[data-g="show-char"]')) kanjiPanel.show(g.chunk[g.idx]);
         const optBtn = e.target.closest('[data-gopt]');
         if (optBtn) answerGuidedQuiz(g.quizQueue[0].data.options[Number(optBtn.dataset.gopt)]);
-        return;
-      }
-      const gfin = e.target.closest('[data-gfin]');
-      if (gfin) {
-        const dest = gfin.dataset.gfin;
-        if (dest === 'grammar') Minna.router.go('grammar');
-        else if (dest === 'cards') Minna.router.go('learn', 'cards');
-        else Minna.router.go('learn');
         return;
       }
       if (e.target.closest('[data-action="home"]')) Minna.router.go(origin());
