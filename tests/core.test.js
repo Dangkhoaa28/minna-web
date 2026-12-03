@@ -270,4 +270,33 @@ test('lang.js mặc định là tiếng Nhật, lưu/đọc mnn-lang và bỏ qu
   assert.strictEqual(bad.getCode(), 'ja');
 });
 
+test('đổi ngôn ngữ tách khoá lưu và không làm đổi thẻ tiếng Nhật', () => {
+  const appJa1 = loadApp();
+  const { progress: pJa1, vocab, srs } = appJa1.Minna.core;
+  const wordId = vocab.all[0].id;
+  pJa1.grade(wordId, srs.Grade.EASY);
+  const savedJaBefore = appJa1.store['mnn-app'];
+  assert.ok(savedJaBefore);
+  assert.strictEqual(pJa1.STORAGE_KEY, 'mnn-app');
+
+  // Đổi sang tiếng Trung và mở lại app với cùng localStorage
+  appJa1.Minna.core.lang.setCode('zh');
+  const appZh = loadApp(appJa1.store);
+  const pZh = appZh.Minna.core.progress;
+  assert.strictEqual(pZh.STORAGE_KEY, 'mnn-app-zh');
+  assert.strictEqual(pZh.cardOf(wordId), null);
+  pZh.grade('1001:0:ni3hao3', srs.Grade.GOOD);
+  assert.ok(appZh.store['mnn-app-zh']);
+  assert.strictEqual(appZh.store['mnn-app'], savedJaBefore);
+
+  // Đổi lại tiếng Nhật: thẻ tiếng Nhật còn nguyên vẹn
+  appZh.Minna.core.lang.setCode('ja');
+  const appJa2 = loadApp(appZh.store);
+  assert.strictEqual(appJa2.store['mnn-app'], savedJaBefore);
+  assert.strictEqual(
+    JSON.stringify(appJa2.Minna.core.progress.cardOf(wordId)),
+    JSON.stringify(pJa1.cardOf(wordId))
+  );
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
