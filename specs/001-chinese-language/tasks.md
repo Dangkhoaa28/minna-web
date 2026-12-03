@@ -1,0 +1,55 @@
+# Danh sách việc: Học tiếng Trung trong cùng web
+
+**Đầu vào**: [spec.md](./spec.md), [plan.md](./plan.md)
+**Định dạng**: `[ID] [P?] [Câu chuyện] Mô tả`. `[P]` = làm song song được.
+Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một commit nhỏ.
+
+## Giai đoạn 1: Nền tảng (bước 1)
+
+- [ ] T001 [US1] Tạo `js/core/lang.js`: đọc/ghi `mnn-lang`, khai báo gói `ja` và `zh`
+- [ ] T002 [US1] Test cho `lang.js` trong `tests/core.test.js`
+- [ ] T003 [US1] `js/core/progress.js`: khoá lưu theo ngôn ngữ, giữ `mnn-app` cho tiếng Nhật
+- [ ] T004 [US1] Test: đổi ngôn ngữ không làm đổi thẻ tiếng Nhật
+- [ ] T005 [US1] `js/core/cloud.js`: gộp/đẩy trường `zh`, chịu được payload cũ; thêm test
+- [ ] T006 [US1] `index.html` + `js/ui/theme.js` (hoặc file mới): nút 🇯🇵/🇨🇳 trên thanh trên và menu điện thoại
+- [ ] T007 [US1] `js/ui/components.js`: giọng đọc theo gói ngôn ngữ
+- [ ] T008 [US1] Ẩn trang chưa có bản tiếng Trung (Bộ thủ, Luyện nghe) khi ở `zh`
+- [ ] T009 [US1] Chép file đã đổi sang `C:\Users\HP\Downloads\minna-web`
+
+**Điểm dừng**: bấm đổi được, tiến độ tiếng Nhật nguyên vẹn, tiếng Trung còn trống dữ liệu.
+
+## Giai đoạn 2: Từ vựng HSK 1 (bước 2)
+
+- [ ] T010 [P] [US2] `tools/hsk/`: script lấy danh sách HSK 3.0 cấp 1 từ nguồn mở, xuất `data/zh/vocab-hsk1.js`
+- [ ] T011 [US2] Dịch nghĩa tiếng Việt cho HSK 1, rà lại các từ nhiều cách đọc
+- [ ] T012 [US2] Chia HSK 1 theo bài giáo trình (cần mục lục từ chủ dự án) hoặc theo phần 20–30 từ
+- [ ] T013 [P] [US2] `js/core/pinyin.js`: so pinyin dấu / số thanh / không dấu; có test
+- [ ] T014 [US2] `js/core/vocab.js` đọc dữ liệu theo gói; tab cấp độ HSK ở Học, Flashcard
+- [ ] T015 [US2] `js/views/quiz.js`: kiểu gõ pinyin khi ở `zh`
+- [ ] T016 [US2] Trang Hôm nay, Thống kê: nhãn "Bao giờ học xong?" theo HSK
+- [ ] T017 [US2] README: mục tiếng Trung, nguồn dữ liệu, giấy phép
+- [ ] T018 [US2] Chép file đã đổi sang thư mục trên máy chủ dự án
+
+**Điểm dừng (MVP)**: học, ôn, kiểm tra được HSK 1.
+
+## Giai đoạn 3: Ô chữ Hán (bước 3)
+
+- [ ] T019 [P] [US3] Kiểm tra giấy phép Hanzi Writer và dữ liệu nét; chép vào `vendor/`
+- [ ] T020 [P] [US3] `data/zh/hanzi.js`: Hán Việt, pinyin, nghĩa, thành phần cho chữ HSK 1
+- [ ] T021 [US3] Câu chuyện nhớ cho từng chữ HSK 1
+- [ ] T022 [US3] `ui/kanji-panel.js` + `views/kanji.js`: chế độ "Chữ Hán" cho `zh`
+
+## Giai đoạn 4: Ngữ pháp HSK 1 (bước 4)
+
+- [ ] T023 [US4] `data/zh/grammar-hsk1.js`: mẫu, nghĩa, cách ghép, ví dụ có pinyin
+- [ ] T024 [US4] `views/grammar.js` đọc bộ ngữ pháp theo gói
+
+## Giai đoạn 5: Mở rộng (bước 5)
+
+- [ ] T025 [US5] Từ vựng HSK 2, 3 (rồi 4–6, 7–9) theo cùng quy trình T010–T012
+- [ ] T026 [US5] Luyện nghe HSK: dạng câu hỏi, tranh, giọng `zh-CN`
+- [ ] T027 [US5] Bộ thủ tiếng Trung (dùng lại `radicals.js` với dữ liệu giản thể)
+
+## Thứ tự
+
+Giai đoạn 1 phải xong trước mọi giai đoạn khác. Giai đoạn 3 và 4 làm song song được sau giai đoạn 2.
