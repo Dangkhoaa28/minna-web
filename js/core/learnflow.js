@@ -1,0 +1,104 @@
+/**
+ * Lõi lộ trình học tiếng Trung: bài đang học, nhóm từ (chunk),
+ * chấm FSRS tự động từ kiểm tra nhanh, và tạo thẻ chữ Hán theo từ.
+ */
+(function (Minna) {
+  'use strict';
+
+  const { vocab, progress, srs } = Minna.core;
+  const { Status } = progress;
+  const { Grade } = srs;
+
+  /** Tiến độ của một bài: tổng số từ, đã học, đã thuộc, còn lại. */
+  function lessonProgress(lesson) {
+    const words = vocab.wordsOf([lesson]);
+    let learned = 0;
+    let known = 0;
+    for (const w of words) {
+      const st = progress.statusOf(w.id);
+      if (st !== Status.NEW) learned += 1;
+      if (st === Status.KNOWN) known += 1;
+    }
+    return { total: words.length, learned, known, remaining: words.length - learned };
+  }
+
+  /** Bài đang học: lấy zhCurrent nếu hợp lệ, hoặc bài đầu tiên chưa xong trong zhLessons. */
+  function currentLesson() {
+    const cfg = progress.config;
+    if (cfg.zhCurrent && vocab.byLesson[cfg.zhCurrent]) return cfg.zhCurrent;
+    const pool = (Array.isArray(cfg.zhLessons) && cfg.zhLessons.length ? cfg.zhLessons : vocab.lessons)
+      .filter((l) => vocab.byLesson[l])
+      .sort((a, b) => a - b);
+    const unfinished = pool.find((l) => lessonProgress(l).remaining > 0);
+    return unfinished || pool[0] || vocab.lessons[0] || null;
+  }
+
+  /** Nếu bài đang học đã hết từ mới, tự chuyển sang bài kế tiếp chưa xong. */
+  function advanceIfDone() {
+    const cur = currentLesson();
+    if (!cur || lessonProgress(cur).remaining > 0) return cur;
+    const all = vocab.lessons;
+    const idx = all.indexOf(cur);
+    const next = all.slice(idx + 1).find((l) => lessonProgress(l).remaining > 0) || all[idx + 1] || cur;
+    if (next !== cur) {
+      const list = new Set(progress.config.zhLessons || []);
+      list.add(next);
+      progress.updateConfig({ zhCurrent: next, zhLessons: [...list].sort((a, b) => a - b) });
+    }
+    return next;
+  }
+
+  /** Lấy tối đa `size` từ mới tiếp theo của bài, tôn trọng chỉ tiêu ngày (trừ khi ignoreQuota). */
+  function nextChunk(size, { lesson = currentLesson(), ignoreQuota = false } = {}) {
+    if (!lesson) return [];
+    const n = Math.max(1, Number(size) || progress.config.zhChunk || 5);
+    const limit = ignoreQuota ? n : Math.min(n, progress.newLeftToday());
+    if (limit <= 0) return [];
+    return vocab.wordsOf([lesson])
+      .filter((w) => progress.statusOf(w.id) === Status.NEW)
+      .slice(0, limit);
+  }
+
+  /** Đổi kết quả kiểm tra nhanh thành lần chấm FSRS đầu tiên. */
+  function firstGrade(result) {
+    if (result && result.firstTry) return Grade.GOOD;
+    if (result && (result.missesBeforeCorrect || 0) <= 1) return Grade.HARD;
+    return Grade.AGAIN;
+  }
+
+  /** Các chữ Hán trong từ có trong HANZI_ZH mà chưa có thẻ ôn k:. */
+  function newCharsOf(word) {
+    const hanzi = window.HANZI_ZH || {};
+    const seen = new Set();
+    const out = [];
+    for (const ch of (word && word.kanji) || '') {
+      if (seen.has(ch) || !hanzi[ch]) continue;
+      seen.add(ch);
+      if (!progress.cardOf(progress.kanjiId(ch))) out.push(ch);
+    }
+    return out;
+  }
+
+  /** Tạo thẻ ôn k: cho các chữ mới trong từ; trả về danh sách chữ vừa thêm. */
+  function addCharCards(word) {
+    const added = [];
+    for (const ch of newCharsOf(word)) {
+      const id = progress.kanjiId(ch);
+      if (!progress.cardOf(id)) {
+        progress.grade(id, Grade.GOOD);
+        added.push(ch);
+      }
+    }
+    return added;
+  }
+
+  Minna.core.learnflow = {
+    lessonProgress,
+    currentLesson,
+    advanceIfDone,
+    nextChunk,
+    firstGrade,
+    newCharsOf,
+    addCharCards,
+  };
+})(window.Minna);
