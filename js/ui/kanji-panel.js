@@ -204,6 +204,11 @@
             } else if (Minna.views.radicals && Minna.views.radicals.openRadical) {
               Minna.views.radicals.openRadical(rad);
             }
+          } else {
+            const charBtn = e.target.closest('[data-open-char]');
+            if (charBtn && Minna.ui.components && Minna.ui.components.openHanziModal) {
+              Minna.ui.components.openHanziModal(charBtn.dataset.openChar);
+            }
           }
         }
       });
@@ -218,7 +223,8 @@
 
     kanjiOf(word) {
       const kanjiMap = getKanjiMap();
-      return [...new Set([...(word.kanji || '')].filter((ch) => kanjiMap[ch]))];
+      const mmah = isZhMode() ? window.MMAH_ZH : null;
+      return [...new Set([...(word.kanji || '')].filter((ch) => kanjiMap[ch] || (mmah && mmah[ch])))];
     }
 
     render() {
@@ -233,17 +239,50 @@
       if (this.selected >= chars.length) this.selected = 0;
 
       const ch = chars[this.selected];
-      const d = kanjiMap[ch];
+      let d = kanjiMap[ch];
       const list = (items) => (items.length ? items.map(esc).join('、') : '—');
       const tabs = chars.map((c, i) => `
         <button class="btn ${i === this.selected ? 'btn-primary' : 'btn-outline'} jp" data-kanji-index="${i}" aria-pressed="${i === this.selected}" aria-label="Chữ ${esc(c)}">${esc(c)}</button>`).join('');
 
       if (isZh) {
+        if (!d) {
+          const m = window.MMAH_ZH && window.MMAH_ZH[ch];
+          const radList = window.RADICALS_ZH || window.RADICALS || [];
+          const radInfo = radList.find((r) => r.c === ch || r.sv === ch || (r.v && r.v.includes(ch)));
+          d = {
+            hv: radInfo ? radInfo.hv : ch,
+            vi: (radInfo && radInfo.vi) || (m && m.def) || '',
+            py: (m && m.py) || '',
+            rad: (m && m.rad) || (radInfo && radInfo.c) || '',
+            p: (m && m.p) || [],
+            s: (radInfo && radInfo.s) || '',
+            e: '',
+            parts: [],
+          };
+        }
         this.currentChar = ch;
         const hw = Minna.ui.hanziWriter;
         const useHw = hw && hw.hasData(ch);
         const wStat = Minna.core.progress && Minna.core.progress.writingOf && Minna.core.progress.writingOf(ch);
         const etyLabel = { 'tuong-hinh': 'Tượng hình', 'hoi-y': 'Hội ý', 'hinh-thanh': 'Hình thanh' }[d.e] || '';
+        const tonedPy = Minna.ui.components && Minna.ui.components.tonedPinyinHtml
+          ? Minna.ui.components.tonedPinyinHtml(d.py)
+          : esc(d.py || '—');
+        const parts = Array.isArray(d.parts) ? d.parts : [];
+        const partsHtml = parts.length ? `<div class="kparts-zh">${parts.map((pt) => {
+          const role = pt.role || 'hinh';
+          const cls = role === 'nghia' ? 'kpart-nghia' : role === 'am' ? 'kpart-am' : 'kpart-hinh';
+          const tag = role === 'nghia' ? 'nghĩa' : role === 'am' ? `âm${pt.py ? ` ${pt.py}` : ''}` : '';
+          return `<button type="button" class="kpart-chip ${cls}" data-open-char="${esc(pt.c)}" title="Xem chữ ${esc(pt.c)}">
+            <span class="jp">${esc(pt.c)}</span>
+            ${pt.vi ? `<span>${esc(pt.vi)}</span>` : ''}
+            ${tag ? `<span class="kpart-tag">${esc(tag)}</span>` : ''}
+          </button>`;
+        }).join('')}</div>` : '';
+        const picHtml = pictureSection(ch);
+        const memHtml = (d.s || d.sa)
+          ? `<div class="alert mt-2 text-sm"><div><b>💡 Cách nhớ${etyLabel ? ` (${esc(etyLabel)})` : ''}:</b> ${esc(d.s || '')}${d.sa ? `<div class="kmem-sound">🔊 ${esc(d.sa)}</div>` : ''}</div></div>`
+          : '';
         this.el.innerHTML = `
           <h3 class="card-title text-base mb-2">${esc(panelTitle)}</h3>
           <div class="ktabs">${tabs}</div>
@@ -252,7 +291,7 @@
             <div>
               <div class="hv">${esc(d.hv)}</div>
               <div class="kvi">${esc(d.vi)}</div>
-              <p class="rd"><b>Pinyin</b> <span>${esc(d.py || '—')}</span></p>
+              <p class="rd"><b>Pinyin</b> <span>${tonedPy}</span></p>
               <p class="rd"><b>Bộ thủ</b> <span>${d.rad ? `<button type="button" class="link link-primary" data-open-radical="${esc(d.rad)}">${esc(d.rad)}</button>` : '—'}</span></p>
               <p class="rd"><b>Số nét</b> ${d.p.length}</p>
             </div>
@@ -268,9 +307,9 @@
             <div class="text-center text-sm mt-2" id="hw-quiz-msg">Viết từng nét vào ô trên (sai 3 lần sẽ gợi ý).</div>
           </div>
           ${wStat ? `<p class="text-xs opacity-70 mt-2">Luyện viết: tốt nhất ${wStat.best}/${wStat.total} nét · đã tập ${wStat.n} lần</p>` : ''}
-          <p class="mt-3 text-sm"><b>${esc(ch)}（${esc(d.hv)}）</b> – ${esc(d.vi)}${d.d ? ` · Cấu tạo: <span class="font-mono">${esc(d.d)}</span>` : ''}</p>
-          ${pictureSection(ch)}
-          ${d.s ? `<div class="alert mt-2 text-sm"><span><b>💡 Cách nhớ${etyLabel ? ` (${esc(etyLabel)})` : ''}:</b> ${esc(d.s)}</span></div>` : ''}
+          ${partsHtml}
+          ${picHtml}
+          ${memHtml}
           <div class="ranim-src mt-2">Thứ tự nét & bộ thủ: MakeMeAHanzi / Hanzi Writer (Arphic PL / LGPL)</div>`;
         if (useHw) {
           this.writer = hw.create(this.el.querySelector('#hw-preview'), ch, 150);

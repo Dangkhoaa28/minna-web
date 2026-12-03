@@ -68,5 +68,15 @@
     return false;
   }
 
-  Minna.core.pinyin = { parse, matches };
+  /** Trả về thanh điệu (1–4, hoặc 5 cho thanh nhẹ/không dấu) của một âm tiết pinyin. */
+  function toneOf(syllable) {
+    const s = String(syllable || '').toLowerCase().trim();
+    for (const ch of s) {
+      if (TONE_MAP[ch] && TONE_MAP[ch][1] >= 1 && TONE_MAP[ch][1] <= 4) return TONE_MAP[ch][1];
+    }
+    const m = /([1-5])\s*$/.exec(s);
+    return m ? Number(m[1]) : 5;
+  }
+
+  Minna.core.pinyin = { parse, matches, toneOf };
 })(window.Minna);

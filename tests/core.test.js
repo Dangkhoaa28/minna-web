@@ -877,4 +877,17 @@ test('SC-004 (006): chuyển id từ HSK 4-6 theo VOCAB_ZH_ID_MAP không làm m�
   assert.strictEqual(Minna.core.progress.cardOf(newId).t, 12345);
 });
 
+test('SC-002 (007): pinyin.toneOf và tonedPinyinHtml tô đúng 5 thanh điệu', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+  const { toneOf } = Minna.core.pinyin;
+  assert.strictEqual(toneOf('mā'), 1);
+  assert.strictEqual(toneOf('má'), 2);
+  assert.strictEqual(toneOf('mǎ'), 3);
+  assert.strictEqual(toneOf('mà'), 4);
+  assert.strictEqual(toneOf('ma'), 5);
+  const html = Minna.ui.components.tonedPinyinHtml('xiè');
+  assert.ok(html.includes('py-t4'));
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

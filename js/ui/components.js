@@ -237,6 +237,21 @@
     return (e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey;
   }
 
+  const TONE_NAMES = { 1: 'Thanh 1 (đỏ)', 2: 'Thanh 2 (cam)', 3: 'Thanh 3 (xanh lá)', 4: 'Thanh 4 (xanh dương)', 5: 'Thanh nhẹ (xám)' };
+
+  /** Tô màu pinyin theo thanh điệu (1 đỏ, 2 cam, 3 xanh lá, 4 xanh dương, 5 xám). */
+  function tonedPinyinHtml(py) {
+    const { pinyin } = Minna.core;
+    const raw = String(py || '').trim();
+    if (!raw) return '—';
+    if (!pinyin || !pinyin.toneOf) return esc(raw);
+    return raw.split(/(\s*[,;/]\s*|\s+)/).map((part) => {
+      if (!part || /^[\s,;/]+$/.test(part)) return esc(part);
+      const t = pinyin.toneOf(part);
+      return `<span class="py-tone py-t${t}" title="${TONE_NAMES[t] || ''}">${esc(part)}</span>`;
+    }).join('');
+  }
+
   let currentAudio = null;
 
   /** Trả về đường dẫn mp3 người thật cho từ/chữ tiếng Trung nếu có trong AUDIO_ZH, ngược lại trả null. */
@@ -301,5 +316,5 @@
     speakTts(word);
   }
 
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, isSpeakKey };
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, isSpeakKey };
 })(window.Minna);
