@@ -260,7 +260,7 @@ test('lang.js mặc định là tiếng Nhật, lưu/đọc mnn-lang và bỏ qu
   assert.strictEqual(lang.current().speechLang, 'zh-CN');
   assert.strictEqual(lang.current().storageKey, 'mnn-app-zh');
   assert.strictEqual(lang.isViewEnabled('radicals'), false);
-  assert.strictEqual(lang.isViewEnabled('listen'), false);
+  assert.strictEqual(lang.isViewEnabled('listen'), true);
   assert.strictEqual(lang.isViewEnabled('today'), true);
 
   assert.strictEqual(lang.setCode('xx'), false);
@@ -424,6 +424,20 @@ test('chế độ tiếng Trung nạp đủ ngữ pháp HSK 1–3 (15+15+20 bài
       assert.strictEqual(ex.length, 3, item.id);
       assert.ok(ex[0] && ex[1] && ex[2], item.id);
     }
+  }
+});
+
+test('data/listening-zh.js đủ câu nghe HSK phần 1 (tranh) và phần 2 (hội thoại)', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/listening-zh.js'), 'utf8'), ctx, { filename: 'data/listening-zh.js' });
+  const L = ctx.LISTEN_ZH;
+  assert.strictEqual(L.p1.length, 12);
+  assert.strictEqual(L.p2.length, 12);
+  for (const row of L.p1) {
+    assert.ok(row[0] && row[1] && row[2] && row[3] && row[4] && row[5].length === 3 && row[6], row[0]);
+  }
+  for (const row of L.p2) {
+    assert.ok(row[0] && row[1] && row[2] && row[3] && row[4] && row[5] && row[6].length === 3 && row[7], row[0]);
   }
 });
 

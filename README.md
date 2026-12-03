@@ -211,17 +211,17 @@ Từ 01/12/2026 app chỉ dùng hình của Kanji alive: chữ là bộ thủ th
 cùng hoạt hình của từng bộ có trong Kanji alive (休 = 亻 + 木). Chữ không có bộ nào trong Kanji alive thì không có phần hình.
 Hình tự vẽ cũ (`data/pictures.js`, `data/strokeart.js`) không còn được nạp.
 
-## Học tiếng Trung (HSK 1)
+## Học tiếng Trung (HSK 1–3)
 
 Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang chế độ tiếng Trung (chữ giản thể). Tiến độ tiếng Trung lưu riêng ở khoá `mnn-app-zh` (và trường `zh` trên Supabase), không làm ảnh hưởng tiến độ tiếng Nhật.
 
-- **Từ vựng (`data/vocab-zh-hsk1.js`)**: đủ 300 từ HSK 1 theo đại cương HSK 3.0 (bản 2025), chia thành 15 bài theo chủ đề giáo trình HSK Standard Course 1 và 6 phần *HSK 1 bổ sung*.
+- **Từ vựng (`data/vocab-zh-hsk1.js`, `hsk2`, `hsk3`)**: đủ **1.000 từ HSK 1–3** theo đại cương HSK 3.0 bản 2025 (HSK 1: 300 từ, HSK 2: 200 từ, HSK 3: 500 từ), chia theo bài HSK Standard Course 1–3 và các phần *bổ sung*.
 - **Kiểm tra gõ pinyin (`js/core/pinyin.js`)**: chấp nhận cả pinyin có dấu (`nǐhǎo`), số thanh (`ni3hao3`) và không dấu (`nihao`).
-- **Phát âm**: đọc bằng giọng `zh-CN` của trình duyệt.
-- **Chữ Hán (`data/hanzi-zh.js`)**: 248 chữ Hán giản thể trong HSK 1 kèm pinyin, âm Hán Việt, nghĩa, bộ thủ và hoạt hình thứ tự nét.
-- **Ngữ pháp (`data/grammar-zh.js`)**: các điểm ngữ pháp HSK 3.0 cấp 1 chia theo 15 bài, giải thích tiếng Việt, 2–3 ví dụ tự viết có pinyin và kiểm tra nhanh.
+- **Phát âm & Luyện nghe (`data/listening-zh.js`)**: đọc bằng giọng `zh-CN` của trình duyệt; luyện nghe HSK gồm 2 phần (nghe câu chọn tranh & nghe hội thoại chọn đáp án).
+- **Chữ Hán (`data/hanzi-zh.js`)**: 655 chữ Hán giản thể trong HSK 1–3 kèm pinyin, âm Hán Việt, nghĩa, bộ thủ và hoạt hình thứ tự nét.
+- **Ngữ pháp (`data/grammar-zh.js`)**: các điểm ngữ pháp HSK 3.0 cấp 1–3 chia theo bài (15+15+20 bài), giải thích tiếng Việt, ví dụ tự viết có pinyin và kiểm tra nhanh.
 - **Nguồn dữ liệu & giấy phép**:
-  - Danh sách 300 từ HSK 1 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
-  - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (giấy phép MIT); 18 từ thiếu được điền tay và đối chiếu với CC-CEDICT.
-  - Thứ tự nét & bộ thủ chữ Hán giản thể: [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) (giấy phép Arphic Public License / LGPL, xem `vendor/makemeahanzi-LICENSE.txt`). Sinh lại bằng `python tools/hsk/build-hanzi.py`.
+  - Danh sách từ HSK 1–3 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
+  - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (giấy phép MIT); các từ thiếu được điền tay và đối chiếu với CC-CEDICT.
+  - Thứ tự nét & bộ thủ chữ Hán giản thể: [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) (giấy phép Arphic Public License / LGPL, xem `vendor/makemeahanzi-LICENSE.txt`). Sinh lại bằng `python tools/hsk/build-hsk1.py`, `build-hsk2.py`, `build-hsk3.py`, `build-hanzi.py`.
   - Nghĩa tiếng Việt và cách phân bổ 15 bài + bổ sung: soạn lại để tự học, không chép nội dung sách bản quyền. Sinh lại bằng `python tools/hsk/build-hsk1.py`.

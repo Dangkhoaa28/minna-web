@@ -46,8 +46,8 @@ Chỉ bắt đầu khi chủ dự án nói "làm bước 1". Mỗi việc một 
 
 ## Giai đoạn 5: Mở rộng (bước 5)
 
-- [ ] T025 [US5] Từ vựng HSK 2, 3 (rồi 4–6, 7–9) theo cùng quy trình T010–T012
-- [ ] T026 [US5] Luyện nghe HSK: dạng câu hỏi, tranh, giọng `zh-CN`
+- [x] T025 [US5] Từ vựng HSK 2, 3 (rồi 4–6, 7–9) theo cùng quy trình T010–T012
+- [x] T026 [US5] Luyện nghe HSK: dạng câu hỏi, tranh, giọng `zh-CN`
 - [ ] T027 [US5] Bộ thủ tiếng Trung (dùng lại `radicals.js` với dữ liệu giản thể)
 
 ## Thứ tự
