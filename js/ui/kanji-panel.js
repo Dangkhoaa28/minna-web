@@ -6,7 +6,8 @@
   'use strict';
 
   const { escapeHtml: esc } = Minna.core.utils;
-  const KANJI = window.KANJI || {};
+  const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+  const KANJI = isZh ? (window.HANZI_ZH || {}) : (window.KANJI || {});
   const PARTS = window.KANJI_PARTS || {};
   const STROKE_SPEED = 90; // đơn vị chiều dài nét mỗi giây
 
@@ -178,14 +179,35 @@
       const word = this.word;
       if (!word) return this.message('Chưa có thẻ nào.');
       const chars = this.kanjiOf(word);
-      if (!chars.length) return this.message('Từ này không có kanji.');
+      if (!chars.length) return this.message(isZh ? 'Từ này không có chữ Hán.' : 'Từ này không có kanji.');
       if (this.selected >= chars.length) this.selected = 0;
 
       const ch = chars[this.selected];
       const d = KANJI[ch];
       const list = (items) => (items.length ? items.map(esc).join('、') : '—');
       const tabs = chars.map((c, i) => `
-        <button class="btn ${i === this.selected ? 'btn-primary' : 'btn-outline'} jp" data-kanji-index="${i}" aria-pressed="${i === this.selected}" aria-label="Kanji ${esc(c)}">${esc(c)}</button>`).join('');
+        <button class="btn ${i === this.selected ? 'btn-primary' : 'btn-outline'} jp" data-kanji-index="${i}" aria-pressed="${i === this.selected}" aria-label="Chữ ${esc(c)}">${esc(c)}</button>`).join('');
+
+      if (isZh) {
+        this.el.innerHTML = `
+          <h3 class="card-title text-base mb-2">${esc(this.title)}</h3>
+          <div class="ktabs">${tabs}</div>
+          <div class="ksvg">
+            ${strokeSvg(d.p, `Thứ tự nét chữ ${ch}`)}
+            <div>
+              <div class="hv">${esc(d.hv)}</div>
+              <div class="kvi">${esc(d.vi)}</div>
+              <p class="rd"><b>Pinyin</b> <span>${esc(d.py || '—')}</span></p>
+              <p class="rd"><b>Bộ thủ</b> <span>${esc(d.rad || '—')}</span></p>
+              <p class="rd"><b>Số nét</b> ${d.p.length}</p>
+            </div>
+          </div>
+          <div class="mt-3"><button class="btn btn-sm btn-outline" data-action="replay">↻ Xem lại cách viết</button></div>
+          <p class="mt-3 text-sm"><b>${esc(ch)}（${esc(d.hv)}）</b> – ${esc(d.vi)}${d.d ? ` · Cấu tạo: <span class="font-mono">${esc(d.d)}</span>` : ''}</p>
+          <div class="ranim-src mt-2">Thứ tự nét & bộ thủ: MakeMeAHanzi (Arphic / LGPL)</div>`;
+        this.animate();
+        return;
+      }
 
       this.el.innerHTML = `
         <h3 class="card-title text-base mb-2">${esc(this.title)}</h3>

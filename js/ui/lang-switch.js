@@ -12,6 +12,15 @@
       document.title = 'Học tiếng Trung HSK · HSK 1';
       const brand = document.querySelector('header a[href="#today"]');
       if (brand) brand.innerHTML = 'Hán ngữ <span class="text-primary">HSK 1</span>';
+      document.querySelectorAll('nav a[data-view="kanji"]').forEach((a) => {
+        const lbl = a.querySelector('.dock-label');
+        if (lbl) lbl.textContent = 'Chữ Hán';
+        else a.textContent = 'Chữ Hán';
+      });
+      const kHead = document.querySelector('#v-kanji h1');
+      if (kHead) kHead.textContent = 'Chữ Hán HSK 1';
+      const kDesc = document.querySelector('#v-kanji #k-browse > p');
+      if (kDesc) kDesc.textContent = '248 chữ Hán giản thể trong từ vựng HSK 1. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.';
     }
     box.innerHTML = ['ja', 'zh'].map((code) => {
       const pkg = lang.PACKAGES[code];

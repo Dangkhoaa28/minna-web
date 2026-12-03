@@ -7,17 +7,20 @@
   'use strict';
 
   const { byId, escapeHtml: esc } = Minna.core.utils;
-  const { progress, srs, vocab } = Minna.core;
+  const { progress, srs, vocab, lang } = Minna.core;
   const { speak, isSpeakKey } = Minna.ui.components;
   const { Grade } = srs;
-  const KANJI = window.KANJI || {};
+  const isZh = lang && lang.getCode() === 'zh';
+  const KANJI = isZh ? (window.HANZI_ZH || {}) : (window.KANJI || {});
 
-  const LEVELS = [
-    { key: 'n5', lv: 5, name: 'N5' },
-    { key: 'n4', lv: 4, name: 'N4' },
-    { key: 'n3', lv: 3, name: 'N3' },
-    { key: 'n2', lv: 2, name: 'N2' },
-  ];
+  const LEVELS = isZh
+    ? [{ key: 'hsk1', lv: 1, name: 'HSK 1' }]
+    : [
+      { key: 'n5', lv: 5, name: 'N5' },
+      { key: 'n4', lv: 4, name: 'N4' },
+      { key: 'n3', lv: 3, name: 'N3' },
+      { key: 'n2', lv: 2, name: 'N2' },
+    ];
   const REQUEUE_GAP = 3;
   const EXAMPLE_LIMIT = 6;
   const FILTERS = { all: 'Tất cả', new: 'Chưa học', learn: 'Đang học', known: 'Đã thuộc' };
@@ -86,8 +89,10 @@
     if (!selected || !KANJI[selected] || KANJI[selected].lv !== level.lv) selected = shown[0] || chars[0];
     byId('k-grid').innerHTML = shown.length ? shown.map((ch) => {
       const st = statusOf(ch);
-      return `<button class="ktile ktile-${st} ${ch === selected ? 'on' : ''}" data-kanji="${esc(ch)}" aria-pressed="${ch === selected}" title="${esc(KANJI[ch].hv)} – ${esc(KANJI[ch].vi)}">
-        <span class="jp">${esc(ch)}</span><small>${esc(KANJI[ch].hv.split('/')[0])}</small></button>`;
+      const sub = isZh ? (KANJI[ch].py || '').split(',')[0].trim() : KANJI[ch].hv.split('/')[0];
+      const tip = isZh ? `${KANJI[ch].py} · ${KANJI[ch].hv} – ${KANJI[ch].vi}` : `${KANJI[ch].hv} – ${KANJI[ch].vi}`;
+      return `<button class="ktile ktile-${st} ${ch === selected ? 'on' : ''}" data-kanji="${esc(ch)}" aria-pressed="${ch === selected}" title="${esc(tip)}">
+        <span class="jp">${esc(ch)}</span><small>${esc(sub)}</small></button>`;
     }).join('') : '<p class="opacity-70 p-4">Không có chữ nào ở mục này.</p>';
 
     showDetail(selected);
@@ -131,13 +136,13 @@
 
   function renderRun() {
     const ch = run.queue[0];
-    byId('k-rtitle').textContent = `${run.kind === 'review' ? 'Ôn kanji' : 'Học kanji mới'} · ${levelOf().name}`;
+    byId('k-rtitle').textContent = `${run.kind === 'review' ? (isZh ? 'Ôn chữ Hán' : 'Ôn kanji') : (isZh ? 'Học chữ Hán mới' : 'Học kanji mới')} · ${levelOf().name}`;
     byId('k-rcount').textContent = `${run.done}/${run.total}`;
     if (!ch) {
       byId('k-stage').innerHTML = `<div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center">
         <div class="text-5xl">🎉</div><h2 class="card-title">Xong ${run.total} chữ!</h2>
         <p class="opacity-70">Các chữ đã vào lịch ôn. Hẹn gặp lại ở lần ôn tới.</p>
-        <button class="btn btn-primary" data-act="exit">Về danh sách kanji</button></div></div>`;
+        <button class="btn btn-primary" data-act="exit">Về danh sách ${isZh ? 'chữ Hán' : 'kanji'}</button></div></div>`;
       byId('k-btns').innerHTML = '';
       byId('k-rkp').hidden = true;
       return;
@@ -146,8 +151,8 @@
     byId('k-stage').innerHTML = `<div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center">
       <div class="jp kbig">${esc(ch)}</div>
       ${run.flipped
-        ? `<div class="text-2xl font-bold text-primary">${esc(d.hv)}</div><div class="text-lg">${esc(d.vi)}</div>`
-        : `<p class="opacity-70">${run.newSet.has(ch) && !run.failed.has(ch) ? 'Chữ mới: lật thẻ để xem cách nhớ.' : 'Bạn nhớ âm Hán Việt và nghĩa của chữ này không?'}</p>`}
+        ? `<div class="text-2xl font-bold text-primary">${esc(d.hv)}</div>${isZh && d.py ? `<div class="text-base opacity-80">${esc(d.py)}</div>` : ''}<div class="text-lg">${esc(d.vi)}</div>`
+        : `<p class="opacity-70">${run.newSet.has(ch) && !run.failed.has(ch) ? 'Chữ mới: lật thẻ để xem cách nhớ.' : (isZh ? 'Bạn nhớ pinyin, âm Hán Việt và nghĩa của chữ này không?' : 'Bạn nhớ âm Hán Việt và nghĩa của chữ này không?')}</p>`}
     </div></div>`;
     byId('k-btns').innerHTML = run.flipped
       ? `<div class="mt-3">${Minna.ui.components.gradeButtons(progress.cardOf(progress.kanjiId(ch)), { failed: run.failed.has(ch) })}</div>`
