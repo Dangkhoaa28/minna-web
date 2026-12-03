@@ -5,9 +5,10 @@
 (function (Minna) {
   'use strict';
 
-  const { storage, utils, srs, vocab } = Minna.core;
+  const { storage, utils, srs, vocab, lang } = Minna.core;
 
-  const STORAGE_KEY = 'mnn-app';
+  const LANG_CODE = lang ? lang.getCode() : 'ja';
+  const STORAGE_KEY = (lang && lang.current().storageKey) || 'mnn-app';
   const LEGACY_KNOWN_KEY = 'mnn-known';
   const LEGACY_SELECTION_KEY = 'mnn-sel';
   const SCHEMA_VERSION = 2; // 2: từ N3/N2 xếp lại theo độ phổ biến (mã từ đổi)
@@ -77,6 +78,7 @@
   function migrateShape(saved) {
     if (!saved) {
       const state = emptyState();
+      if (LANG_CODE !== 'ja') return state;
       const today = utils.todayKey();
       for (const id of storage.read(LEGACY_KNOWN_KEY, [])) {
         if (!vocab.byId[id]) continue;
@@ -458,15 +460,20 @@
     persist();
   }
 
+  function flush() {
+    storage.write(STORAGE_KEY, state);
+  }
+
   Minna.core.progress = {
     Status,
+    STORAGE_KEY,
     get config() { return state.config; },
     statusOf, cardOf, countByStatus, dueIds, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
     logOn, bestStreak, hardestWords, averageNewPerDay,
     grade, markKnown, recordQuizAnswer, updateConfig, toggleLesson,
     grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen,
     kanjiId, isKanjiId, kanjiDue, kanjiNewLeftToday, radicalId, dueAmong, radicalNewLeftToday,
-    exportJson, importJson, snapshot, mergeState, resetProgress,
+    exportJson, importJson, snapshot, mergeState, resetProgress, flush, emptyState, migrate, merge,
     onChange: (fn) => listeners.add(fn),
   };
 })(window.Minna);
