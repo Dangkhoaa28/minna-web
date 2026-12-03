@@ -8,6 +8,11 @@
     const box = document.getElementById('lang-switch');
     if (!box || !lang) return;
     const current = lang.getCode();
+    if (current === 'zh') {
+      document.title = 'Học tiếng Trung HSK · HSK 1';
+      const brand = document.querySelector('header a[href="#today"]');
+      if (brand) brand.innerHTML = 'Hán ngữ <span class="text-primary">HSK 1</span>';
+    }
     box.innerHTML = ['ja', 'zh'].map((code) => {
       const pkg = lang.PACKAGES[code];
       const active = code === current;
