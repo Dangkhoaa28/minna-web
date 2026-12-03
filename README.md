@@ -215,13 +215,13 @@ Hình tự vẽ cũ (`data/pictures.js`, `data/strokeart.js`) không còn đư�
 
 Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang chế độ tiếng Trung (chữ giản thể). Tiến độ tiếng Trung lưu riêng ở khoá `mnn-app-zh` (gồm cả `state.writing` lưu kết quả luyện viết và trường `zh` trên Supabase), không làm ảnh hưởng tiến độ tiếng Nhật.
 
+- **Menu 6 mục gọn nhẹ**: **Hôm nay · Học · Ôn tập · Chữ Hán · Ngữ pháp & Nghe · Thống kê** (các đường dẫn cũ `#quiz`, `#cards`, `#radicals`, `#listen` tự đổi hướng sang trang/tab tương ứng).
+- **Trang Học có lộ trình (`js/core/learnflow.js`, `js/views/learn.js`)**: chọn cấp/bài 1 dòng, thanh tiến độ bài và nút **Học tiếp** theo từng nhóm nhỏ (mặc định 5 từ): **Làm quen** (bấm vào từng chữ Hán để xem chi tiết tại chỗ) → **Viết chữ mới** → **Kiểm tra nhanh** (chọn nghĩa / chọn chữ / gõ pinyin) → tự động chấm FSRS lần đầu và thêm chữ Hán mới vào hàng ôn chung. Phía dưới có khu **Luyện thêm** (Lật thẻ, Kiểm tra, Danh sách từ).
 - **Từ vựng (`data/vocab-zh-hsk1.js` … `hsk7-9.js`)**: đủ **11.000 từ HSK 1–9** theo đại cương HSK 3.0 bản 2025 (HSK 1: 300, HSK 2: 200, HSK 3: 500, HSK 4: 1.000, HSK 5: 1.600, HSK 6: 1.800, HSK 7–9: 5.600).
 - **Kiểm tra gõ pinyin (`js/core/pinyin.js`)**: chấp nhận cả pinyin có dấu (`nǐhǎo`), số thanh (`ni3hao3`) và không dấu (`nihao`).
 - **Pinyin trên chữ (`vendor/pinyin-pro.js`)**: tự động hiện pinyin nhỏ phía trên từng chữ Hán trong câu ví dụ Ngữ pháp và Luyện nghe (tắt/bật bằng công tắc "Hiện pinyin").
-- **Chữ Hán & luyện viết (`data/hanzi-zh.js`, `vendor/hanzi-writer.min.js`)**: 655 chữ Hán giản thể trong HSK 1–3 kèm pinyin, âm Hán Việt, bộ thủ, câu **💡 Cách nhớ** (tượng hình / hội ý / hình thanh), **▶ Xem nét** và **✍ Luyện viết** chấm từng nét bằng chuột hoặc ngón tay.
-- **Bộ thủ tiếng Trung (`data/radicals-zh.js`)**: 214 bộ thủ Khang Hy kèm biến thể giản thể (`讠`, `钅`, `饣`, `纟`, `见`, `贝`, `车`, `门`, `马`, `鱼`, `鸟`…) và danh sách chữ HSK chứa bộ.
-- **Ngữ pháp (`data/grammar-zh.js`)**: các điểm ngữ pháp HSK 3.0 cấp 1–3 chia theo bài (15+15+20 bài), giải thích tiếng Việt, ví dụ tự viết có pinyin trên chữ và kiểm tra nhanh.
-- **Luyện nghe (`data/listening-zh.js`)**: đọc bằng giọng `zh-CN` của trình duyệt; gồm Phần 1 (nghe câu chọn tranh) và Phần 2 (nghe hội thoại chọn đáp án).
+- **Chữ Hán & Bộ thủ (`data/hanzi-zh.js`, `data/radicals-zh.js`, `vendor/hanzi-writer.min.js`)**: 2 tab **Chữ** (655 chữ Hán HSK 1–3, lọc trạng thái, tìm theo chữ/pinyin/Hán Việt, **💡 Cách nhớ**, **▶ Xem nét**, **✍ Luyện viết** trên lưới 田) và **Bộ thủ** (214 bộ thủ Khang Hy kèm biến thể giản thể).
+- **Ngữ pháp & Nghe (`data/grammar-zh.js`, `data/listening-zh.js`)**: gộp thành 2 tab **Ngữ pháp** (HSK 1–3, tự mở bài đang học) và **Nghe** (giọng `zh-CN`: nghe câu chọn tranh & nghe hội thoại).
 - **Nguồn dữ liệu & giấy phép**:
   - Danh sách từ HSK 1–9 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
   - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT); từ thiếu điền tay hoặc ghép từ MakeMeAHanzi.
