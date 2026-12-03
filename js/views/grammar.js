@@ -26,8 +26,43 @@
 
   /* ---------- danh sách ---------- */
 
-  function render() {
+  function render(param = '') {
+    const gTabs = byId('g-tabs');
+    const lHost = byId('g-listen-host');
+    const liInner = byId('li-inner');
+    const vListen = byId('v-listen');
+    if (isZh && gTabs) {
+      gTabs.hidden = false;
+      const onListen = param === 'listen';
+      gTabs.querySelectorAll('[data-gtab]').forEach((t) => {
+        const on = (t.dataset.gtab === 'listen') === onListen;
+        t.classList.toggle('tab-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      if (onListen && lHost && liInner) {
+        byId('g-browse').hidden = true;
+        byId('g-run').hidden = true;
+        lHost.hidden = false;
+        if (liInner.parentElement !== lHost) lHost.appendChild(liInner);
+        Minna.views.listen.render();
+        return;
+      }
+      if (lHost) lHost.hidden = true;
+      if (liInner && vListen && liInner.parentElement !== vListen) vListen.appendChild(liInner);
+      byId('g-browse').hidden = !!quiz;
+    }
     if (quiz) return;
+    if (isZh && Minna.core.learnflow && !param) {
+      const cur = Minna.core.learnflow.currentLesson();
+      if (cur && cur < 4000) {
+        const lv = Math.floor(cur / 1000);
+        const num = cur % 1000;
+        const gKey = `hsk${lv}-${num}`;
+        if (grammar.byGroup[gKey] && !progress.config._gramManual) {
+          progress.updateConfig({ grammarSet: `hsk${lv}`, grammarGroup: gKey });
+        }
+      }
+    }
     const group = currentGroup();
     const set = group.set;
 

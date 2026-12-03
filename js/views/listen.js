@@ -235,7 +235,7 @@
       return `<button class="btn btn-xs btn-square ${cls}" data-one="${i}" title="Câu ${i + 1}${r ? ` · đúng ${r.c}/${r.n} lần` : ' · chưa làm'}">${i + 1}</button>`;
     }).join('');
     const keys = isZh ? ['p1', 'p2'] : ['m3', 'm4'];
-    byId('v-listen').innerHTML = `
+    byId('li-inner').innerHTML = `
       <h1 class="text-2xl font-bold mb-1">${isZh ? 'Luyện nghe HSK 1–3' : 'Luyện nghe JLPT N5'}</h1>
       <p class="opacity-70 mb-3">${isZh ? 'Luyện nghe câu chọn tranh và hội thoại ngắn theo từ vựng HSK 1–3, đọc bằng giọng zh-CN.' : 'Luyện 2 mondai cuối của phần nghe N5. Câu hỏi soạn theo đúng dạng đề, đọc bằng giọng máy.'}</p>
       <div class="mb-3" id="l-voice">${voiceHtml()}</div>
@@ -295,7 +295,7 @@
     const total = run.items.length;
     const showText = !!progress.config.listenText;
     const m = MONDAI[item.mondai];
-    byId('v-listen').innerHTML = `
+    byId('li-inner').innerHTML = `
       <div class="max-w-2xl mx-auto">
         <div class="flex items-center gap-3 mb-3">
           <progress class="progress progress-primary flex-1" value="${run.index}" max="${total}"></progress>
@@ -351,7 +351,7 @@
         </ol>
         <p class="text-sm"><span class="badge badge-ghost badge-sm mr-1">Giải thích</span>${esc(item.note)}</p>
       </div></div>`;
-    document.querySelector('#v-listen [data-action="next"]').hidden = false;
+    document.querySelector('#li-inner [data-action="next"]').hidden = false;
   }
 
   function next() {
@@ -367,7 +367,7 @@
     const ok = run.items.filter((q) => q.picked === q.order.indexOf(0)).length;
     const wrong = run.items.filter((q) => q.picked !== null && q.picked !== q.order.indexOf(0));
     const m = MONDAI[run.mode];
-    byId('v-listen').innerHTML = `
+    byId('li-inner').innerHTML = `
       <div class="max-w-2xl mx-auto">
         <div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center">
           <h2 class="card-title">${m.name} · Kết quả</h2>
@@ -403,7 +403,7 @@
     }
     window.addEventListener('hashchange', () => { if (location.hash !== '#listen') stop(); });
 
-    const root = byId('v-listen');
+    const root = byId('li-inner');
     root.addEventListener('click', (e) => {
       const t = e.target.closest('button');
       if (!t) return;
