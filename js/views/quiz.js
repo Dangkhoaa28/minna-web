@@ -100,6 +100,13 @@
     renderQuestion();
   }
 
+  /** Kiểm tra ngay một nhóm từ (ví dụ các từ vừa học xong), kiểu chọn nghĩa. */
+  function startWith(ids) {
+    if (!ids.length) return;
+    start(shuffle(ids.slice()), 'choice');
+    Minna.router.go('quiz');
+  }
+
   /* ---------- làm bài ---------- */
 
   function renderQuestion() {
@@ -297,5 +304,5 @@
     });
   }
 
-  Minna.views.quiz = { init, render, onKey };
+  Minna.views.quiz = { init, render, onKey, startWith };
 })(window.Minna);

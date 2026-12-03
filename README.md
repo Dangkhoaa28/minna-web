@@ -112,7 +112,7 @@ Trang **Luyện nghe** (`#listen`) luyện 2 mondai cuối phần nghe N5: Monda
 ## Từ vựng N3
 
 Ngoài 50 bài Minna (bài 1–24 và 25–50), có thêm 40 phần từ vựng N3 (mỗi phần 50 từ, phần cuối 73 từ, xếp theo độ phổ biến: từ hay gặp học trước).
-Ô chọn bài ở Học mới, Kiểm tra và Flashcard chia theo tab cấp độ: N5 (Minna 1–24), N4 (Minna 25–50), N3 và N2. Mỗi tab có nút chọn hoặc bỏ chọn cả cấp; số trên tab là số bài đang chọn ở cấp đó. Từ N3 và N2 được ôn tập giống hệt các bài Minna.
+Ô chọn bài ở trang Học & kiểm tra (hai tab Học từ mới và Kiểm tra) và Flashcard chia theo tab cấp độ: N5 (Minna 1–24), N4 (Minna 25–50), N3 và N2. Mỗi tab có nút chọn hoặc bỏ chọn cả cấp; số trên tab là số bài đang chọn ở cấp đó. Từ N3 và N2 được ôn tập giống hệt các bài Minna.
 
 Từ vựng N2 có 33 phần (`data/vocab-n2.js`, cùng nguồn danh sách và cùng cách dịch như N3).
 
