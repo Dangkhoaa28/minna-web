@@ -29,9 +29,9 @@ Mỗi việc một commit nhỏ tiếng Việt. KHÔNG push. Chỉ implement khi
 
 ## Giai đoạn 4: Hàng ôn chung (US3)
 
-- [ ] T015 [US3] `js/core/progress.js`: hàng đến hạn zh = từ + `k:`, lọc `r:`, bỏ chỉ tiêu chữ/bộ thủ riêng ở zh
-- [ ] T016 [US3] `js/views/session.js`, `js/views/review.js`: hiển thị thẻ chữ (mặt sau: pinyin · Hán Việt · nghĩa · Cách nhớ)
-- [ ] T017 [US3] `js/views/today.js`, `js/views/stats.js`: một nút Bắt đầu hôm nay; Chữ của ngày theo bài đang học; bỏ số liệu bộ thủ mới ở zh
+- [x] T015 [US3] `js/core/progress.js`: hàng đến hạn zh = từ + `k:`, lọc `r:`, bỏ chỉ tiêu chữ/bộ thủ riêng ở zh
+- [x] T016 [US3] `js/views/session.js`, `js/views/review.js`: hiển thị thẻ chữ (mặt sau: pinyin · Hán Việt · nghĩa · Cách nhớ)
+- [x] T017 [US3] `js/views/today.js`, `js/views/stats.js`: một nút Bắt đầu hôm nay; Chữ của ngày theo bài đang học; bỏ số liệu bộ thủ mới ở zh
 
 ## Giai đoạn 5: Chữ Hán + Bộ thủ, Ngữ pháp + Nghe (US4, US5)
 

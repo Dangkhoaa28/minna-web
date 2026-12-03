@@ -655,4 +655,28 @@ test('router: zh có 6 mục menu và đổi hướng đường dẫn cũ; ja gi
   assert.deepStrictEqual({ ...jaMinna.router.resolve('#listen') }, { name: 'listen', param: '' });
 });
 
+test('progress.dueIds/schedule ở zh gộp từ + k:, lọc bỏ r: nhưng vẫn giữ dữ liệu r:', () => {
+  const saved = {
+    v: 4,
+    cards: {
+      '1001:0:nǐ': { iv: 1, due: '2020-01-01', t: 10 },
+      'k:你': { iv: 1, due: '2020-01-01', t: 20 },
+      'r:9': { iv: 1, due: '2020-01-01', t: 30 },
+    },
+    log: {},
+    grammar: {},
+    listen: {},
+    writing: {},
+    config: { updatedAt: 1 },
+  };
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(saved) });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
+  const { progress } = Minna.core;
+  const due = progress.dueIds();
+  assert.ok(due.includes('1001:0:nǐ'));
+  assert.ok(due.includes('k:你'));
+  assert.ok(!due.includes('r:9'));
+  assert.ok(progress.cardOf('r:9'), 'Thẻ bộ thủ cũ vẫn được giữ');
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
