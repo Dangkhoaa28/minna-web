@@ -46,9 +46,9 @@ Mỗi việc một commit nhỏ tiếng Việt. KHÔNG push. Chỉ implement khi
 
 ## Giai đoạn 7: Hoàn thiện
 
-- [ ] T023 README: mục tiếng Trung theo bố cục mới
-- [ ] T024 Chạy `node tests/core.test.js` (qua hết); mở `index.html` kiểm tra cả `ja` và `zh`, trên máy tính và điện thoại; kiểm tra SC-001 (2 lần bấm)
-- [ ] T025 Báo cáo cho chủ dự án: đã xong gì, ảnh hoặc mô tả, việc còn lại. KHÔNG push
+- [x] T023 README: mục tiếng Trung theo bố cục mới
+- [x] T024 Chạy `node tests/core.test.js` (qua hết); mở `index.html` kiểm tra cả `ja` và `zh`, trên máy tính và điện thoại; kiểm tra SC-001 (2 lần bấm)
+- [x] T025 Báo cáo cho chủ dự án: đã xong gì, ảnh hoặc mô tả, việc còn lại. KHÔNG push
 
 ## Thứ tự
 
