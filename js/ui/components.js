@@ -237,8 +237,29 @@
     return (e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey;
   }
 
-  /** Đọc từ bằng giọng của trình duyệt theo ngôn ngữ đang chọn. */
-  function speak(word) {
+  let currentAudio = null;
+
+  /** Trả về đường dẫn mp3 người thật cho từ/chữ tiếng Trung nếu có trong AUDIO_ZH, ngược lại trả null. */
+  function resolveAudioSrc(word) {
+    const { lang, pinyin } = Minna.core;
+    if (!word || !lang || lang.getCode() !== 'zh' || !window.AUDIO_ZH) return null;
+    const text = String(word.kanji || word.reading || '').replace(/\[[^\]]*\]|[～－]/g, '').trim();
+    if (!text) return null;
+    const A = window.AUDIO_ZH;
+    if (A.words && A.words[text]) return encodeURI(`audio/zh/hsk/cmn-${text}.mp3`);
+    if ([...text].length === 1 && A.syllables && pinyin) {
+      const py = String(word.reading || (window.HANZI_ZH && window.HANZI_ZH[text] && window.HANZI_ZH[text].py) || '')
+        .split(/[,/]/)[0].trim();
+      if (py) {
+        const parsed = pinyin.parse(py);
+        const key = parsed.base ? `${parsed.base}${parsed.tones[0] || 5}` : '';
+        if (key && A.syllables[key]) return encodeURI(`audio/zh/syllabs/cmn-${key}.mp3`);
+      }
+    }
+    return null;
+  }
+
+  function speakTts(word) {
     if (!word || !('speechSynthesis' in window)) return;
     const { lang } = Minna.core;
     const speechLang = (lang && lang.current().speechLang) || 'ja-JP';
@@ -258,5 +279,27 @@
     }
   }
 
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, isSpeakKey };
+  /** Đọc từ: ở zh ưu tiên mp3 người thật (nếu có), không có thì dùng giọng trình duyệt. */
+  function speak(word) {
+    if (!word) return;
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.currentTime = 0; } catch {}
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { speechSynthesis.cancel(); } catch {}
+    }
+    const src = resolveAudioSrc(word);
+    if (src && typeof Audio !== 'undefined') {
+      try {
+        currentAudio = new Audio(src);
+        const p = currentAudio.play();
+        if (p && p.catch) p.catch(() => speakTts(word));
+        return;
+      } catch {}
+    }
+    speakTts(word);
+  }
+
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, isSpeakKey };
 })(window.Minna);
