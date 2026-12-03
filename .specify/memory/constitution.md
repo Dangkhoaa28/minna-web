@@ -1,50 +1,36 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Hiến pháp dự án minna-web
 
-## Core Principles
+## Nguyên tắc cốt lõi
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Chạy được không cần cài đặt
+Web phải mở được bằng cách nhấp đúp `index.html` (giao thức `file://`) và chạy trên GitHub Pages.
+Không dùng ES module, không bước build, không server. Thư viện ngoài chép vào `vendor/` kèm file LICENSE.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Không làm mất tiến độ người học
+Tiến độ (localStorage `mnn-app` và bảng Supabase `study_progress`) là dữ liệu quý nhất.
+Mọi thay đổi định dạng phải có bước chuyển dữ liệu cũ, tăng `SCHEMA_VERSION`, và có test cho việc chuyển đó.
+Id thẻ gắn với vị trí từ trong bài: chỉ thêm từ ở cuối bài, không chèn hay đổi thứ tự.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Lõi tách khỏi giao diện
+`js/core/` không đụng DOM và phải có test trong `tests/core.test.js` (`node tests/core.test.js`).
+Mỗi trang là một file trong `js/views/` với giao diện `{ init, render, onKey? }`.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Dữ liệu là file tĩnh, nguồn rõ ràng
+Dữ liệu học nằm trong `data/*.js` dạng `window.X = ...`. Ghi nguồn và giấy phép trong README.
+Không chép nguyên nội dung sách có bản quyền; chỉ dùng danh sách từ công khai và tự soạn ví dụ.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Đơn giản, tiếng Việt dễ hiểu
+Người dùng chính là người Việt không chuyên kỹ thuật. Chữ trên giao diện, README và commit viết bằng tiếng Việt đơn giản.
+Chỉ thêm độ phức tạp khi có lý do rõ ràng.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Quy trình
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Commit nhỏ, mỗi commit một ý, tiền tố `feat:`, `fix:`, `style:`, `docs:`, `chore:`, `test:` và mô tả tiếng Việt.
+- Chạy `node tests/core.test.js` trước khi commit thay đổi ở `js/core/`.
+- Tính năng lớn đi theo Spec Kit: spec → plan → tasks trong `specs/`, rồi mới viết code khi chủ dự án đồng ý.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Quản trị
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Hiến pháp này đứng trên các thói quen khác của dự án. Sửa đổi phải ghi lại ở đây và tăng phiên bản.
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
-
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
