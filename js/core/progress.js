@@ -11,7 +11,7 @@
   const STORAGE_KEY = (lang && lang.current().storageKey) || 'mnn-app';
   const LEGACY_KNOWN_KEY = 'mnn-known';
   const LEGACY_SELECTION_KEY = 'mnn-sel';
-  const SCHEMA_VERSION = 5; // 5: thêm zhAutoChars (mặc định false: chỉ thêm chữ Hán vào ôn tập khi bật)
+  const SCHEMA_VERSION = 6; // 6: chuyển id từ HSK 4-6 theo VOCAB_ZH_ID_MAP khi chia lại bài theo chủ đề
 
   /** Trạng thái của một từ. */
   const Status = Object.freeze({ NEW: 'new', LEARNING: 'learn', KNOWN: 'known' });
@@ -78,10 +78,24 @@
     return { ...state, v: SCHEMA_VERSION, cards, config };
   }
 
+  /** Chuyển id thẻ từ HSK 4-6 khi chia lại bài theo chủ đề (theo window.VOCAB_ZH_ID_MAP). */
+  function remapVocabZh(state) {
+    const map = window.VOCAB_ZH_ID_MAP || {};
+    const cards = {};
+    for (const id in state.cards) {
+      const card = state.cards[id];
+      const next = map[id] || id;
+      if (!cards[next] || (card.t || 0) > (cards[next].t || 0)) cards[next] = card;
+    }
+    return { ...state, v: SCHEMA_VERSION, cards };
+  }
+
   /** Chuyển dữ liệu từ các phiên bản cũ sang cấu trúc hiện tại. */
   function migrate(saved) {
-    const state = migrateShape(saved);
-    return saved && (saved.v || 0) < 2 ? remapVocabV1(state) : state;
+    let state = migrateShape(saved);
+    if (saved && (saved.v || 0) < 2) state = remapVocabV1(state);
+    if (LANG_CODE === 'zh' && saved && (saved.v || 0) < 6) state = remapVocabZh(state);
+    return state;
   }
 
   function migrateShape(saved) {
