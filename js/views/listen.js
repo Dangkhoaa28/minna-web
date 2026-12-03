@@ -5,7 +5,7 @@
 (function (Minna) {
   'use strict';
 
-  const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
+  const { byId, shuffle, escapeHtml: esc, pinyinRuby } = Minna.core.utils;
   const { progress, lang } = Minna.core;
   const { sceneSvg } = Minna.ui.listenScenes;
 
@@ -57,7 +57,7 @@
   /* ---------- dữ liệu ---------- */
 
   const RUBY = /([0-9０-９々一-鿿]+)\{([^}]+)\}/g;
-  const ruby = (t) => (isZh ? esc(t) : esc(t).replace(RUBY, '<ruby>$1<rt>$2</rt></ruby>'));
+  const ruby = (t) => (isZh ? pinyinRuby(t) : esc(t).replace(RUBY, '<ruby>$1<rt>$2</rt></ruby>'));
   const plain = (t) => (isZh ? t : t.replace(RUBY, '$1'));
   const spoken = (t) => (isZh ? t : t.replace(RUBY, '$2').replace(/➡/g, ''));
 

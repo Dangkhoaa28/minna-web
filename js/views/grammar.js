@@ -2,7 +2,7 @@
 (function (Minna) {
   'use strict';
 
-  const { furigana, byId, shuffle, escapeHtml: esc } = Minna.core.utils;
+  const { furigana, pinyinRuby, byId, shuffle, escapeHtml: esc } = Minna.core.utils;
   const { progress, grammar, lang } = Minna.core;
   const { speak } = Minna.ui.components;
   const isZh = lang && lang.getCode() === 'zh';
@@ -19,8 +19,7 @@
 
   function exampleBodyHtml(ex) {
     if (isZh && ex.length >= 3) {
-      const showPy = progress.config.furigana !== false;
-      return `<div class="jp text-lg">${esc(ex[0])}</div>${showPy ? `<div class="text-sm text-primary/80">${esc(ex[1])}</div>` : ''}<div class="opacity-70 text-sm">${esc(ex[2])}</div>`;
+      return `<div class="jp text-lg furi">${pinyinRuby(ex[0])}</div><div class="opacity-70 text-sm">${esc(ex[2])}</div>`;
     }
     return `<div class="jp text-lg furi">${furigana(ex[0])}</div><div class="opacity-70 text-sm">${esc(ex[1])}</div>`;
   }
