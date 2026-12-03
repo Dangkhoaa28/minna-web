@@ -219,19 +219,16 @@
     if (g.step === 'intro') {
       const w = g.chunk[g.idx];
       const wordHtml = Minna.ui.components.clickableHanzi ? Minna.ui.components.clickableHanzi(w) : esc(w.kanji || w.reading);
-      byId('s-stage').innerHTML = `${stepsHtml}
-        <div class="card bg-base-100 shadow-md">
-          <div class="card-body items-center text-center py-8">
-            <span class="badge badge-ghost mb-2">Làm quen · ${g.idx + 1}/${g.chunk.length}</span>
-            <div class="big jp">${wordHtml}</div>
-            <div class="text-xl text-primary font-semibold mt-1">${esc(w.reading)}</div>
-            <div class="text-lg mt-2">${esc(w.meaning)}</div>
-            <div class="flex gap-2 mt-4">
-              <button type="button" class="btn btn-sm btn-outline" data-g="say">🔊 Nghe</button>
-              <button type="button" class="btn btn-sm btn-outline" data-g="show-char">Xem chữ</button>
-            </div>
+      byId('s-stage').innerHTML = `<div class="guided-stage">${stepsHtml}
+        <div class="card bg-base-100 shadow-md guided-card">
+          <div class="card-body text-center">
+            <span class="badge badge-ghost">Làm quen · ${g.idx + 1}/${g.chunk.length}</span>
+            <div class="jp guided-word">${wordHtml}</div>
+            <div class="guided-pinyin">${esc(w.reading)}</div>
+            <div class="guided-meaning">${esc(w.meaning)}</div>
+            <button type="button" class="btn btn-sm btn-outline mt-1" data-g="say">🔊 Nghe</button>
           </div>
-        </div>`;
+        </div></div>`;
       byId('s-btns').innerHTML = `<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-intro">${g.idx + 1 < g.chunk.length ? 'Tiếp →' : 'Sang bước tiếp →'}</button>`;
       kanjiPanel.show(w);
       return;
@@ -240,16 +237,16 @@
     if (g.step === 'write') {
       const ch = g.chars[g.charIdx];
       const d = (window.HANZI_ZH && window.HANZI_ZH[ch]) || {};
-      byId('s-stage').innerHTML = `${stepsHtml}
-        <div class="card bg-base-100 shadow-md">
-          <div class="card-body items-center text-center">
-            <span class="badge badge-ghost mb-1">Viết chữ mới · ${g.charIdx + 1}/${g.chars.length}</span>
+      byId('s-stage').innerHTML = `<div class="guided-stage">${stepsHtml}
+        <div class="card bg-base-100 shadow-md guided-card">
+          <div class="card-body text-center">
+            <span class="badge badge-ghost">Viết chữ mới · ${g.charIdx + 1}/${g.chars.length}</span>
             <div class="text-lg font-bold">${esc(ch)} <span class="text-primary">${esc(d.py || '')}</span> · ${esc(d.hv || '')}</div>
-            <div class="text-sm opacity-75 mb-2">${esc(d.vi || '')}</div>
+            <div class="text-sm opacity-75">${esc(d.vi || '')}</div>
             <div class="hw-quiz-box" id="g-hw-box"></div>
-            <div class="text-sm mt-2" id="g-hw-msg">Viết từng nét vào ô trên (sai 3 lần sẽ gợi ý).</div>
+            <div class="text-sm" id="g-hw-msg">Viết từng nét vào ô trên (sai 3 lần sẽ gợi ý).</div>
           </div>
-        </div>`;
+        </div></div>`;
       byId('s-btns').innerHTML = '<button type="button" class="btn btn-ghost btn-block mt-3" data-g="skip-write">Bỏ qua bước viết →</button>';
       kanjiPanel.show(null);
       const hw = Minna.ui.hanziWriter;
@@ -271,10 +268,10 @@
     const w = q.word;
     const ans = g.answered;
     const promptHtml = q.qType === 'choice'
-      ? `<div class="big jp">${esc(w.kanji || w.reading)}</div>${w.kanji ? `<div class="kana jp">${esc(w.reading)}</div>` : ''}<span class="badge badge-ghost mt-2">Chọn nghĩa đúng</span>`
+      ? `<div class="jp guided-word">${esc(w.kanji || w.reading)}</div>${w.kanji ? `<div class="guided-pinyin">${esc(w.reading)}</div>` : ''}<span class="badge badge-ghost">Chọn nghĩa đúng</span>`
       : q.qType === 'reverse'
-        ? `<div class="text-2xl font-bold">${esc(w.meaning)}</div><span class="badge badge-ghost mt-2">Chọn từ tiếng Trung đúng</span>`
-        : `<div class="big jp">${esc(w.kanji)}</div><div class="text-lg mt-1">${esc(w.meaning)}</div><span class="badge badge-ghost mt-2">Gõ pinyin</span>`;
+        ? `<div class="guided-meaning font-bold">${esc(w.meaning)}</div><span class="badge badge-ghost">Chọn từ tiếng Trung đúng</span>`
+        : `<div class="jp guided-word">${esc(w.kanji)}</div><div class="guided-meaning">${esc(w.meaning)}</div><span class="badge badge-ghost">Gõ pinyin</span>`;
 
     let bodyHtml = '';
     if (q.qType === 'type') {
@@ -297,12 +294,12 @@
 
     const fbHtml = ans ? `<div class="alert ${ans.ok ? 'alert-success' : 'alert-error'} mt-3"><span>${ans.ok ? 'Chính xác!' : `Chưa đúng. Đáp án: ${esc(q.qType === 'choice' ? w.meaning : `${w.kanji} (${w.reading})`)}`}</span></div>` : '';
 
-    byId('s-stage').innerHTML = `${stepsHtml}
-      <div class="card bg-base-100 shadow-md">
-        <div class="card-body items-center text-center py-6">${promptHtml}</div>
+    byId('s-stage').innerHTML = `<div class="guided-stage">${stepsHtml}
+      <div class="card bg-base-100 shadow-md guided-card">
+        <div class="card-body text-center">${promptHtml}</div>
       </div>
       ${bodyHtml}
-      ${fbHtml}`;
+      ${fbHtml}</div>`;
     byId('s-btns').innerHTML = ans ? '<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-quiz">Tiếp (Enter) →</button>' : '';
     kanjiPanel.show(null);
     if (q.qType === 'type' && !ans) {
@@ -564,7 +561,6 @@
       if (session && session.kind === 'guided') {
         const g = session.guided;
         if (e.target.closest('[data-g="say"]')) speak(g.chunk[g.idx]);
-        else if (e.target.closest('[data-g="show-char"]')) kanjiPanel.show(g.chunk[g.idx]);
         const optBtn = e.target.closest('[data-gopt]');
         if (optBtn) answerGuidedQuiz(g.quizQueue[0].data.options[Number(optBtn.dataset.gopt)]);
         return;

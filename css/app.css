@@ -501,6 +501,19 @@ body {
 }
 .hanzi-char-btn:hover { color: var(--color-primary); border-bottom-color: var(--color-primary); }
 #v-session.on { overscroll-behavior: contain; }
+@media (min-width: 1024px) {
+  #v-session .layout-with-panel { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}
+.guided-stage { max-width: 720px; margin-inline: auto; }
+.guided-card { min-height: 320px; }
+.guided-card .card-body { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.75rem; }
+.guided-word { font-size: 5rem; line-height: 1.15; font-weight: 700; }
+.guided-pinyin { font-size: 1.75rem; font-weight: 600; color: var(--color-primary); }
+.guided-meaning { font-size: 1.375rem; }
+@media (max-width: 640px) {
+  .guided-word { font-size: 3.75rem; }
+  .guided-card { min-height: 260px; }
+}
 @media (max-width: 640px) {
   .lz-topbar .select { font-size: .875rem; }
 }
