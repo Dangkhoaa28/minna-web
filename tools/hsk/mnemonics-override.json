@@ -612,7 +612,21 @@
   "帮": {
     "vi": "giúp đỡ",
     "e": "hinh-thanh",
-    "s": "Bộ 巾 (khăn/che chở) + 邦 (bāng) gợi âm đọc “bāng”."
+    "s": "Dùng tấm khăn (巾) giúp đỡ láng giềng (邦) → giúp đỡ.",
+    "sa": "Âm: 邦 bāng → 帮 bāng",
+    "parts": [
+      {
+        "c": "邦",
+        "vi": "nước",
+        "role": "am",
+        "py": "bāng"
+      },
+      {
+        "c": "巾",
+        "vi": "khăn",
+        "role": "nghia"
+      }
+    ]
   },
   "常": {
     "vi": "thường xuyên, bình thường",
@@ -687,7 +701,7 @@
   "懂": {
     "vi": "hiểu",
     "e": "hinh-thanh",
-    "s": "Bộ 忄 (tâm/lòng) thấu hiểu + 董 (dǒng) gợi âm đọc “dǒng”."
+    "s": "Bộ 忄 (tâm/lòng) thấu hiểu."
   },
   "我": {
     "vi": "tôi, ta",
@@ -722,7 +736,7 @@
   "放": {
     "vi": "đặt, để; thả",
     "e": "hinh-thanh",
-    "s": "Bộ 攵 (tay gõ/đẩy) + 方 (fāng) gợi âm đọc “fàng”."
+    "s": "Bộ 攵 (tay gõ/đẩy)."
   },
   "文": {
     "vi": "chữ viết, văn",
@@ -921,7 +935,7 @@
   "洗": {
     "vi": "rửa, giặt",
     "e": "hinh-thanh",
-    "s": "Bộ 氵 (nước) rửa sạch + 先 (xiān, âm gần) gợi âm đọc “xǐ”."
+    "s": "Bộ 氵 (nước) rửa sạch."
   },
   "漂": {
     "vi": "đẹp (trong 漂亮); trôi",
@@ -1156,7 +1170,7 @@
   "让": {
     "vi": "nhường; bảo, để cho",
     "e": "hinh-thanh",
-    "s": "Bộ 讠 (lời nói) nhún nhường + 上 (shàng, âm gần) gợi âm đọc “ràng”."
+    "s": "Bộ 讠 (lời nói) nhún nhường."
   },
   "识": {
     "vi": "biết, quen (trong 认识)",
@@ -1226,7 +1240,7 @@
   "跑": {
     "vi": "chạy",
     "e": "hinh-thanh",
-    "s": "Bộ 足 (chân) chạy + 包 (bāo, âm gần) gợi âm đọc “pǎo”."
+    "s": "Bộ 足 (chân) chạy."
   },
   "车": {
     "vi": "xe",
@@ -1357,5 +1371,11 @@
     "vi": "con gà",
     "e": "hoi-y",
     "s": "Con chim (鸟) hay dùng chân/cánh bới đất (又) → con gà."
+  },
+  "错": {
+    "s": "Mạ kim loại (钅) lên đồ xưa (昔) dễ bị nhầm → sai, nhầm."
+  },
+  "秋": {
+    "s": "Mùa lúa (禾) chín vàng rực như lửa (火) → mùa thu."
   }
 }

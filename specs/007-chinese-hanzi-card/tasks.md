@@ -12,8 +12,8 @@ Commit nhỏ tiếng Việt. KHÔNG push. Chỉ tiếng Trung.
 ## Giai đoạn 2: Nội dung HSK 1–3 (US2)
 - [x] T006 Script sinh `parts`, `s`, `sa`, `e`; dùng chung override với spec 005
 - [x] T007 Rà tay 100% chữ HSK 1 (nghĩa, thành phần, câu ngắn có hình ảnh)
-- [ ] T008 Gửi chủ dự án 20 thẻ mẫu (10 HSK 1, 5 HSK 2, 5 HSK 3). **DỪNG, đợi đồng ý**
-- [ ] T009 Rà HSK 2, HSK 3; chạy script; test SC-001
+- [x] T008 Gửi chủ dự án 20 thẻ mẫu (10 HSK 1, 5 HSK 2, 5 HSK 3). **DỪNG, đợi đồng ý**
+- [x] T009 Rà HSK 2, HSK 3; chạy script; test SC-001
 
 ## Giai đoạn 3: Chữ HSK 4–6 (US3)
 - [ ] T010 Danh sách chữ mới HSK 4–6; sửa `build-hanzi-libs.js` nhận nhiều cấp; sinh dữ liệu nét + makemeahanzi

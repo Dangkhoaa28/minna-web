@@ -890,4 +890,21 @@ test('SC-002 (007): pinyin.toneOf và tonedPinyinHtml tô đúng 5 thanh điệu
   assert.ok(html.includes('py-t4'));
 });
 
+test('SC-001 (007): 655 chữ HSK 1–3 có parts, câu s <= 80 ký tự không IDS, và sa cho hình thanh', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/hanzi-zh.js'), 'utf8'), ctx, { filename: 'data/hanzi-zh.js' });
+  const idsRe = /[⿰⿱⿲⿳⿴⿵⿶⿷⿸⿹⿺⿻]/;
+  const entries = Object.entries(ctx.HANZI_ZH);
+  assert.strictEqual(entries.length, 655);
+  for (const [ch, d] of entries) {
+    assert.ok(Array.isArray(d.parts), `${ch}: thiếu parts`);
+    assert.ok(d.s && d.s.length <= 80, `${ch}: câu s quá dài (${d.s ? d.s.length : 0})`);
+    assert.ok(!idsRe.test(d.s), `${ch}: câu s còn ký tự IDS`);
+  }
+  const xie = ctx.HANZI_ZH['谢'];
+  assert.ok(xie.parts.some((p) => p.c === '讠' && p.role === 'nghia'));
+  assert.ok(xie.parts.some((p) => p.c === '射' && p.role === 'am' && p.py === 'shè'));
+  assert.ok(xie.sa && xie.sa.includes('射'));
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
