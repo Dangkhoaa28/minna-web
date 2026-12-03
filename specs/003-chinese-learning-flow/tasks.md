@@ -15,12 +15,12 @@ Mỗi việc một commit nhỏ tiếng Việt. KHÔNG push. Chỉ implement khi
 
 ## Giai đoạn 2: Trang Học có lộ trình (US1) 🎯
 
-- [ ] T007 [US1] `index.html` + `js/views/learn.js`: bố cục mới (chọn cấp/bài 1 dòng, thẻ Bài đang học, nút Học tiếp, khu Luyện thêm, popover tuỳ chọn)
-- [ ] T008 [US1] `js/views/session.js`: chế độ `guided` (thanh bước, Làm quen → Viết → Kiểm tra nhanh, nhóm N/M)
-- [ ] T009 [US1] Tách hàm tạo câu hỏi trong `js/views/quiz.js` để phiên guided dùng lại; kiểu trộn / chọn / gõ
-- [ ] T010 [US1] Kết thúc nhóm: ghi FSRS bằng `firstGrade`, `addCharCards`, lưu ngay; màn tóm tắt và các nút bước tiếp
-- [ ] T011 [US1] `js/views/cards.js`, `js/views/quiz.js`: nhận bài từ cấu hình chung, mở trong `#learn/cards`, `#learn/quiz`; thêm `#learn/list` (danh sách từ + trạng thái)
-- [ ] T012 [US1] `css/app.css`: bố cục trang Học trên máy tính và điện thoại
+- [x] T007 [US1] `index.html` + `js/views/learn.js`: bố cục mới (chọn cấp/bài 1 dòng, thẻ Bài đang học, nút Học tiếp, khu Luyện thêm, popover tuỳ chọn)
+- [x] T008 [US1] `js/views/session.js`: chế độ `guided` (thanh bước, Làm quen → Viết → Kiểm tra nhanh, nhóm N/M)
+- [x] T009 [US1] Tách hàm tạo câu hỏi trong `js/views/quiz.js` để phiên guided dùng lại; kiểu trộn / chọn / gõ
+- [x] T010 [US1] Kết thúc nhóm: ghi FSRS bằng `firstGrade`, `addCharCards`, lưu ngay; màn tóm tắt và các nút bước tiếp
+- [x] T011 [US1] `js/views/cards.js`, `js/views/quiz.js`: nhận bài từ cấu hình chung, mở trong `#learn/cards`, `#learn/quiz`; thêm `#learn/list` (danh sách từ + trạng thái)
+- [x] T012 [US1] `css/app.css`: bố cục trang Học trên máy tính và điện thoại
 
 ## Giai đoạn 3: Chữ Hán mở ngay trong từ (US2)
 
