@@ -85,6 +85,46 @@
       if (rHost) rHost.hidden = true;
       if (rBrowse && vRad && rBrowse.parentElement !== vRad) vRad.appendChild(rBrowse);
     }
+    const kanaHost = byId('k-kana-host');
+    if (!isZh && kTabs) {
+      kTabs.hidden = false;
+      const done = progress.config.jaKanaDone || {};
+      const kanaDoneAll = Boolean(done.hira && done.kata);
+      const onKana = activeParam === 'kana' || String(activeParam).startsWith('kana/');
+      const onRad = activeParam === 'radicals' || String(activeParam).startsWith('radicals/');
+      kTabs.querySelectorAll('[data-ktab]').forEach((t) => {
+        const kt = t.dataset.ktab;
+        if (kt === 'kana') {
+          t.hidden = false;
+          t.textContent = kanaDoneAll ? 'Hiragana · Katakana ✓' : 'Hiragana · Katakana';
+        } else if (kt === 'chars') {
+          t.textContent = 'Kanji';
+        }
+        const on = (kt === 'kana' && onKana) || (kt === 'radicals' && onRad) || (kt === 'chars' && !onKana && !onRad);
+        t.classList.toggle('tab-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      if (onKana && kanaHost && Minna.views.kana) {
+        byId('k-browse').hidden = true;
+        byId('k-run').hidden = true;
+        if (rHost) rHost.hidden = true;
+        kanaHost.hidden = false;
+        Minna.views.kana.render(kanaHost, activeParam);
+        return;
+      }
+      if (onRad && rHost && rBrowse) {
+        byId('k-browse').hidden = true;
+        byId('k-run').hidden = true;
+        if (kanaHost) kanaHost.hidden = true;
+        rHost.hidden = false;
+        if (rBrowse.parentElement !== rHost) rHost.appendChild(rBrowse);
+        Minna.views.radicals.render();
+        return;
+      }
+      if (kanaHost) kanaHost.hidden = true;
+      if (rHost) rHost.hidden = true;
+      if (rBrowse && vRad && rBrowse.parentElement !== vRad) vRad.appendChild(rBrowse);
+    }
     byId('k-browse').hidden = !!run;
     byId('k-run').hidden = !run;
     if (run) return renderRun();

@@ -16,9 +16,9 @@
 - [x] T004 `lang.js` nav và nhãn ja ("Chữ", "Ngữ pháp & Nghe"); `router.js` `JA_REDIRECTS`; dock điện thoại
 
 ## Giai đoạn 3: Trang Chữ (US1)
-- [ ] T005 `kanji.js`: 3 thẻ cho ja (Hiragana · Katakana / Kanji / Bộ thủ), dời Bộ thủ như zh
-- [ ] T006 `js/views/kana.js`: thanh điều khiển (Hiragana / Katakana / Cả hai, Ẩn romaji), bảng âm cơ bản, âm có dấu, âm ghép, Katakana mở rộng, ghi chú phát âm; bấm để đọc và mở ô nhỏ; CSS
-- [ ] T007 Luyện nhận mặt chữ (2 kiểu câu, chọn phạm vi và bảng, kết quả, lưu `jaKanaDone`)
+- [x] T005 `kanji.js`: 3 thẻ cho ja (Hiragana · Katakana / Kanji / Bộ thủ), dời Bộ thủ như zh
+- [x] T006 `js/views/kana.js`: thanh điều khiển (Hiragana / Katakana / Cả hai, Ẩn romaji), bảng âm cơ bản, âm có dấu, âm ghép, Katakana mở rộng, ghi chú phát âm; bấm để đọc và mở ô nhỏ; CSS
+- [x] T007 Luyện nhận mặt chữ (2 kiểu câu, chọn phạm vi và bảng, kết quả, lưu `jaKanaDone`)
 
 ## Giai đoạn 3b: Trang Học, màn học từ mới, Tuỳ chọn
 - [ ] T008 Trang Học ja: thẻ cấp N5/N4/N3/N2, thẻ Bài đang học (3 trạng thái, ô phần), cột phải (hộp Bài 0 Kana + Luyện thêm), dải bài lướt ngang có Bài 0 Kana đứng đầu ở N5; zh không đổi
