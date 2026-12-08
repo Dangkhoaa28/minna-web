@@ -1384,14 +1384,15 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
 }
 
 .gz-part small {
-  font-size: 0.82rem;
-  opacity: 0.85;
+  font-size: 1.05rem;
+  opacity: 0.95;
+  margin-top: 0.15rem;
 }
 
 .gz-part.s {
   background: color-mix(in oklab, var(--color-info) 16%, var(--color-base-100));
-  border-color: color-mix(in oklab, var(--color-info) 35%, transparent);
-  color: var(--color-info);
+  border-color: color-mix(in oklab, var(--color-info) 40%, transparent);
+  color: color-mix(in oklab, var(--color-info) 35%, var(--color-base-content));
 }
 
 .gz-part.k {
@@ -1401,8 +1402,8 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
 
 .gz-part.o {
   background: color-mix(in oklab, var(--color-success) 16%, var(--color-base-100));
-  border-color: color-mix(in oklab, var(--color-success) 35%, transparent);
-  color: var(--color-success);
+  border-color: color-mix(in oklab, var(--color-success) 40%, transparent);
+  color: color-mix(in oklab, var(--color-success) 35%, var(--color-base-content));
 }
 
 .gz-plus {
@@ -1491,24 +1492,35 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
   }
 }
 
+.gz-form-row .jp {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.gz-ex .jp {
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+
 .gz-err-bad,
 .gz-err-ok {
   padding: 0.5rem 0.75rem;
   border-radius: 0.55rem;
-  font-size: 0.98rem;
+  font-size: 1.1rem;
+  font-weight: 500;
 }
 
 .gz-err-bad {
   background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100));
-  border: 1px solid color-mix(in oklab, var(--color-error) 30%, transparent);
-  color: var(--color-error);
+  border: 1px solid color-mix(in oklab, var(--color-error) 35%, transparent);
+  color: color-mix(in oklab, var(--color-error) 45%, var(--color-base-content));
   text-decoration: line-through;
 }
 
 .gz-err-ok {
   background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100));
-  border: 1px solid color-mix(in oklab, var(--color-success) 30%, transparent);
-  color: var(--color-success);
+  border: 1px solid color-mix(in oklab, var(--color-success) 35%, transparent);
+  color: color-mix(in oklab, var(--color-success) 40%, var(--color-base-content));
 }
 
 .gz-order {
@@ -1545,11 +1557,11 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
 }
 
 .gz-tile {
-  padding: 0.5rem 0.85rem;
+  padding: 0.5rem 0.9rem;
   border-radius: 0.55rem;
   border: 1px solid var(--color-base-300);
   background: var(--color-base-100);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 600;
   cursor: pointer;
   min-height: 44px;
