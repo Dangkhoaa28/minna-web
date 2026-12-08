@@ -658,12 +658,13 @@ test('router: zh có 6 mục menu và đổi hướng đường dẫn cũ; ja gi
   assert.deepStrictEqual({ ...zhMinna.router.resolve('#learn/list') }, { name: 'learn', param: 'list' });
 
   const { ctx: jaCtx, Minna: jaMinna } = loadApp();
-  assert.strictEqual(jaMinna.core.lang.current().nav.length, 7);
+  assert.deepStrictEqual([...jaMinna.core.lang.current().nav], ['today', 'learn', 'review', 'kanji', 'grammar', 'stats']);
+  assert.strictEqual(jaMinna.core.lang.t('navLearn'), 'Học');
   jaCtx.location = { hash: '' };
   jaMinna.views = {};
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/router.js'), 'utf8'), jaCtx, { filename: 'js/router.js' });
-  assert.deepStrictEqual({ ...jaMinna.router.resolve('#quiz') }, { name: 'quiz', param: '' });
-  assert.deepStrictEqual({ ...jaMinna.router.resolve('#cards') }, { name: 'cards', param: '' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#quiz') }, { name: 'learn', param: 'quiz' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#cards') }, { name: 'learn', param: 'cards' });
   assert.deepStrictEqual({ ...jaMinna.router.resolve('#radicals') }, { name: 'kanji', param: 'radicals' });
   assert.deepStrictEqual({ ...jaMinna.router.resolve('#listen') }, { name: 'grammar', param: 'listen' });
 });

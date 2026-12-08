@@ -11,6 +11,8 @@
     listen: 'grammar:listen',
   };
   const JA_REDIRECTS = {
+    quiz: 'learn:quiz',
+    cards: 'learn:cards',
     radicals: 'kanji:radicals',
     listen: 'grammar:listen',
   };

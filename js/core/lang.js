@@ -20,9 +20,9 @@
       storageKey: 'mnn-app',
       levels: ['n5', 'n4', 'n3', 'n2'],
       disabledViews: [],
-      nav: ['today', 'review', 'learn', 'cards', 'kanji', 'grammar', 'stats'],
+      nav: ['today', 'learn', 'review', 'kanji', 'grammar', 'stats'],
       ui: Object.freeze({
-        navLearn: 'Học mới',
+        navLearn: 'Học',
         navGrammar: 'Ngữ pháp & Nghe',
         kanjiNav: 'Chữ',
         kanjiHeading: 'Kanji theo cấp độ',

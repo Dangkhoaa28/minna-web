@@ -8,8 +8,8 @@
 - [x] T000 Chụp ảnh zh (Hôm nay, Học, màn học từ mới, Ngữ pháp, Nghe) và ja (menu, Học, màn học từ mới, thẻ Nghe cũ)
 
 ## Giai đoạn 1: Menu giống tiếng Trung (A)
-- [ ] T001 `lang.js`: nav ja 6 mục theo thứ tự zh, `navLearn` = "Học"; `router.js`: `JA_REDIRECTS` thêm `cards`, `quiz`; test SC-001, SC-002
-- [ ] T002 Đổi mọi link `#cards` ở ja sang `#learn/cards`; kiểm tra menu máy tính và dock điện thoại ở ja chỉ còn 6 mục
+- [x] T001 `lang.js`: nav ja 6 mục theo thứ tự zh, `navLearn` = "Học"; `router.js`: `JA_REDIRECTS` thêm `cards`, `quiz`; test SC-001, SC-002
+- [x] T002 Đổi mọi link `#cards` ở ja sang `#learn/cards`; kiểm tra menu máy tính và dock điện thoại ở ja chỉ còn 6 mục
 
 ## Giai đoạn 2: Câu ví dụ (B)
 - [ ] T003 `utils.js`: thêm `rubyMarked`, `kanaOf`; test SC-004

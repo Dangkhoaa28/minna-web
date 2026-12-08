@@ -47,6 +47,11 @@
         if (lbl) lbl.textContent = lang.t('kanjiNav');
         else a.textContent = lang.t('kanjiNav');
       });
+      document.querySelectorAll('nav a[data-view="learn"]').forEach((a) => {
+        const lbl = a.querySelector('.dock-label');
+        if (lbl) lbl.textContent = lang.t('navLearn');
+        else a.textContent = lang.t('navLearn');
+      });
       document.querySelectorAll('nav a[data-view="grammar"]').forEach((a) => {
         const lbl = a.querySelector('.dock-label');
         if (lbl) lbl.textContent = lang.t('navGrammar');
