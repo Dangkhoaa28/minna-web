@@ -124,7 +124,7 @@
 
   function restore() {
     if (session) return true;
-    if (!lang || lang.getCode() !== 'zh' || !guidedState) return false;
+    if (!guidedState) return false;
     const saved = guidedState.load();
     if (!saved) return false;
     session = { kind: 'guided', from: 'learn', guided: saved };
@@ -137,6 +137,7 @@
 
   const { tonedPinyinHtml } = Minna.ui.components;
   let thisGuidedWriter = null;
+  let thisKanjiTrace = null;
 
   function renderGuidedFrame(g, { left, right, foot, countText }) {
     const hasWrite = progress.config.zhWriteStep !== false && ((g.chars && g.chars.length > 0) || g.step === 'intro');
@@ -175,17 +176,37 @@
   }
 
   function enterGuidedWriteOrQuiz(g) {
+    const isZh = lang && lang.getCode() === 'zh';
     const seen = new Set();
     const chars = [];
+    if (isZh) {
+      for (const w of g.chunk) {
+        for (const ch of learnflow.newCharsOf(w)) {
+          if (!seen.has(ch)) { seen.add(ch); chars.push(ch); }
+        }
+      }
+      g.chars = chars;
+      const hw = Minna.ui.hanziWriter;
+      if (progress.config.zhWriteStep !== false && chars.length && hw && chars.some((c) => hw.hasData(c))) {
+        g.chars = chars.filter((c) => hw.hasData(c));
+        g.step = 'write';
+        g.charIdx = 0;
+        if (guidedState) guidedState.save(g);
+        renderGuided();
+        return;
+      }
+      startGuidedQuiz(g);
+      return;
+    }
+
+    const kt = Minna.ui.kanjiTrace;
     for (const w of g.chunk) {
-      for (const ch of learnflow.newCharsOf(w)) {
-        if (!seen.has(ch)) { seen.add(ch); chars.push(ch); }
+      for (const ch of [...(w.kanji || '')]) {
+        if (!seen.has(ch) && kt && kt.hasData(ch)) { seen.add(ch); chars.push(ch); }
       }
     }
     g.chars = chars;
-    const hw = Minna.ui.hanziWriter;
-    if (progress.config.zhWriteStep !== false && chars.length && hw && chars.some((c) => hw.hasData(c))) {
-      g.chars = chars.filter((c) => hw.hasData(c));
+    if (progress.config.zhWriteStep !== false && chars.length) {
       g.step = 'write';
       g.charIdx = 0;
       if (guidedState) guidedState.save(g);
@@ -246,10 +267,12 @@
     } else if (guidedState) {
       guidedState.save(g);
     }
+    const isZh = lang && lang.getCode() === 'zh';
     const lv = Math.floor(g.lesson / 1000);
     const num = g.lesson % 1000;
     const { grammar } = Minna.core;
-    const hasGrammar = Boolean(grammar && grammar.byGroup && grammar.byGroup[`hsk${lv}-${num}`]);
+    const gKey = isZh ? `hsk${lv}-${num}` : (g.lesson <= 50 ? `m${g.lesson}` : g.lesson < 200 ? `n3-${g.lesson - 100}` : `n2-${g.lesson - 200}`);
+    const hasGrammar = Boolean(grammar && grammar.byGroup && grammar.byGroup[gKey]);
     const firstTryOk = g.chunk.filter((w) => !g.misses[w.id]).length;
     const lg = learnflow.lessonGroups ? learnflow.lessonGroups(g.lesson) : { total: g.totalChunks, done: g.chunkNum };
     const nextL = !hasMore && learnflow.nextLessonAfter ? learnflow.nextLessonAfter(g.lesson) : null;
@@ -273,7 +296,7 @@
         <div class="card-body p-4 divide-y divide-base-300">
           ${g.chunk.map((w) => {
             const missed = (g.misses[w.id] || 0) > 0;
-            const pyHtml = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
+            const pyHtml = isZh && tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
             return `<div class="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
               <span class="jp text-xl font-bold shrink-0">${esc(w.kanji || w.reading)}</span>
               <div class="min-w-0 flex-1">
@@ -307,7 +330,8 @@
 
   function renderGuided() {
     const g = session.guided;
-    const hanziMap = window.HANZI_ZH || {};
+    const isZh = lang && lang.getCode() === 'zh';
+    const hanziMap = (isZh ? window.HANZI_ZH : window.KANJI) || {};
 
     if (g.step === 'intro') {
       const w = g.chunk[g.idx];
@@ -315,13 +339,14 @@
       const hvAll = chars.length && chars.every((c) => hanziMap[c] && hanziMap[c].hv)
         ? chars.map((c) => hanziMap[c].hv.split('/')[0].trim()).join(' ')
         : '';
-      const pyHtml = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
+      const pyHtml = isZh ? (tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading)) : esc(w.reading);
+      const romaji = !isZh && window.wanakana && window.wanakana.toRomaji ? window.wanakana.toRomaji(w.reading || '') : '';
 
       const left = `
         <div class="card bg-base-100 shadow-md">
           <div class="card-body items-center text-center py-8">
             <div class="jp text-6xl font-bold leading-tight">${esc(w.kanji || w.reading)}</div>
-            <div class="text-2xl font-semibold mt-1">${pyHtml}</div>
+            <div class="text-2xl font-semibold mt-1 jp">${pyHtml}${romaji ? `<span class="text-sm font-normal opacity-60 ml-2">${esc(romaji)}</span>` : ''}</div>
             ${hvAll ? `<div class="text-xs font-semibold uppercase tracking-wider opacity-65 mt-1">${esc(hvAll)}</div>` : ''}
             <div class="text-xl mt-2">${esc(w.meaning)}</div>
             <div class="flex flex-wrap justify-center gap-2 mt-4">
@@ -334,14 +359,26 @@
       const charsHtml = chars.length ? `
         <div>
           <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Từng chữ (bấm để xem chi tiết)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 ${isZh ? 'sm:grid-cols-2' : ''} gap-2">
             ${chars.map((c) => {
               const d = hanziMap[c];
-              return `<button type="button" class="flex items-center gap-2.5 p-2.5 rounded-box bg-base-100 border border-base-300 hover:border-primary text-left" data-hanzi-char="${esc(c)}">
+              if (isZh) {
+                return `<button type="button" class="flex items-center gap-2.5 p-2.5 rounded-box bg-base-100 border border-base-300 hover:border-primary text-left" data-hanzi-char="${esc(c)}">
+                  <span class="jp text-2xl font-bold shrink-0">${esc(c)}</span>
+                  <span class="min-w-0">
+                    <span class="block text-sm font-semibold">${tonedPinyinHtml ? tonedPinyinHtml(d.py) : esc(d.py || '')}</span>
+                    <span class="block text-xs opacity-70 truncate">${esc(d.hv || '')} · ${esc(d.vi || '')}</span>
+                  </span>
+                </button>`;
+              }
+              const onkun = [d.on && `On: ${d.on}`, d.kun && `Kun: ${d.kun}`].filter(Boolean).join(' · ');
+              const tip = d.s ? (d.s.length > 120 ? `${d.s.slice(0, 117)}…` : d.s) : '';
+              return `<button type="button" class="flex items-start gap-2.5 p-2.5 rounded-box bg-base-100 border border-base-300 hover:border-primary text-left" data-hanzi-char="${esc(c)}">
                 <span class="jp text-2xl font-bold shrink-0">${esc(c)}</span>
-                <span class="min-w-0">
-                  <span class="block text-sm font-semibold">${tonedPinyinHtml ? tonedPinyinHtml(d.py) : esc(d.py || '')}</span>
-                  <span class="block text-xs opacity-70 truncate">${esc(d.hv || '')} · ${esc(d.vi || '')}</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-semibold">${esc(d.hv || '')} · ${esc(d.m || '')}</span>
+                  ${onkun ? `<span class="block text-xs opacity-75 jp">${esc(onkun)}</span>` : ''}
+                  ${tip ? `<span class="block text-xs opacity-65 mt-0.5">${esc(tip)}</span>` : ''}
                 </span>
               </button>`;
             }).join('')}
@@ -401,8 +438,66 @@
     if (g.step === 'write') {
       const ch = g.chars[g.charIdx];
       const d = hanziMap[ch] || {};
-      const totalStrokes = (window.HANZI_WRITER_DATA && window.HANZI_WRITER_DATA[ch] && window.HANZI_WRITER_DATA[ch].strokes.length) || 0;
       const parentWord = g.chunk.find((w) => (w.kanji || '').includes(ch));
+      if (!isZh) {
+        const totalStrokes = (d.p && d.p.length) || 0;
+        const onkun = [d.on && `On: ${d.on}`, d.kun && `Kun: ${d.kun}`].filter(Boolean).join(' · ');
+        const left = `
+          <div class="card bg-base-100 shadow-md">
+            <div class="card-body items-center">
+              <div class="hw-mi-box"><div class="hw-quiz-box flex items-center justify-center" id="g-kt-box"></div></div>
+              <div class="flex items-center justify-between w-full max-w-[260px] text-sm mt-2">
+                <span class="font-semibold" id="g-hw-stroke">Nét 0 / ${totalStrokes}</span>
+                <span class="text-success font-semibold" id="g-hw-msg"></span>
+              </div>
+            </div>
+          </div>`;
+        const charChips = g.chars.map((c, idx) => `<span class="lz-wchip ${idx === g.charIdx ? 'is-cur' : idx < g.charIdx ? 'is-seen' : ''}">${esc(c)}</span>`).join('');
+        const right = `
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span class="jp text-4xl font-bold">${esc(ch)}</span>
+                <span class="text-lg font-semibold uppercase">${esc(d.hv || '')}</span>
+              </div>
+              <div class="text-sm opacity-85 mt-0.5">${esc(d.m || '')}${parentWord ? ` · có trong <span class="jp font-semibold">${esc(parentWord.kanji)}</span>` : ''}</div>
+              ${onkun ? `<div class="text-xs opacity-70 mt-0.5 jp">${esc(onkun)}</div>` : ''}
+            </div>
+            <div class="rounded-box bg-base-200 p-3 text-sm">
+              <div class="font-bold mb-1">Cách viết</div>
+              <p class="opacity-80">Tự viết theo nét mẫu mờ trên ô lưới (không chấm điểm tự động). Bấm Xem mẫu để xem thứ tự nét.</p>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Kanji trong nhóm</div>
+              <div class="lz-words">${charChips}</div>
+            </div>
+          </div>`;
+        const foot = `
+          <button type="button" class="btn btn-ghost" data-g="skip-write">Bỏ qua</button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline" data-g="reset-write">Viết lại</button>
+            <button type="button" class="btn btn-outline" data-g="show-write">Xem mẫu</button>
+            <button type="button" class="btn btn-primary" id="g-write-next" data-g="next-write" disabled>Xong</button>
+          </div>`;
+        renderGuidedFrame(g, { left, right, foot, countText: `Chữ ${g.charIdx + 1}/${g.chars.length}` });
+        setSay(null);
+        const kt = Minna.ui.kanjiTrace;
+        thisKanjiTrace = kt ? kt.mount(byId('g-kt-box'), ch, {
+          onStroke: (s, t) => {
+            const stEl = byId('g-hw-stroke');
+            if (stEl) stEl.textContent = `Nét ${s} / ${t}`;
+          },
+          onDone: () => {
+            const msg = byId('g-hw-msg');
+            if (msg) msg.textContent = 'Đã đủ nét!';
+            const nxt = byId('g-write-next');
+            if (nxt) nxt.disabled = false;
+          },
+        }) : null;
+        return;
+      }
+
+      const totalStrokes = (window.HANZI_WRITER_DATA && window.HANZI_WRITER_DATA[ch] && window.HANZI_WRITER_DATA[ch].strokes.length) || 0;
       const left = `
         <div class="card bg-base-100 shadow-md">
           <div class="card-body items-center">
@@ -475,7 +570,7 @@
       ? 'Từ này nghĩa là gì?'
       : q.qType === 'reverse'
         ? 'Chọn chữ đúng'
-        : 'Gõ pinyin';
+        : (isZh ? 'Gõ pinyin' : 'Gõ cách đọc');
     const left = `
       <div class="card bg-base-100 shadow-md">
         <div class="card-body items-center text-center py-8">
@@ -493,7 +588,7 @@
     if (q.qType === 'type') {
       right = `
         <form class="flex flex-col gap-2" data-g="type-form" autocomplete="off">
-          <input class="input input-lg w-full" id="g-type-in" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ pinyin, ví dụ: nihao" ${ans ? 'disabled' : ''}>
+          <input class="input input-lg w-full" id="g-type-in" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${isZh ? 'Gõ pinyin, ví dụ: nihao' : 'Gõ romaji, ví dụ: sensei'}" ${ans ? 'disabled' : ''}>
           <button class="btn btn-lg btn-primary" type="submit" ${ans ? 'disabled' : ''}>Trả lời</button>
         </form>`;
     } else {
@@ -512,7 +607,7 @@
       <p class="text-xs opacity-65 pt-1">Bấm phím 1–4 để chọn. Câu sai sẽ được hỏi lại ở cuối nhóm.</p></div>`;
     }
 
-    const pyAns = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
+    const pyAns = isZh ? (tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading)) : esc(w.reading);
     const foot = ans
       ? `<div class="gs-fb ${ans.ok ? 'gs-fb-ok' : 'gs-fb-bad'}">
           <div><b>${ans.ok ? 'Chính xác!' : 'Chưa đúng'}</b> <span class="jp font-semibold ml-1">${esc(w.kanji || '')}</span> <span class="font-semibold">${pyAns}</span> = ${esc(w.meaning)}</div>
@@ -524,7 +619,10 @@
     setSay(ans ? w : null);
     if (q.qType === 'type' && !ans) {
       const inp = byId('g-type-in');
-      if (inp) inp.focus();
+      if (inp) {
+        if (!isZh && window.wanakana) window.wanakana.bind(inp, { IMEMode: true });
+        inp.focus();
+      }
     }
   }
 
@@ -860,8 +958,15 @@
             if (guidedState) guidedState.save(g);
             renderGuided();
           } else if (act === 'next-intro') advanceGuidedIntro();
-          else if (act === 'show-write' && thisGuidedWriter) {
-            thisGuidedWriter.animateCharacter({ onComplete: () => { renderGuided(); } });
+          else if (act === 'show-write') {
+            if (thisKanjiTrace) thisKanjiTrace.play();
+            else if (thisGuidedWriter) thisGuidedWriter.animateCharacter({ onComplete: () => { renderGuided(); } });
+          } else if (act === 'reset-write' && thisKanjiTrace) {
+            thisKanjiTrace.reset();
+            const msg = byId('g-hw-msg');
+            if (msg) msg.textContent = '';
+            const nxt = byId('g-write-next');
+            if (nxt) nxt.disabled = true;
           } else if (act === 'skip-write' || act === 'next-write') {
             if (act === 'next-write' && g.charIdx + 1 < g.chars.length) {
               g.charIdx += 1;

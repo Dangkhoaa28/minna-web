@@ -23,9 +23,9 @@
 ## Giai đoạn 3b: Trang Học, màn học từ mới, Tuỳ chọn
 - [x] T008 Trang Học ja: thẻ cấp N5/N4/N3/N2, thẻ Bài đang học (3 trạng thái, ô phần), cột phải (hộp Bài 0 Kana + Luyện thêm), dải bài lướt ngang có Bài 0 Kana đứng đầu ở N5; zh không đổi
 - [x] T008b Tuỳ chọn 4 câu cho ja (ô ví dụ 先生, chữ "tự gõ cách đọc"); bỏ chip, ô số từ và nút cũ ở ja; test SC-008
-- [ ] T008c Phiên `guided` ja, bước Làm quen (kana, romaji, Hán Việt, Từng chữ có On/Kun và cách nhớ, Nghe chậm, Nhóm này, Từ trước; ẩn ô ví dụ)
-- [ ] T008d `js/ui/kanji-trace.js` và bước Viết ja (ô 米, chữ mẫu mờ, Xem mẫu chạy nét, viết tay, đếm nét, Xong / Viết lại / Bỏ qua; bỏ bước khi từ chỉ có kana)
-- [ ] T008e Bước Kiểm tra ja (choice / reverse / type gõ romaji ra kana), hỏi lại câu sai, Xong nhóm, chấm FSRS, nhớ phiên dở, Từ khó; SC-009
+- [x] T008c Phiên `guided` ja, bước Làm quen (kana, romaji, Hán Việt, Từng chữ có On/Kun và cách nhớ, Nghe chậm, Nhóm này, Từ trước; ẩn ô ví dụ)
+- [x] T008d `js/ui/kanji-trace.js` và bước Viết ja (ô 米, chữ mẫu mờ, Xem mẫu chạy nét, viết tay, đếm nét, Xong / Viết lại / Bỏ qua; bỏ bước khi từ chỉ có kana)
+- [x] T008e Bước Kiểm tra ja (choice / reverse / type gõ romaji ra kana), hỏi lại câu sai, Xong nhóm, chấm FSRS, nhớ phiên dở, Từ khó; SC-009
 
 ## Giai đoạn 4: Ngữ pháp & Nghe (US3)
 - [ ] T009 `grammar.js`: 2 thẻ cho ja; thẻ Nghe dùng Luyện nghe JLPT cũ
