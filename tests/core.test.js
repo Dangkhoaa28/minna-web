@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -1325,6 +1325,23 @@ test('SC-003 (011): câu sai trong kiểm tra theo bài được hỏi lại 1 l
   assert.strictEqual(Minna.core.progress.mistakeOf(w.id).e.length, 1);
   assert.strictEqual(Minna.core.learnflow.firstGrade({ firstTry: true, missesBeforeCorrect: 0 }), 2);
   assert.strictEqual(Minna.core.learnflow.firstGrade({ firstTry: false, missesBeforeCorrect: 1 }), 1);
+});
+
+test('SC-001 & SC-002 (012): mọi mẫu ngữ pháp zh đều có detail và >= 3 ví dụ', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const g = Minna.core.grammar;
+  assert.strictEqual(g.all.length, 66);
+  for (const item of g.all) {
+    assert.ok(item.detail, `thiếu detail cho ${item.id}`);
+    assert.ok(Array.isArray(item.detail.f) && item.detail.f.length > 0, `thiếu f cho ${item.id}`);
+    assert.ok(Array.isArray(item.detail.forms) && item.detail.forms.length === 3, `thiếu forms cho ${item.id}`);
+    assert.ok(Array.isArray(item.detail.err) && item.detail.err.length >= 1, `thiếu err cho ${item.id}`);
+    assert.ok(Array.isArray(item.detail.ord) && item.detail.ord.length >= 1, `thiếu ord cho ${item.id}`);
+    assert.ok(g.examplesOf(item).length >= 3, `thiếu 3 ví dụ cho ${item.id}`);
+  }
+  const nb = g.neighbors('g:hsk1-1:1');
+  assert.strictEqual(nb.prev.id, 'g:hsk1-1:0');
+  assert.strictEqual(nb.next.id, 'g:hsk1-2:0');
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

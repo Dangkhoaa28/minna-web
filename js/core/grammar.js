@@ -23,14 +23,16 @@
       group = byGroup[groupKey] = { key: groupKey, set: setName, label, items: [] };
       sets[setName].push(group);
     }
+    const id = `g:${groupKey}:${index}`;
     const item = {
-      id: `g:${groupKey}:${index}`,
+      id,
       group: groupKey,
       pattern: raw.p,
       meaning: raw.m,
       form: raw.f || '',
       note: raw.n || '',
       examples: raw.ex || [],
+      detail: isZh ? (window.GRAMMAR_ZH_DETAIL || {})[id] || null : null,
     };
     group.items.push(item);
     all.push(item);
@@ -53,5 +55,32 @@
     for (const raw of n2) add('n2', `n2-${raw.u}`, `N2 · Phần ${raw.u}`, raw, next(`n2-${raw.u}`));
   }
 
-  Minna.core.grammar = { sets, all, byId, byGroup };
+  function examplesOf(item) {
+    if (!item) return [];
+    const list = (item.examples || []).slice();
+    const d = item.detail;
+    if (d) {
+      if (d.fix && Number.isInteger(d.fix[0]) && d.fix[1]) list[d.fix[0]] = d.fix[1];
+      if (Array.isArray(d.x)) list.push(...d.x);
+    }
+    return list;
+  }
+
+  function lessonsOf(set) {
+    return sets[set] || [];
+  }
+
+  function neighbors(id) {
+    const item = byId[id];
+    const group = item && byGroup[item.group];
+    if (!group) return { prev: null, next: null };
+    const list = (sets[group.set] || []).flatMap((g) => g.items);
+    const i = list.indexOf(item);
+    return {
+      prev: i > 0 ? list[i - 1] : null,
+      next: i >= 0 && i < list.length - 1 ? list[i + 1] : null,
+    };
+  }
+
+  Minna.core.grammar = { sets, all, byId, byGroup, examplesOf, lessonsOf, neighbors };
 })(window.Minna);
