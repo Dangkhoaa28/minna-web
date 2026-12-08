@@ -279,7 +279,7 @@
     }).join('');
 
     const pacesHtml = forecast.PACES.map((p) => `
-      <button type="button" class="btn btn-sm min-h-11 flex-1 ${p === roadPace ? 'btn-primary' : 'btn-outline'}" data-pace="${p}">${p} từ</button>`).join('');
+      <button type="button" class="btn btn-sm min-h-11 ${p === roadPace ? 'btn-primary' : 'btn-outline'}" data-pace="${p}">${p} từ</button>`).join('');
     const paceNote = dp.actual !== null
       ? `Hiện bạn học khoảng <b>${dp.actual.toLocaleString('vi-VN')}</b> từ mỗi ngày.`
       : `Chưa đủ dữ liệu, tạm tính theo mục tiêu ${progress.config.newPerDay} từ mỗi ngày.`;
@@ -296,7 +296,7 @@
       </div>
       <div class="rounded-box bg-base-200 p-3 mt-3">
         <div class="text-xs font-semibold opacity-80 mb-2">Kéo nhanh hơn hay chậm lại? Chọn số từ mới mỗi ngày:</div>
-        <div class="flex gap-2">${pacesHtml}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${pacesHtml}</div>
         <p class="text-xs opacity-70 mt-2">${paceNote}</p>
       </div>`;
   }

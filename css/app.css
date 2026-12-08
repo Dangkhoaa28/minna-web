@@ -606,10 +606,12 @@ button.week-tile:hover {
 
 @media (max-width: 480px) {
   .week-grid { gap: 0.2rem; }
-  .week-tile { padding: 0.4rem 0.12rem; }
-  .week-day { font-size: 0.625rem; }
-  .week-num { font-size: 1rem; }
-  .week-lv { font-size: 0.6rem; padding: 0.05rem 0.28rem; }
+  .week-tile { padding: 0.35rem 0.1rem; }
+  .week-day { font-size: 0.58rem; letter-spacing: -0.02em; }
+  .week-date { font-size: 0.58rem; }
+  .week-num { font-size: 0.95rem; }
+  .week-unit { font-size: 0.58rem; }
+  .week-lv { font-size: 0.56rem; padding: 0.05rem 0.22rem; }
 }
 
 /* ---------- Chặng đường học (spec 009) ---------- */
