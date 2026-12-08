@@ -93,6 +93,31 @@
     if (searchEl) searchEl.hidden = !isZh;
     const learnBar = document.querySelector('#k-browse .card.mb-3 .flex');
     if (learnBar) learnBar.hidden = isZh;
+    let autoBox = byId('k-autochars-wrap');
+    if (isZh) {
+      if (!autoBox && learnBar && learnBar.parentElement) {
+        autoBox = document.createElement('label');
+        autoBox.id = 'k-autochars-wrap';
+        autoBox.className = 'flex items-center gap-2 cursor-pointer text-sm mt-1';
+        autoBox.innerHTML = `<input type="checkbox" id="k-autochars" class="toggle toggle-sm toggle-primary">
+          <span>Ôn cả từng chữ trong từ đã học <span class="opacity-60">(sẽ có nhiều bài ôn hơn)</span></span>`;
+        learnBar.parentElement.appendChild(autoBox);
+        autoBox.querySelector('#k-autochars').addEventListener('change', (e) => {
+          progress.updateConfig({ zhAutoChars: e.target.checked });
+          if (e.target.checked && Minna.core.learnflow && Minna.core.learnflow.backfillLearnedChars) {
+            Minna.core.learnflow.backfillLearnedChars();
+          }
+          if (Minna.views.review && Minna.views.review.updateBadge) Minna.views.review.updateBadge();
+        });
+      }
+      if (autoBox) {
+        autoBox.hidden = false;
+        const cb = autoBox.querySelector('#k-autochars');
+        if (cb) cb.checked = Boolean(progress.config.zhAutoChars);
+      }
+    } else if (autoBox) {
+      autoBox.hidden = true;
+    }
 
     const level = levelOf();
     const chars = charsOf(level);
