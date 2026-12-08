@@ -926,4 +926,49 @@ test('SC-003 (007): HSK 4–9 gộp đủ 3.088 chữ Hán vào HANZI_ZH và kh�
   assert.ok(ja.ctx.KANJI && ja.ctx.KANJI['日']);
 });
 
+test('SC-001 & SC-002 (008): learnflow.todayPlan() khớp Bài đang học và số nút Hôm nay', () => {
+  // Bộ 1: mới tinh HSK 1 Bài 1
+  const s1 = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const p1 = s1.Minna.core.learnflow.todayPlan();
+  assert.strictEqual(p1.lesson, 1001);
+  assert.strictEqual(p1.due, 0);
+  assert.ok(p1.newCount > 0);
+
+  // Bộ 2: Bài 1–3 đã học, zhCurrent = 1004, có từ đến hạn (bài 1001)
+  const w1001 = s1.Minna.core.vocab.wordsOf([1001]).slice(0, 3);
+  const cards2 = {};
+  for (const w of w1001) cards2[w.id] = { iv: 1, due: '2020-01-01', t: 10 };
+  const s2 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({
+      v: 5,
+      cards: cards2,
+      log: {}, grammar: {}, listen: {}, writing: {},
+      config: { zhCurrent: 1004, zhLessons: [1001, 1002, 1003, 1004], learnLessons: [1001], newPerDay: 10, updatedAt: 1 },
+    }),
+  });
+  const p2 = s2.Minna.core.learnflow.todayPlan();
+  assert.strictEqual(p2.lesson, 1004);
+  assert.strictEqual(p2.due, 3);
+  assert.strictEqual(p2.newCount, 10);
+  const chunk2 = s2.Minna.core.learnflow.nextChunk(p2.newCount);
+  assert.ok(chunk2.every((w) => w.lesson === 1004), 'Từ mới gợi ý phải thuộc bài 1004');
+
+  // Bộ 3: hết chỉ tiêu ngày
+  const todayStr = s1.Minna.core.utils.todayKey();
+  const s3 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({
+      v: 5,
+      cards: cards2,
+      log: { [todayStr]: { n: 10, r: 0, q: 0, w: [] } },
+      grammar: {}, listen: {}, writing: {},
+      config: { zhCurrent: 1004, zhLessons: [1004], newPerDay: 10, updatedAt: 1 },
+    }),
+  });
+  const p3 = s3.Minna.core.learnflow.todayPlan();
+  assert.strictEqual(p3.due, 3);
+  assert.strictEqual(p3.newCount, 0);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

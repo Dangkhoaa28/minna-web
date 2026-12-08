@@ -108,11 +108,21 @@
     return added;
   }
 
+  /** Kế hoạch hôm nay cho zh: số từ đến hạn, số từ mới theo chỉ tiêu, và bài đang học. */
+  function todayPlan() {
+    const due = progress.dueIds().length;
+    const lesson = currentLesson();
+    const rem = lesson ? lessonProgress(lesson).remaining : 0;
+    const newCount = Math.min(rem, progress.newLeftToday());
+    return { due, newCount, lesson };
+  }
+
   Minna.core.learnflow = {
     lessonProgress,
     currentLesson,
     advanceIfDone,
     nextChunk,
+    todayPlan,
     firstGrade,
     newCharsOf,
     addCharCards,

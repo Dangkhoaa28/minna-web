@@ -43,10 +43,10 @@
     const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
     const { learnflow } = Minna.core;
     const log = progress.logOn(todayKey());
-    const due = progress.dueIds().length;
-    const zhNew = isZh && learnflow ? learnflow.nextChunk(progress.newLeftToday()).length : 0;
-    const left = isZh ? (due + zhNew) : Minna.views.session.dailyCount();
-    const newLeft = left - due;
+    const plan = isZh && learnflow ? learnflow.todayPlan() : null;
+    const due = plan ? plan.due : progress.dueIds().length;
+    const left = plan ? (plan.due + plan.newCount) : Minna.views.session.dailyCount();
+    const newLeft = plan ? plan.newCount : (left - due);
     // Đếm theo số từ (mỗi từ một lần), khớp với bảng lịch ôn; số lượt hiện ở dòng nhỏ.
     const done = progress.wordsDoneOn(todayKey()).length;
     const total = done + left;
@@ -64,8 +64,8 @@
       : left ? `Còn ${left} từ cho hôm nay` : 'Xong mục tiêu hôm nay 🎉';
     const parts = [];
     if (due) parts.push(`${due} từ cần ôn`);
-    const lessonsLabel = isZh && learnflow
-      ? vocab.label(learnflow.currentLesson())
+    const lessonsLabel = plan
+      ? vocab.label(plan.lesson)
       : (cfg.learnLessons.map(vocab.label).join(', ') || 'chưa chọn bài');
     if (newLeft) parts.push(`${newLeft} từ mới (${lessonsLabel})`);
     byId('t-plan').textContent = left
@@ -228,8 +228,10 @@
     kanjiPanel = new Minna.ui.KanjiPanel(byId('t-kanji'), { title: lang && lang.t ? lang.t('kanjiOfDay') : 'Kanji của ngày' });
     byId('t-start').addEventListener('click', () => {
       const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-      if (isZh && !progress.dueIds().length && Minna.core.learnflow) {
-        Minna.views.session.start('guided', { lesson: Minna.core.learnflow.currentLesson() });
+      if (isZh && Minna.core.learnflow) {
+        const plan = Minna.core.learnflow.todayPlan();
+        if (plan.due) Minna.views.session.start('review', [], { thenGuided: true });
+        else if (plan.newCount && plan.lesson) Minna.views.session.start('guided', { lesson: plan.lesson });
       } else {
         Minna.views.session.start('daily');
       }

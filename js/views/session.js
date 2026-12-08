@@ -47,7 +47,9 @@
   /** Từ mới của các bài đã chọn. `onlyQuota`: chỉ lấy đủ chỉ tiêu còn lại hôm nay. */
   function newWords(onlyQuota) {
     const limit = onlyQuota ? progress.newLeftToday() : (progress.newLeftToday() || progress.config.newPerDay);
-    return vocab.wordsOf(progress.config.learnLessons)
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    const lessons = (isZh && learnflow) ? [learnflow.currentLesson()].filter(Boolean) : progress.config.learnLessons;
+    return vocab.wordsOf(lessons)
       .filter((w) => progress.statusOf(w.id) === progress.Status.NEW)
       .slice(0, limit)
       .map((w) => w.id);
@@ -62,16 +64,21 @@
 
   /** Số thẻ của phiên "Bắt đầu hôm nay" nếu bấm bây giờ. */
   function dailyCount() {
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    if (isZh && learnflow) {
+      const plan = learnflow.todayPlan();
+      return plan.due + plan.newCount;
+    }
     return progress.dueIds().length + newWords(true).length;
   }
 
-  function start(kind, ids = []) {
+  function start(kind, ids = [], opts = {}) {
     if (kind === 'guided') return startGuided(ids && typeof ids === 'object' ? ids : {});
     const queue = buildQueue(kind, ids);
     if (!queue.length) return;
     const newIds = new Set(queue.filter((id) => !progress.cardOf(id)));
     const from = Minna.router.current === 'session' ? (session && session.from) || 'today' : Minna.router.current;
-    session = { kind, from, queue, newIds, learned: [], total: queue.length, done: 0, failed: new Set(), flipped: false };
+    session = { kind, from, queue, newIds, learned: [], total: queue.length, done: 0, failed: new Set(), flipped: false, thenGuided: Boolean(opts && opts.thenGuided) };
     Minna.router.go('session');
   }
 
@@ -408,11 +415,18 @@
       : finished.kind === 'practice'
         ? `Bạn vừa ôn thêm ${finished.done} thẻ. Lịch ôn không thay đổi.`
         : `Bạn vừa hoàn thành ${finished.done} thẻ. Các từ sẽ quay lại đúng ngày cần ôn.`;
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    const plan = (finished && finished.thenGuided && isZh && learnflow) ? learnflow.todayPlan() : null;
+    const nextGuidedBtn = (plan && plan.newCount > 0 && plan.lesson)
+      ? `<button class="btn btn-primary" data-action="continue-guided" data-lesson="${plan.lesson}">Học tiếp ${esc(vocab.title(plan.lesson))} (${plan.newCount} từ mới)</button>`
+      : '';
+    const hasPrimary = Boolean(quizIds.length || nextGuidedBtn);
     byId('s-stage').innerHTML = emptyState(`
       <h2 class="card-title text-2xl">${esc(title)}</h2><p class="opacity-80">${esc(detail)}</p>
       <div class="flex flex-wrap justify-center gap-2 mt-2">
+        ${nextGuidedBtn}
         ${quizIds.length ? `<button class="btn btn-primary" data-action="quiz">Kiểm tra ngay ${quizIds.length} từ vừa học</button>` : ''}
-        <button class="btn ${quizIds.length ? 'btn-outline' : 'btn-primary'}" data-action="home">Về trang ${back}</button>
+        <button class="btn ${hasPrimary ? 'btn-outline' : 'btn-primary'}" data-action="home">Về trang ${back}</button>
       </div>`);
     byId('s-btns').innerHTML = '';
     byId('s-count').textContent = '';
@@ -586,7 +600,11 @@
         if (optBtn) answerGuidedQuiz(g.quizQueue[0].data.options[Number(optBtn.dataset.gopt)]);
         return;
       }
-      if (e.target.closest('[data-action="home"]')) Minna.router.go(origin());
+      if (e.target.closest('[data-action="continue-guided"]')) {
+        const btn = e.target.closest('[data-action="continue-guided"]');
+        startGuided({ lesson: Number(btn.dataset.lesson) || learnflow.currentLesson() });
+      }
+      else if (e.target.closest('[data-action="home"]')) Minna.router.go(origin());
       else if (e.target.closest('[data-action="quiz"]')) Minna.views.quiz.startWith(quizIds);
     });
     const closeBtn = byId('s-close');
