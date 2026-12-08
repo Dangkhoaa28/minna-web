@@ -180,6 +180,7 @@
   }
 
   function completeGuidedChunk(g) {
+    const wasRemaining = learnflow.lessonProgress(g.lesson).remaining > 0;
     for (const w of g.chunk) {
       const m = g.misses[w.id] || 0;
       progress.grade(w.id, learnflow.firstGrade({ firstTry: m === 0, missesBeforeCorrect: m }));
@@ -188,6 +189,9 @@
       g.totalNewChars += added.length;
     }
     progress.flush();
+    if (wasRemaining && learnflow.lessonProgress(g.lesson).remaining === 0 && progress.markLessonDone) {
+      progress.markLessonDone();
+    }
     Minna.views.review.updateBadge();
 
     const next = learnflow.nextChunk(progress.config.zhChunk || 5, { lesson: g.lesson, ignoreQuota: g.ignoreQuota });

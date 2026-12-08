@@ -117,12 +117,57 @@
     return { due, newCount, lesson };
   }
 
+  /** Hai việc hôm nay cho Mục tiêu hôm nay (tiếng Trung): ôn từ + học bài. */
+  function todayGoal() {
+    const { utils } = Minna.core;
+    const log = progress.logOn(utils.todayKey());
+    const due = progress.dueIds().length;
+    const revDone = log.r || 0;
+    const revTotal = revDone + due;
+    const revComplete = due === 0;
+    const revFrac = revTotal > 0 ? revDone / revTotal : 1;
+
+    const lesson = currentLesson();
+    const all = vocab.lessons.filter((l) => !isPending(l));
+    const curIdx = lesson ? all.indexOf(lesson) : -1;
+    const nextUnfinished = curIdx >= 0
+      ? all.slice(curIdx + 1).find((l) => lessonProgress(l).remaining > 0) || all[curIdx + 1] || lesson
+      : (all[0] || lesson);
+    const curRem = lesson ? lessonProgress(lesson).remaining : 0;
+    const nextLesson = curRem > 0 ? lesson : nextUnfinished;
+
+    const hasCards = progress.cardCount ? progress.cardCount() > 0 : progress.schedule().length > 0;
+    const lessonComplete = Boolean(
+      (progress.lessonDoneToday && progress.lessonDoneToday() > 0) ||
+      progress.newLeftToday() === 0 ||
+      !lesson
+    );
+    const perDay = Math.max(1, progress.config.newPerDay || 10);
+    const lessonFrac = lessonComplete ? 1 : Math.min(1, (log.n || 0) / perDay);
+    const doneTasks = (revComplete ? 1 : 0) + (lessonComplete ? 1 : 0);
+
+    let action = 'lesson';
+    if (!hasCards) action = 'first';
+    else if (!revComplete && !lessonComplete) action = 'review-then-lesson';
+    else if (!revComplete && lessonComplete) action = 'review';
+    else if (revComplete && !lessonComplete) action = 'lesson';
+    else action = 'next-lesson';
+
+    return {
+      review: { due, done: revDone, frac: revFrac, complete: revComplete },
+      lesson: { lesson, nextLesson, frac: lessonFrac, complete: lessonComplete },
+      doneTasks,
+      action,
+    };
+  }
+
   Minna.core.learnflow = {
     lessonProgress,
     currentLesson,
     advanceIfDone,
     nextChunk,
     todayPlan,
+    todayGoal,
     firstGrade,
     newCharsOf,
     addCharCards,

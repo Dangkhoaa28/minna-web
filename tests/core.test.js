@@ -58,7 +58,7 @@ test('từ N3/N2 xếp theo độ phổ biến; tiến độ cũ (xếp あい�
   const idea = vocab.all.find((w) => w.lesson > 200 && w.reading === 'アイデア');
   assert.strictEqual(progress.cardOf(idea.id).t, 5);
   const saved = JSON.parse(store['mnn-app']);
-  assert.strictEqual(saved.v, 6);
+  assert.strictEqual(saved.v, 7);
   assert.deepStrictEqual(saved.config.learnLessons, [101]);
   assert.deepStrictEqual(saved.config.quizLessons, [25]);
   // Bản cũ trên máy chủ (v1) gộp vào cũng được chuyển mã.
@@ -475,7 +475,7 @@ test('progress.js lưu kết quả luyện viết chữ Hán và chuyển dữ l
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV2) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 6);
+  assert.strictEqual(saved.v, 7);
   assert.deepStrictEqual(saved.writing, {});
 
   progress.recordWriting('好', 4, 6);
@@ -585,7 +585,7 @@ test('progress.js v4 gộp 3 danh sách bài cũ thành zhLessons và giữ nguy
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV3) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 6);
+  assert.strictEqual(saved.v, 7);
   assert.deepStrictEqual(saved.config.zhLessons, [1001, 1002, 1003, 1004]);
   assert.strictEqual(saved.config.zhCurrent, null);
   assert.strictEqual(saved.config.zhChunk, 5);
@@ -1109,6 +1109,131 @@ test('SC-003 (009): forecast.defaultPace() chọn nút gần tốc độ thật 
   });
   assert.strictEqual(a3.Minna.core.forecast.defaultPace().actual, null);
   assert.strictEqual(a3.Minna.core.forecast.defaultPace().pick, 15);
+});
+
+test('SC-001 (010): learnflow.todayGoal() trả đúng 5 trạng thái và doneTasks', () => {
+  // 1. Chưa có thẻ nào → first
+  const a0 = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const g0 = a0.Minna.core.learnflow.todayGoal();
+  assert.strictEqual(g0.action, 'first');
+  assert.strictEqual(g0.review.complete, true);
+
+  // 2. 12 từ đến hạn, chưa học từ mới → review-then-lesson, doneTasks 0
+  const today = a0.Minna.core.utils.todayKey();
+  const w1001 = a0.Minna.core.vocab.all;
+  const due12 = {};
+  for (let i = 0; i < 12; i++) due12[w1001[i].id] = { iv: 1, due: today, t: 10 };
+  const a1 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, cards: due12, log: {}, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: { zhCurrent: 1003, zhLessons: [1003], newPerDay: 10, updatedAt: 1 } }),
+  });
+  const g1 = a1.Minna.core.learnflow.todayGoal();
+  assert.strictEqual(g1.action, 'review-then-lesson');
+  assert.strictEqual(g1.doneTasks, 0);
+
+  // 3. 0 đến hạn, chưa học → lesson, doneTasks 1
+  const futureCard = { [w1001[0].id]: { iv: 5, due: '2099-01-01', t: 10 } };
+  const a2 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, cards: futureCard, log: {}, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: { zhCurrent: 1003, zhLessons: [1003], newPerDay: 10, updatedAt: 1 } }),
+  });
+  const g2 = a2.Minna.core.learnflow.todayGoal();
+  assert.strictEqual(g2.action, 'lesson');
+  assert.strictEqual(g2.doneTasks, 1);
+
+  // 4. 0 đến hạn, newLeftToday() = 0 → next-lesson, doneTasks 2
+  const a3 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, cards: futureCard, log: { [today]: { n: 10, r: 0, q: 0, w: [] } }, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: { zhCurrent: 1003, zhLessons: [1003], newPerDay: 10, updatedAt: 1 } }),
+  });
+  const g3 = a3.Minna.core.learnflow.todayGoal();
+  assert.strictEqual(g3.action, 'next-lesson');
+  assert.strictEqual(g3.doneTasks, 2);
+
+  // 5. 5 đến hạn, học bài xong → review
+  const due5 = {};
+  for (let i = 0; i < 5; i++) due5[w1001[i].id] = { iv: 1, due: today, t: 10 };
+  const a4 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, cards: due5, log: { [today]: { n: 10, r: 0, q: 0, w: [] } }, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: { zhCurrent: 1003, zhLessons: [1003], newPerDay: 10, updatedAt: 1 } }),
+  });
+  const g4 = a4.Minna.core.learnflow.todayGoal();
+  assert.strictEqual(g4.action, 'review');
+});
+
+test('SC-002 & SC-003 (010): forecast.roadmapLessons() và defaultLessonPace()', () => {
+  const base = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { vocab, utils } = base.Minna.core;
+  const today = utils.todayKey();
+  const cards = {};
+  for (const w of vocab.wordsOf(vocab.groups[0].lessons)) cards[w.id] = { iv: 5, due: '2099-01-01', t: 10 };
+  // HSK 2 có 19 bài; học hết 7 bài đầu → còn 12 bài
+  for (const l of vocab.groups[1].lessons.slice(0, 7)) {
+    for (const w of vocab.wordsOf([l])) cards[w.id] = { iv: 1, due: '2099-01-01', t: 10 };
+  }
+  const app = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({
+      v: 7,
+      cards,
+      log: { [today]: { n: 0, r: 0, q: 0, ld: 10, w: [] } },
+      grammar: {}, listen: {}, writing: {}, mistakes: {},
+      config: { zhCurrent: vocab.groups[1].lessons[7], zhLessons: vocab.groups[1].lessons, updatedAt: 1 },
+    }),
+  });
+  const now = new Date(2026, 11, 8).getTime();
+  const r3 = app.Minna.core.forecast.roadmapLessons(3, now);
+  assert.strictEqual(r3.nodes[0].state, 'done');
+  assert.strictEqual(r3.nodes[1].state, 'current');
+  assert.strictEqual(r3.nodes[1].doneLessons, 7);
+  assert.strictEqual(r3.nodes[1].lessons, 19);
+  assert.strictEqual(r3.weeksLeft, 4);
+  const r5 = app.Minna.core.forecast.roadmapLessons(5, now);
+  assert.ok(r5.nodes[1].finish < r3.nodes[1].finish);
+  for (let i = 2; i < r3.nodes.length; i++) {
+    assert.ok(r3.nodes[i].finish >= r3.nodes[i - 1].finish);
+  }
+  assert.strictEqual(app.Minna.core.forecast.defaultLessonPace().actual, 2.5);
+  assert.strictEqual(app.Minna.core.forecast.defaultLessonPace().pick, 3);
+  assert.strictEqual(base.Minna.core.forecast.defaultLessonPace().actual, null);
+  assert.strictEqual(base.Minna.core.forecast.defaultLessonPace().pick, 3);
+});
+
+test('SC-004 & SC-005 (010): mistakes vào/ra danh sách, chuyển đổi v6 → v7 và merge()', () => {
+  const base = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const today = base.Minna.core.utils.todayKey();
+  const oldV6 = {
+    v: 6,
+    cards: {
+      [base.Minna.core.vocab.all[0].id]: { iv: 1, due: today, t: 100, l: 3, lr: today },
+      [base.Minna.core.vocab.all[1].id]: { iv: 5, due: '2099-01-01', t: 100, l: 1, lr: today },
+    },
+    log: {}, grammar: {}, listen: {}, writing: {}, config: { updatedAt: 1 },
+  };
+  const mig = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV6) });
+  const { progress } = mig.Minna.core;
+  // Gieo từ thẻ l >= 2 trong 30 ngày qua
+  assert.strictEqual(progress.hardList().length, 1);
+  assert.strictEqual(progress.hardList()[0].id, base.Minna.core.vocab.all[0].id);
+
+  // Từ mới: 1 lần sai chưa vào, 2 lần sai mới vào
+  const id2 = base.Minna.core.vocab.all[2].id;
+  const t0 = new Date(2026, 11, 8, 10).getTime();
+  progress.recordMistake(id2, 'tone', '', t0);
+  assert.ok(!progress.hardList({ now: t0 }).some((x) => x.id === id2));
+  progress.recordMistake(id2, 'char', '你', t0 + 1000);
+  const item = progress.hardList({ now: t0 }).find((x) => x.id === id2);
+  assert.ok(item && item.kind === 'char' && item.x === '你');
+
+  // Đúng tối đa 1 lần/ngày; 3 ngày liền thì ra khỏi danh sách
+  progress.recordCorrect(id2, t0 + 2000);
+  progress.recordCorrect(id2, t0 + 3000);
+  assert.strictEqual(progress.mistakeOf(id2).ok, 1);
+  progress.recordCorrect(id2, t0 + 86400000);
+  assert.strictEqual(progress.mistakeOf(id2).ok, 2);
+  const res3 = progress.recordCorrect(id2, t0 + 2 * 86400000);
+  assert.strictEqual(res3.fixed, true);
+  assert.ok(!progress.hardList({ now: t0 + 2 * 86400000 }).some((x) => x.id === id2));
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

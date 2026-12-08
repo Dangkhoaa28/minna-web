@@ -12,6 +12,8 @@
   const SECONDS_PER_WORD = 8;
   const LEVELS = { light: 2, heavy: 5 }; // ngưỡng phút: Nhẹ < 2 phút (N < 15), Nặng >= 5 phút (N >= 35)
   const PACES = [5, 10, 15, 20];
+  const LESSON_PACES = [1, 2, 3, 5];
+  const DEFAULT_LESSONS_PER_WEEK = 3;
   const WEEKDAYS = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 
   function levelOf(n, minutes) {
@@ -129,12 +131,92 @@
     return { actual, pick };
   }
 
+  /** Chặng đường học theo bài với tốc độ `perWeek` bài/tuần. */
+  function roadmapLessons(perWeek, now = Date.now()) {
+    const p = Math.max(1, Number(perWeek) || DEFAULT_LESSONS_PER_WEEK);
+    const curLesson = learnflow && learnflow.currentLesson ? learnflow.currentLesson() : null;
+    const curGroup = curLesson && vocab.groupOf ? vocab.groupOf(curLesson) : null;
+
+    const raw = vocab.groups.map((g) => {
+      const lessons = g.lessons.length;
+      const doneLessons = g.lessons.filter((l) => learnflow.lessonProgress(l).remaining === 0).length;
+      const remainingLessons = lessons - doneLessons;
+      return { key: g.key, name: g.name, lessons, doneLessons, remainingLessons };
+    });
+
+    let curIdx = curGroup ? raw.findIndex((g) => g.key === curGroup.key) : -1;
+    if (curIdx >= 0 && raw[curIdx].remainingLessons === 0) {
+      curIdx = raw.findIndex((g) => g.remainingLessons > 0);
+    } else if (curIdx < 0) {
+      curIdx = raw.findIndex((g) => g.remainingLessons > 0);
+    }
+
+    let cumLessons = 0;
+    let passedCurrent = false;
+    const nodes = raw.map((g, idx) => {
+      let state = 'next';
+      if (g.remainingLessons === 0 && g.lessons > 0) {
+        state = 'done';
+      } else if (idx === curIdx) {
+        state = 'current';
+        passedCurrent = true;
+      }
+      let finish = null;
+      if (state !== 'done') {
+        if (state === 'current' || passedCurrent || curIdx < 0) {
+          cumLessons += g.remainingLessons;
+          finish = new Date(now + Math.ceil((cumLessons * 7) / p) * 86400000);
+        } else {
+          finish = new Date(now + Math.ceil((g.remainingLessons * 7) / p) * 86400000);
+        }
+      }
+      return {
+        key: g.key,
+        name: g.name,
+        lessons: g.lessons,
+        doneLessons: g.doneLessons,
+        state,
+        finish,
+      };
+    });
+
+    const current = nodes.find((n) => n.state === 'current') || null;
+    const currentRaw = curIdx >= 0 ? raw[curIdx] : null;
+    const weeksLeft = currentRaw ? Math.ceil(currentRaw.remainingLessons / p) : 0;
+    return { current, nodes, weeksLeft, perWeek: p };
+  }
+
+  /** Tốc độ học xong bài thực tế 4 tuần qua (28 ngày) và nút gần nhất trong [1, 2, 3, 5]. */
+  function defaultLessonPace() {
+    const today = todayKey();
+    let totalDone = 0;
+    for (let i = 0; i < 28; i++) {
+      totalDone += progress.logOn(addDays(today, -i)).ld || 0;
+    }
+    if (!totalDone) return { actual: null, pick: DEFAULT_LESSONS_PER_WEEK };
+    const actual = Math.round((totalDone / 4) * 10) / 10;
+    let pick = LESSON_PACES[0];
+    let bestDiff = Infinity;
+    for (const p of LESSON_PACES) {
+      const diff = Math.abs(p - actual);
+      if (diff <= bestDiff) {
+        bestDiff = diff;
+        pick = p;
+      }
+    }
+    return { actual, pick };
+  }
+
   Minna.core.forecast = {
     SECONDS_PER_WORD,
     LEVELS,
     PACES,
+    LESSON_PACES,
+    DEFAULT_LESSONS_PER_WEEK,
     weekLoad,
     roadmap,
     defaultPace,
+    roadmapLessons,
+    defaultLessonPace,
   };
 })(window.Minna);

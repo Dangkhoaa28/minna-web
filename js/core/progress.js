@@ -11,7 +11,12 @@
   const STORAGE_KEY = (lang && lang.current().storageKey) || 'mnn-app';
   const LEGACY_KNOWN_KEY = 'mnn-known';
   const LEGACY_SELECTION_KEY = 'mnn-sel';
-  const SCHEMA_VERSION = 6; // 6: chuyển id từ HSK 4-6 theo VOCAB_ZH_ID_MAP khi chia lại bài theo chủ đề
+  const SCHEMA_VERSION = 7; // 7: thêm mistakes (từ khó) và log.ld (số bài xong)
+  const HARD_MIN_ERRORS = 2;
+  const HARD_WINDOW_DAYS = 30;
+  const HARD_FIX_STREAK = 3;
+  const HARD_SHOW = 8;
+  const HARD_MAX_LOG = 10;
 
   /** Trạng thái của một từ. */
   const Status = Object.freeze({ NEW: 'new', LEARNING: 'learn', KNOWN: 'known' });
@@ -53,7 +58,7 @@
   }
 
   function emptyState() {
-    return { v: SCHEMA_VERSION, cards: {}, log: {}, grammar: {}, listen: {}, writing: {}, config: defaultConfig() };
+    return { v: SCHEMA_VERSION, cards: {}, log: {}, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: defaultConfig() };
   }
 
   /**
@@ -151,7 +156,18 @@
         if (combined.length) mergedConfig.zhLessons = combined;
       }
     }
-    return { ...emptyState(), ...saved, v: SCHEMA_VERSION, writing: (saved && saved.writing) || {}, config: mergedConfig };
+    const seededMistakes = {};
+    if (LANG_CODE === 'zh' && (saved.v || 0) < 7 && !saved.mistakes) {
+      const cutoff = utils.addDays(utils.todayKey(), -(HARD_WINDOW_DAYS - 1));
+      for (const [id, c] of Object.entries(saved.cards || {})) {
+        if (!vocab.byId[id] || (c.l || 0) < HARD_MIN_ERRORS) continue;
+        if (c.lr && c.lr >= cutoff) {
+          seededMistakes[id] = { e: [{ d: c.lr, k: 'forgot' }, { d: c.lr, k: 'forgot' }], ok: 0, okd: null, t: c.t || Date.now() };
+        }
+      }
+    }
+    const mistakes = (saved && saved.mistakes) || seededMistakes;
+    return { ...emptyState(), ...saved, v: SCHEMA_VERSION, writing: (saved && saved.writing) || {}, mistakes, config: mergedConfig };
   }
 
   const savedState = storage.read(STORAGE_KEY, null);
@@ -303,6 +319,99 @@
 
   /** Độ khó để so sánh: dùng d của FSRS, thẻ cũ thì suy từ hệ số dễ. */
   const hardness = (c) => (c.d != null ? c.d : 5 + (2.5 - (c.ef ?? 2.5)) * 4);
+
+  const dayKeyOf = (ts) => {
+    const d = new Date(ts);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  /** Ghi một lần sai cho từ ở chế độ zh; đặt chuỗi đúng liên tiếp về 0. */
+  function recordMistake(id, kind, extra, now = Date.now()) {
+    if (!vocab.byId[id]) return;
+    if (!state.mistakes) state.mistakes = {};
+    const today = dayKeyOf(now);
+    const cutoff = utils.addDays(today, -(HARD_WINDOW_DAYS - 1));
+    const cur = state.mistakes[id] || { e: [], ok: 0, okd: null, t: 0 };
+    const recent = (cur.e || []).filter((item) => item.d >= cutoff);
+    const entry = { d: today, k: kind || 'forgot' };
+    if (extra) entry.x = extra;
+    recent.push(entry);
+    state.mistakes[id] = {
+      e: recent.slice(-HARD_MAX_LOG),
+      ok: 0,
+      okd: null,
+      t: now,
+    };
+    persist();
+  }
+
+  /** Ghi một lần trả lời đúng cho từ đang nằm trong danh sách từ khó (tối đa 1 lần/ngày). */
+  function recordCorrect(id, now = Date.now()) {
+    if (!state.mistakes || !state.mistakes[id]) return { fixed: false };
+    const today = dayKeyOf(now);
+    const cutoff = utils.addDays(today, -(HARD_WINDOW_DAYS - 1));
+    const m = state.mistakes[id];
+    m.e = (m.e || []).filter((item) => item.d >= cutoff);
+    if (!m.e.length) {
+      delete state.mistakes[id];
+      persist();
+      return { fixed: false };
+    }
+    if (m.okd === today) return { fixed: false, streak: m.ok || 0 };
+    m.ok = (m.ok || 0) + 1;
+    m.okd = today;
+    m.t = now;
+    if (m.ok >= HARD_FIX_STREAK) {
+      delete state.mistakes[id];
+      persist();
+      return { fixed: true };
+    }
+    persist();
+    return { fixed: false, streak: m.ok };
+  }
+
+  /** Danh sách từ khó trong 30 ngày gần nhất (≥ 2 lần sai), sắp xếp nhiều lỗi nhất rồi mới nhất. */
+  function hardList({ now } = {}) {
+    const today = now ? dayKeyOf(now) : utils.todayKey();
+    const cutoff = utils.addDays(today, -(HARD_WINDOW_DAYS - 1));
+    const out = [];
+    for (const [id, m] of Object.entries(state.mistakes || {})) {
+      if (!vocab.byId[id]) continue;
+      const recent = (m.e || []).filter((item) => item.d >= cutoff);
+      if (recent.length < HARD_MIN_ERRORS) continue;
+      const lastItem = recent[recent.length - 1];
+      out.push({
+        id,
+        count: recent.length,
+        last: lastItem.d,
+        kind: lastItem.k,
+        x: lastItem.x || '',
+        ok: m.ok || 0,
+      });
+    }
+    return out.sort((a, b) => b.count - a.count || (b.last > a.last ? 1 : b.last < a.last ? -1 : 0));
+  }
+
+  function mistakeOf(id) {
+    return (state.mistakes && state.mistakes[id]) || null;
+  }
+
+  function markLessonDone() {
+    const log = dayLog(utils.todayKey());
+    log.ld = (log.ld || 0) + 1;
+    persist();
+  }
+
+  function lessonDoneToday() {
+    return state.log[utils.todayKey()]?.ld || 0;
+  }
+
+  function cardCount() {
+    return Object.keys(state.cards).length;
+  }
 
   /** Số từ mới trung bình mỗi ngày trong `days` ngày gần nhất (chỉ tính ngày có học). */
   function averageNewPerDay(days = 14) {
@@ -490,7 +599,7 @@
       }
       for (const day in src.log) {
         const target = out.log[day] || (out.log[day] = { n: 0, r: 0, q: 0, qc: 0 });
-        for (const k of ['n', 'r', 'q', 'qc', 'kn', 'kr', 'rn', 'rr']) target[k] = Math.max(target[k] || 0, src.log[day][k] || 0);
+        for (const k of ['n', 'r', 'q', 'qc', 'kn', 'kr', 'rn', 'rr', 'ld']) target[k] = Math.max(target[k] || 0, src.log[day][k] || 0);
       }
     }
     for (const src of [a, b]) {
@@ -507,6 +616,10 @@
       for (const ch in src.writing || {}) {
         const mark = src.writing[ch];
         if (!out.writing[ch] || (mark.t || 0) > (out.writing[ch].t || 0)) out.writing[ch] = mark;
+      }
+      for (const id in src.mistakes || {}) {
+        const m = src.mistakes[id];
+        if (!out.mistakes[id] || (m.t || 0) > (out.mistakes[id].t || 0)) out.mistakes[id] = m;
       }
     }
     out.config = (a.config.updatedAt || 0) >= (b.config.updatedAt || 0) ? a.config : b.config;
@@ -562,8 +675,13 @@
     Status,
     STORAGE_KEY,
     get config() { return state.config; },
-    statusOf, cardOf, countByStatus, dueIds, overdueCount, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
+    HARD_MIN_ERRORS,
+    HARD_WINDOW_DAYS,
+    HARD_FIX_STREAK,
+    HARD_SHOW,
+    statusOf, cardOf, cardCount, countByStatus, dueIds, overdueCount, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
     logOn, bestStreak, hardestWords, averageNewPerDay,
+    recordMistake, recordCorrect, hardList, mistakeOf, markLessonDone, lessonDoneToday,
     grade, markKnown, recordQuizAnswer, updateConfig, toggleLesson,
     grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen, writingOf, recordWriting, pinyinResult,
     kanjiId, isKanjiId, kanjiDue, kanjiNewLeftToday, radicalId, dueAmong, radicalNewLeftToday,
