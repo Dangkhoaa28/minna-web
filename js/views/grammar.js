@@ -311,10 +311,13 @@
         ${lessons.map((g) => {
           const isOpen = g.key === group.key;
           const kCount = knownCount(g.items);
+          const shortLbl = lessonMainLabel(g).replace(/^HSK\s*\d+\s*·\s*/, '');
           return `<div class="gz-lesson ${isOpen ? 'is-open' : ''}">
             <button type="button" class="gz-lesson-btn" data-gz-lesson="${esc(g.key)}" aria-expanded="${isOpen}">
-              <span class="font-semibold text-base block jp">${esc(lessonMainLabel(g))}</span>
-              <span class="text-sm opacity-70">${g.items.length} mẫu · đã thuộc ${kCount}</span>
+              <span class="flex items-center justify-between gap-2 w-full">
+                <span class="font-semibold text-sm jp truncate">${esc(shortLbl)}</span>
+                <span class="text-xs opacity-65 shrink-0">${kCount}/${g.items.length}</span>
+              </span>
             </button>
             ${isOpen ? `<div class="gz-items">
               ${g.items.map((it) => {
