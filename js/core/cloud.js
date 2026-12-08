@@ -10,7 +10,7 @@
 (function (Minna) {
   'use strict';
 
-  const { storage } = Minna.core;
+  const { storage, lang } = Minna.core;
   const progress = Minna.core.progress;
 
   const CONFIG_KEY = 'mnn-cloud';
@@ -146,6 +146,47 @@
     if (error) throw error;
   }
 
+  function hasValidProgress(obj) {
+    return !!obj && (typeof obj.cards === 'object' || typeof obj.w === 'object');
+  }
+
+  /** Gộp dữ liệu tải từ máy chủ vào cả hai ngôn ngữ, chịu được payload cũ chưa có trường `zh`. */
+  function applyRemotePayload(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    const code = lang ? lang.getCode() : 'ja';
+    const remoteZh = remote.zh && typeof remote.zh === 'object' ? remote.zh : null;
+    const { zh: _omit, ...remoteJa } = remote;
+
+    if (code === 'zh') {
+      if (hasValidProgress(remoteZh)) progress.mergeState(remoteZh);
+      if (hasValidProgress(remoteJa)) {
+        const jaKey = lang.PACKAGES.ja.storageKey;
+        const localJa = progress.migrate(storage.read(jaKey, null));
+        storage.write(jaKey, progress.merge(localJa, progress.migrate(remoteJa)));
+      }
+      return;
+    }
+
+    if (hasValidProgress(remoteJa)) progress.mergeState(remoteJa);
+    if (hasValidProgress(remoteZh) && lang) {
+      const zhKey = lang.PACKAGES.zh.storageKey;
+      const localZh = storage.read(zhKey, null) || progress.emptyState();
+      storage.write(zhKey, progress.merge(localZh, progress.migrate(remoteZh)));
+    }
+  }
+
+  /** Đóng gói dữ liệu cả tiếng Nhật và tiếng Trung (nếu có) để đẩy lên máy chủ. */
+  function buildRemotePayload() {
+    const code = lang ? lang.getCode() : 'ja';
+    const jaState = code === 'ja'
+      ? progress.snapshot()
+      : (storage.read(lang.PACKAGES.ja.storageKey, null) || progress.emptyState());
+    const zhState = code === 'zh'
+      ? progress.snapshot()
+      : (lang ? storage.read(lang.PACKAGES.zh.storageKey, null) : null);
+    return zhState ? { ...jaState, zh: zhState } : jaState;
+  }
+
   /**
    * Đồng bộ hai chiều. Với replace=true thì ghi đè bản trên máy chủ bằng bản trên máy
    * (dùng khi người học chủ động xoá toàn bộ tiến độ).
@@ -164,10 +205,10 @@
         const remote = await fetchRemote();
         if (remote) {
           applyingRemote = true;
-          try { progress.mergeState(remote); } finally { applyingRemote = false; }
+          try { applyRemotePayload(remote); } finally { applyingRemote = false; }
         }
       }
-      await writeRemote(progress.snapshot());
+      await writeRemote(buildRemotePayload());
       const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       setStatus(State.SYNCED, `Đã đồng bộ với Supabase lúc ${time} (${user.email}).`);
     } catch (err) {
@@ -199,6 +240,7 @@
 
   Minna.core.cloud = {
     State, init, getConfig, saveConfig, signIn, signUp, signOut, sync,
+    applyRemotePayload, buildRemotePayload,
     get status() { return status; },
     get user() { return user; },
     onStatus: (fn) => listeners.add(fn),

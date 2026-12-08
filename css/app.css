@@ -491,3 +491,1421 @@ body {
 .main-menu .nav-due { position: static; margin-left: .3rem; }
 .nav-due[hidden] { display: none; }
 .dock .nav-due { position: absolute; top: .15rem; right: calc(50% - 1.4rem); }
+
+/* Trang Học lộ trình tiếng Trung */
+.lz-topbar { align-items: center; }
+.lz-hero { max-width: 720px; }
+.hanzi-char-btn {
+  background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer;
+  border-bottom: 1px dashed color-mix(in oklab, currentColor 35%, transparent);
+}
+.hanzi-char-btn:hover { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+#v-session.on { overscroll-behavior: contain; }
+@media (min-width: 1024px) {
+  #v-session .layout-with-panel { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  #v-session .layout-with-panel:has(> aside[hidden]) { grid-template-columns: minmax(0, 1fr); }
+}
+.guided-stage { max-width: 720px; margin-inline: auto; }
+.guided-card { min-height: 320px; }
+.guided-card .card-body { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.75rem; }
+.guided-word { font-size: 5rem; line-height: 1.15; font-weight: 700; }
+.guided-pinyin { font-size: 1.75rem; font-weight: 600; color: var(--color-primary); }
+.guided-meaning { font-size: 1.375rem; }
+@media (max-width: 640px) {
+  .guided-word { font-size: 3.75rem; }
+  .guided-card { min-height: 260px; }
+}
+@media (max-width: 640px) {
+  .lz-topbar .select { font-size: .875rem; }
+}
+.py-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+.py-body code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--color-base-200);
+  font-size: 0.85em;
+}
+.py-tone-svg {
+  display: block;
+}
+
+/* ---------- Lịch ôn tuần này (spec 009) ---------- */
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.week-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.5rem 0.25rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-200);
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+button.week-tile {
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+button.week-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px color-mix(in oklab, var(--color-primary) 22%, transparent);
+}
+
+.week-tile.is-today {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100));
+}
+
+.week-day { font-size: 0.7rem; font-weight: 600; opacity: 0.85; white-space: nowrap; }
+.week-date { font-size: 0.65rem; opacity: 0.55; }
+.week-num { font-size: 1.15rem; line-height: 1.2; font-variant-numeric: tabular-nums; margin-top: 0.15rem; }
+.week-unit { font-size: 0.65rem; opacity: 0.6; margin-top: -0.1rem; }
+.week-lv {
+  margin-top: 0.2rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 9999px;
+}
+
+.week-rest .week-lv { background: var(--color-base-300); opacity: 0.7; }
+.week-light .week-lv { background: color-mix(in oklab, var(--color-success) 18%, transparent); color: var(--color-success); }
+.week-medium .week-lv { background: color-mix(in oklab, var(--color-info) 18%, transparent); color: var(--color-info); }
+.week-heavy .week-lv { background: color-mix(in oklab, var(--color-warning) 22%, transparent); color: var(--color-warning); }
+
+.week-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.week-note-overdue {
+  background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100));
+  border: 1px solid color-mix(in oklab, var(--color-error) 28%, transparent);
+}
+
+@media (max-width: 480px) {
+  .week-grid { gap: 0.2rem; }
+  .week-tile { padding: 0.35rem 0.1rem; }
+  .week-day { font-size: 0.58rem; letter-spacing: -0.02em; }
+  .week-date { font-size: 0.58rem; }
+  .week-num { font-size: 0.95rem; }
+  .week-unit { font-size: 0.58rem; }
+  .week-lv { font-size: 0.56rem; padding: 0.05rem 0.22rem; }
+}
+
+/* ---------- Chặng đường học (spec 009) ---------- */
+
+.road-wrap {
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.road {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-width: 480px;
+  padding-top: 0.25rem;
+}
+
+.road-line {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 2.35rem;
+  height: 4px;
+  background: var(--color-base-300);
+  border-radius: 9999px;
+  z-index: 0;
+}
+
+.road-line > i {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 9999px;
+}
+
+.road-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+}
+
+.road-here {
+  min-height: 1.1rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.road-dot {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--color-base-100);
+  border: 2px solid var(--color-base-300);
+}
+
+.road-done .road-dot {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-success-content, #fff);
+}
+
+.road-current .road-dot {
+  border-width: 3px;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 16%, transparent);
+}
+
+.road-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin-top: 0.1rem;
+  white-space: nowrap;
+}
+
+.road-sub {
+  font-size: 0.65rem;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.road-count {
+  font-size: 0.65rem;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+/* ---------- Mục tiêu hôm nay 2 màu (spec 010) ---------- */
+
+.goal-ring {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goal-ring.is-done {
+  border-radius: 9999px;
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-success) 35%, transparent);
+}
+
+.goal-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.goal-track-rev { stroke: color-mix(in oklab, var(--color-info) 22%, var(--color-base-200)); }
+.goal-track-les { stroke: color-mix(in oklab, var(--color-warning) 24%, var(--color-base-200)); }
+.goal-arc-rev { stroke: var(--color-info); }
+.goal-arc-les { stroke: var(--color-warning); }
+
+.goal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.goal-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.2rem;
+  margin-top: 0.42rem;
+  flex-shrink: 0;
+}
+
+.goal-dot-rev { background: var(--color-info); }
+.goal-dot-les { background: var(--color-warning); }
+.goal-rev-text { color: #1d4ed8; }
+.goal-les-text { color: #c2410c; }
+[data-theme="dark"] .goal-rev-text,
+[data-theme="night"] .goal-rev-text,
+[data-theme="dim"] .goal-rev-text { color: #60a5fa; }
+[data-theme="dark"] .goal-les-text,
+[data-theme="night"] .goal-les-text,
+[data-theme="dim"] .goal-les-text { color: #fb923c; }
+
+/* ---------- Từ khó (spec 010) ---------- */
+
+.hard-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+  min-width: 0;
+}
+
+.hard-tile:hover {
+  border-color: var(--color-primary);
+  background: var(--color-base-200);
+}
+
+.hard-dots {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.hard-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-base-300);
+  background: transparent;
+}
+
+.hard-dot.is-on {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.hard-chip {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.08rem 0.45rem;
+  border-radius: 9999px;
+}
+
+.hard-chip-char { background: color-mix(in oklab, var(--color-warning) 18%, transparent); color: var(--color-warning); }
+.hard-chip-tone { background: color-mix(in oklab, var(--color-error) 16%, transparent); color: var(--color-error); }
+.hard-chip-read { background: color-mix(in oklab, var(--color-secondary) 16%, transparent); color: var(--color-secondary); }
+.hard-chip-meaning { background: color-mix(in oklab, var(--color-info) 16%, transparent); color: var(--color-info); }
+.hard-chip-forgot { background: var(--color-base-200); opacity: 0.8; }
+
+.hard-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px dashed var(--color-base-300);
+  border-radius: 0.65rem;
+}
+
+.hard-result {
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.65rem;
+  background: color-mix(in oklab, var(--color-success) 14%, var(--color-base-100));
+  border: 1px solid color-mix(in oklab, var(--color-success) 35%, transparent);
+  font-size: 0.875rem;
+}
+
+/* ---------- Trang Học & Dải bài lướt ngang (spec 011) ---------- */
+
+.lz-levels {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.lz-levels::-webkit-scrollbar { display: none; }
+
+.lz-lv {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 84px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.lz-lv.is-active {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  border-color: var(--color-primary);
+}
+
+.lz-lv-bar {
+  width: 100%;
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, currentColor 20%, transparent);
+  margin-top: 0.3rem;
+  overflow: hidden;
+}
+
+.lz-lv-bar > i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+.lz-segs {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+}
+
+.lz-segs > i {
+  flex: 1;
+  border-radius: 9999px;
+  background: var(--color-base-300);
+}
+
+.lz-segs > i.is-done {
+  background: var(--color-primary);
+}
+
+.lz-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.lz-wchip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-200);
+}
+
+.lz-wchip.is-learned,
+.lz-wchip.is-seen {
+  background: color-mix(in oklab, var(--color-success) 15%, var(--color-base-100));
+  border-color: color-mix(in oklab, var(--color-success) 40%, transparent);
+}
+
+.lz-wchip.is-cur {
+  background: color-mix(in oklab, var(--color-primary) 14%, var(--color-base-100));
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.lz-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.5rem;
+}
+
+.lz-part {
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-200);
+  text-align: left;
+}
+
+button.lz-part.is-link {
+  cursor: pointer;
+}
+
+button.lz-part.is-link:hover {
+  border-color: var(--color-primary);
+}
+
+.lz-extra-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  transition: opacity 0.12s ease;
+}
+
+.lz-extra-row:hover { opacity: 0.8; }
+
+.lz-rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lz-rail-track {
+  display: flex;
+  gap: 0.65rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 0.25rem 0.15rem;
+  flex: 1;
+  min-width: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 92%, transparent);
+  mask-image: linear-gradient(to right, #000 92%, transparent);
+}
+.lz-rail-track::-webkit-scrollbar { display: none; }
+
+.lz-card {
+  flex: 0 0 218px;
+  scroll-snap-align: start;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+
+.lz-card:hover { transform: translateY(-1px); border-color: var(--color-primary); }
+.lz-card.is-done { background: color-mix(in oklab, var(--color-success) 10%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-success) 35%, transparent); }
+.lz-card.is-cur { border-width: 2px; border-color: var(--color-primary); }
+.lz-card.is-b0 { background: color-mix(in oklab, var(--color-secondary) 10%, var(--color-base-100)); border: 1px dashed var(--color-secondary); }
+
+.lz-card-bar {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-base-300);
+  overflow: hidden;
+}
+.lz-card-bar > i { display: block; height: 100%; background: var(--color-primary); }
+
+.lz-rail-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+.lz-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.lz-dots > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-base-300);
+}
+.lz-dots > i.is-b0 { background: var(--color-secondary); }
+.lz-dots > i.is-done { background: var(--color-success); }
+.lz-dots > i.is-cur { width: 18px; background: var(--color-primary); }
+
+/* ---------- Bảng Tuỳ chọn trượt phải (spec 011) ---------- */
+
+#lz-opts .lz-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(640px, 100vw);
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.16);
+}
+
+.lz-qnum {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  shrink: 0;
+}
+
+.lz-opt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.65rem 0.5rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  cursor: pointer;
+  min-height: 58px;
+  justify-content: center;
+}
+
+.lz-opt-card small { font-size: 0.7rem; opacity: 0.7; }
+.lz-opt-card.is-on {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+}
+.lz-opt-card.is-near { border-style: dashed; border-color: var(--color-primary); }
+
+.lz-opt-prev {
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px dashed var(--color-base-300);
+  background: var(--color-base-200);
+}
+
+/* ---------- 4 màn học từ mới (spec 011) ---------- */
+
+.gs-wrap {
+  max-width: 920px;
+  margin-inline: auto;
+  padding-bottom: 1.5rem;
+}
+
+.gs-bar {
+  display: flex;
+  gap: 4px;
+  height: 6px;
+  margin-bottom: 0.75rem;
+}
+
+.gs-bar > i {
+  flex: 1;
+  border-radius: 9999px;
+  background: var(--color-base-300);
+}
+.gs-bar > i.is-done { background: var(--color-success); }
+.gs-bar > i.is-cur { background: var(--color-primary); }
+
+.gs-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.gs-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 9999px;
+  background: var(--color-base-200);
+  opacity: 0.75;
+}
+.gs-pill.is-done {
+  background: color-mix(in oklab, var(--color-success) 18%, var(--color-base-100));
+  color: var(--color-success);
+  opacity: 1;
+}
+.gs-pill.is-cur {
+  background: color-mix(in oklab, var(--color-primary) 16%, var(--color-base-100));
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+.gs-cols {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .gs-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.gs-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-base-300);
+}
+@media (max-width: 639px) {
+  .gs-foot:has(> div) {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .gs-foot:has(> div) > .btn-primary {
+    width: 100%;
+  }
+}
+
+/* ---------- Trang Ngữ pháp tiếng Trung (spec 012) ---------- */
+
+main:has(#v-grammar.on #gz:not([hidden])),
+main:has(#v-grammar.on #g-listen-host:not([hidden])) {
+  max-width: 100%;
+}
+
+.gz-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.gz-lv {
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.gz-lv.is-on {
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 14%, var(--color-base-100));
+  color: var(--color-primary);
+}
+
+.gz-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .gz-wrap {
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.gz-side,
+.gz-main {
+  min-width: 0;
+}
+
+.gz-side {
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box, 1rem);
+  padding: 0.75rem;
+}
+
+@media (min-width: 900px) {
+  .gz-side {
+    position: sticky;
+    top: 4.5rem;
+    max-height: calc(100vh - 5.5rem);
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.gz-side-hd {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+  padding: 0.25rem 0.4rem 0.55rem;
+  shrink: 0;
+}
+
+.gz-lessons {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+@media (min-width: 900px) {
+  .gz-lessons {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+    overflow-x: visible;
+    overflow-y: auto;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+}
+
+.gz-lesson {
+  flex: 0 0 auto;
+  min-width: 190px;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+}
+
+@media (min-width: 900px) {
+  .gz-lesson {
+    min-width: 0;
+  }
+}
+
+.gz-lesson.is-open {
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 4%, var(--color-base-100));
+  padding: 0.25rem;
+}
+
+.gz-lesson-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.gz-lesson-btn:hover {
+  background: var(--color-base-200);
+}
+
+.gz-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.25rem 0.25rem 0.35rem;
+}
+
+.gz-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.5rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  min-height: 42px;
+}
+
+.gz-item:hover {
+  background: var(--color-base-200);
+}
+
+.gz-item.is-on {
+  background: color-mix(in oklab, var(--color-primary) 14%, var(--color-base-100));
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.gz-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in oklab, var(--color-base-content) 30%, transparent);
+  shrink: 0;
+}
+
+.gz-dot.is-ok {
+  border-color: var(--color-success);
+  background: var(--color-success);
+}
+
+.gz-box-hd {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+  margin-bottom: 0.55rem;
+}
+
+.gz-box {
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+  border-radius: 0.85rem;
+  padding: 0.85rem 1rem;
+}
+
+.gz-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.gz-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+}
+
+.gz-part-lbl {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.gz-part small {
+  font-size: 1.05rem;
+  opacity: 0.95;
+  margin-top: 0.15rem;
+}
+
+.gz-part.s {
+  background: color-mix(in oklab, var(--color-info) 16%, var(--color-base-100));
+  border-color: color-mix(in oklab, var(--color-info) 40%, transparent);
+  color: color-mix(in oklab, var(--color-info) 35%, var(--color-base-content));
+}
+
+.gz-part.k {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+.gz-part.o {
+  background: color-mix(in oklab, var(--color-success) 16%, var(--color-base-100));
+  border-color: color-mix(in oklab, var(--color-success) 40%, transparent);
+  color: color-mix(in oklab, var(--color-success) 35%, var(--color-base-content));
+}
+
+.gz-plus {
+  font-weight: 700;
+  opacity: 0.5;
+}
+
+.gz-grid2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .gz-grid2 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.gz-forms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.gz-form-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.6rem;
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.gz-form-row:hover {
+  border-color: var(--color-primary);
+}
+
+.gz-form-lbl {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  width: 6.2rem;
+  shrink: 0;
+}
+
+.gz-form-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gz-form-play {
+  opacity: 0.55;
+  font-size: 0.85rem;
+}
+
+.gz-kw {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.gz-ex {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+}
+
+.gz-err-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+@media (max-width: 480px) {
+  .gz-err-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gz-form-row .jp {
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+
+.gz-ex .jp {
+  font-size: 1.35rem;
+  line-height: 1.5;
+}
+
+.gz-err-bad,
+.gz-err-ok {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.55rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.gz-err-bad {
+  background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100));
+  border: 1px solid color-mix(in oklab, var(--color-error) 35%, transparent);
+  color: color-mix(in oklab, var(--color-error) 45%, var(--color-base-content));
+  text-decoration: line-through;
+}
+
+.gz-err-ok {
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100));
+  border: 1px solid color-mix(in oklab, var(--color-success) 35%, transparent);
+  color: color-mix(in oklab, var(--color-success) 40%, var(--color-base-content));
+}
+
+.gz-order {
+  border-style: dashed;
+}
+
+.gz-order.is-ok {
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--color-success);
+}
+
+.gz-order.is-bad {
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--color-error);
+}
+
+.gz-slots {
+  min-height: 46px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1.5px solid var(--color-base-300);
+}
+
+.gz-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.gz-tile {
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.gz-tile.is-picked {
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+}
+
+.gz-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-base-300);
+}
+
+.gs-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  text-align: left;
+  cursor: pointer;
+}
+.gs-opt:hover:not(:disabled) { border-color: var(--color-primary); }
+.gs-opt.is-ok { border-width: 2px; border-color: var(--color-success); background: color-mix(in oklab, var(--color-success) 10%, var(--color-base-100)); }
+.gs-opt.is-bad { border-width: 2px; border-color: var(--color-error); background: color-mix(in oklab, var(--color-error) 10%, var(--color-base-100)); }
+
+.gs-fb {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+}
+.gs-fb-ok { background: color-mix(in oklab, var(--color-success) 15%, var(--color-base-100)); border: 1px solid color-mix(in oklab, var(--color-success) 35%, transparent); }
+.gs-fb-bad { background: color-mix(in oklab, var(--color-error) 14%, var(--color-base-100)); border: 1px solid color-mix(in oklab, var(--color-error) 35%, transparent); }
+
+.hw-mi-box {
+  position: relative;
+  padding: 6px;
+  border: 2px solid color-mix(in oklab, var(--color-error) 40%, transparent);
+  border-radius: 0.75rem;
+  background: linear-gradient(to right, transparent 49.5%, color-mix(in oklab, var(--color-error) 20%, transparent) 49.5%, color-mix(in oklab, var(--color-error) 20%, transparent) 50.5%, transparent 50.5%),
+    linear-gradient(to bottom, transparent 49.5%, color-mix(in oklab, var(--color-error) 20%, transparent) 49.5%, color-mix(in oklab, var(--color-error) 20%, transparent) 50.5%, transparent 50.5%);
+}
+
+
+/* ---------- Trang Nghe hội thoại tiếng Trung (spec 012) ---------- */
+
+.lzh-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .lzh-wrap {
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.lzh-side,
+.lzh-main {
+  min-width: 0;
+}
+
+.lzh-side {
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  border-radius: var(--radius-box, 1rem);
+  padding: 0.75rem;
+}
+
+@media (min-width: 900px) {
+  .lzh-side {
+    position: sticky;
+    top: 4.5rem;
+    max-height: calc(100vh - 5.5rem);
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.lzh-lessons {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+@media (min-width: 900px) {
+  .lzh-lessons {
+    flex-direction: column;
+    gap: 0.2rem;
+    overflow-x: visible;
+    overflow-y: auto;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+}
+
+.lzh-lesson {
+  flex: 0 0 auto;
+  min-width: 190px;
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .lzh-lesson {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.lzh-lesson:hover {
+  background: var(--color-base-200);
+}
+
+.lzh-lesson.is-on {
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+  color: color-mix(in oklab, var(--color-primary) 45%, var(--color-base-content));
+}
+
+.lzh-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@media (max-width: 639px) {
+  .lzh-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lzh-step {
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-200);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.lzh-step.is-done {
+  border-color: color-mix(in oklab, var(--color-success) 45%, transparent);
+  background: color-mix(in oklab, var(--color-success) 10%, var(--color-base-100));
+}
+
+.lzh-step.is-on {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+}
+
+.lzh-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.85rem;
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+}
+
+.lzh-qbox {
+  padding: 0.9rem 1rem;
+  border-radius: 0.85rem;
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+}
+
+.lzh-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.65rem;
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.lzh-opt:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.lzh-opt.is-ok {
+  border-width: 2px;
+  border-color: var(--color-success);
+  background: color-mix(in oklab, var(--color-success) 14%, var(--color-base-100));
+}
+
+.lzh-opt.is-bad {
+  border-width: 2px;
+  border-color: var(--color-error);
+  background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100));
+}
+
+.lzh-line,
+.lzh-mini-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.75rem;
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+}
+
+.lzh-line.is-playing,
+.lzh-mini-line.is-cur {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100));
+}
+
+.lzh-role {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  shrink: 0;
+}
+
+.lzh-role.is-a {
+  background: color-mix(in oklab, var(--color-info) 20%, var(--color-base-100));
+  color: color-mix(in oklab, var(--color-info) 40%, var(--color-base-content));
+}
+
+.lzh-role.is-b {
+  background: color-mix(in oklab, var(--color-warning) 22%, var(--color-base-100));
+  color: color-mix(in oklab, var(--color-warning) 40%, var(--color-base-content));
+}
+
+.lzh-w {
+  display: inline;
+  padding: 0.05rem 0.15rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.lzh-w:hover {
+  background: color-mix(in oklab, var(--color-primary) 16%, transparent);
+}
+
+.lzh-pop {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 8%, var(--color-base-100));
+}
+
+.lzh-s3-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .lzh-s3-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+
+.lzh-blank {
+  display: inline-block;
+  min-width: 4.5rem;
+  padding: 0 0.45rem;
+  margin: 0 0.2rem;
+  border-bottom: 2px dashed var(--color-primary);
+  font-weight: 700;
+}
+
+.lzh-blank.is-ok {
+  border-bottom-style: solid;
+  border-color: var(--color-success);
+  color: color-mix(in oklab, var(--color-success) 40%, var(--color-base-content));
+}
+
+.lzh-blank.is-bad {
+  border-bottom-style: solid;
+  border-color: var(--color-error);
+  color: color-mix(in oklab, var(--color-error) 45%, var(--color-base-content));
+  cursor: pointer;
+}
+
+.lzh-tile {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 46px;
+}
+
+.lzh-tile.is-sel {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+}
+
+.lzh-tile.is-ok {
+  border-width: 2px;
+  border-color: var(--color-success);
+  background: color-mix(in oklab, var(--color-success) 14%, var(--color-base-100));
+}
+
+.lzh-tile.is-bad {
+  border-width: 2px;
+  border-color: var(--color-error);
+  background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100));
+}

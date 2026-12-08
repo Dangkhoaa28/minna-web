@@ -5,6 +5,7 @@
   const views = ['today', 'review', 'session', 'learn', 'quiz', 'cards', 'kanji', 'radicals', 'grammar', 'listen', 'stats'];
   views.forEach((name) => Minna.views[name].init && Minna.views[name].init());
   Minna.ui.theme.init();
+  Minna.ui.langSwitch.init();
   Minna.ui.cloudPanel.init();
   Minna.core.cloud.init();
 

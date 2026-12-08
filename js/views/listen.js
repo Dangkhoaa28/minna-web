@@ -51,10 +51,7 @@
     const [id, ja, vi, options, note] = row;
     return { id, mondai, ja, vi, options, note };
   }
-  const ITEMS = {
-    m3: DATA.m3.map((r) => toItem('m3', r)),
-    m4: DATA.m4.map((r) => toItem('m4', r)),
-  };
+  const ITEMS = { m3: (DATA.m3 || []).map((r) => toItem('m3', r)), m4: (DATA.m4 || []).map((r) => toItem('m4', r)) };
 
   /* ---------- giọng đọc ---------- */
 
@@ -64,7 +61,7 @@
   }
 
   const NATURAL = /natural|online|neural/i;
-  const FEMALE = /nanami|ayumi|haruka|sayaka|aoi|mayu|shiori|kyoko|o-ren|google|female|女/i;
+  const FEMALE = /nanami|ayumi|haruka|sayaka|aoi|mayu|shiori|kyoko|google|female|女/i;
   const MALE = /keita|ichiro|daichi|naoki|otoya|hattori|male|男/i;
   const best = (list) => list.find((v) => NATURAL.test(v.name)) || list[0] || null;
 
@@ -177,13 +174,12 @@
         <b>Máy chưa có giọng đọc tiếng Nhật</b>, nên chưa nghe được.<br>
         Cách nhanh nhất: mở app bằng <b>Microsoft Edge</b>, có sẵn giọng tự nhiên Nanami (nữ) và Keita (nam).<br>
         Trên Windows: Cài đặt → Thời gian và ngôn ngữ → Ngôn ngữ và vùng → Thêm ngôn ngữ → chọn <span class="jp">日本語</span> và đánh dấu <i>Chuyển văn bản thành giọng nói</i>. Cài xong, đóng hẳn Chrome rồi mở lại.
-        Nếu máy có mạng, Chrome thường có sẵn giọng “Google 日本語”; đợi vài giây rồi tải lại trang.
       </div></div>`;
     }
     const { f, m, natural } = pickVoices();
-    const name = (v) => (v ? esc(v.name.replace(/^Microsoft /, '').replace(/ - Japanese \(Japan\)| \(Japan\)/i, '')) : '—');
+    const name = (v) => (v ? esc(v.name.replace(/^Microsoft /, '').replace(/ - Japanese.*$/i, '')) : '—');
     return `<div class="text-sm opacity-80">Giọng đọc: nữ <b>${name(f)}</b> · nam <b>${name(m)}</b>${f === m ? ' (máy chỉ có 1 giọng, giọng nam được đọc trầm hơn)' : ''}</div>
-      ${natural ? '' : `<div class="alert alert-info text-sm mt-2"><span>Muốn giọng tự nhiên, gần giống file đề thi hơn: mở app bằng <b>Microsoft Edge</b>. Edge có sẵn giọng Nanami (nữ) và Keita (nam) chất lượng cao; app sẽ tự dùng, không cần cài thêm.</span></div>`}`;
+      ${natural ? '' : '<div class="alert alert-info text-sm mt-2"><span>Muốn giọng tự nhiên hơn: mở app bằng <b>Microsoft Edge</b> (có sẵn giọng Nanami / Keita).</span></div>'}`;
   }
 
   function render() {
@@ -198,12 +194,13 @@
       const cls = !r ? 'btn-ghost border-base-300' : r.ok ? 'btn-success' : 'btn-error';
       return `<button class="btn btn-xs btn-square ${cls}" data-one="${i}" title="Câu ${i + 1}${r ? ` · đúng ${r.c}/${r.n} lần` : ' · chưa làm'}">${i + 1}</button>`;
     }).join('');
-    byId('v-listen').innerHTML = `
+    const keys = ['m3', 'm4'];
+    byId('li-inner').innerHTML = `
       <h1 class="text-2xl font-bold mb-1">Luyện nghe JLPT N5</h1>
       <p class="opacity-70 mb-3">Luyện 2 mondai cuối của phần nghe N5. Câu hỏi soạn theo đúng dạng đề, đọc bằng giọng máy.</p>
       <div class="mb-3" id="l-voice">${voiceHtml()}</div>
       <div role="tablist" class="tabs tabs-box w-fit mb-3">
-        ${['m3', 'm4'].map((k) => `<button role="tab" class="tab ${k === mode ? 'tab-active' : ''}" aria-selected="${k === mode}" data-mode="${k}">${MONDAI[k].name} <span class="jp ml-1">${MONDAI[k].jp}</span></button>`).join('')}
+        ${keys.map((k) => `<button role="tab" class="tab ${k === mode ? 'tab-active' : ''}" aria-selected="${k === mode}" data-mode="${k}">${MONDAI[k].name} <span class="jp ml-1">${MONDAI[k].jp}</span></button>`).join('')}
       </div>
       <div class="card bg-base-100 shadow-sm border border-base-300 mb-4"><div class="card-body gap-2">
         <h2 class="card-title">${m.name} · <span class="jp">${m.jp}</span> · ${m.title}</h2>
@@ -258,7 +255,7 @@
     const total = run.items.length;
     const showText = !!progress.config.listenText;
     const m = MONDAI[item.mondai];
-    byId('v-listen').innerHTML = `
+    byId('li-inner').innerHTML = `
       <div class="max-w-2xl mx-auto">
         <div class="flex items-center gap-3 mb-3">
           <progress class="progress progress-primary flex-1" value="${run.index}" max="${total}"></progress>
@@ -266,7 +263,7 @@
         </div>
         <div class="card bg-base-100 shadow-md mb-4"><div class="card-body items-center text-center gap-3">
           <span class="badge badge-ghost badge-sm">${m.name} · <span class="jp ml-1">${m.jp}</span></span>
-          ${item.mondai === 'm3' ? `<div class="lscene">${sceneSvg(item.scene)}</div>` : '<div class="text-5xl my-2" aria-hidden="true">🎧</div>'}
+          ${(item.mondai === 'm3' || item.mondai === 'p1') ? `<div class="lscene">${sceneSvg(item.scene)}</div>` : '<div class="text-5xl my-2" aria-hidden="true">🎧</div>'}
           <div id="l-q" class="jp text-lg furi" ${showText ? '' : 'hidden'}>${ruby(item.ja)}</div>
           <button class="btn btn-secondary" data-action="replay">🔊 Nghe lại <kbd class="kbd kbd-sm">R</kbd></button>
         </div></div>
@@ -304,7 +301,7 @@
       <div class="card bg-base-100 border border-base-300"><div class="card-body gap-2 text-left">
         <div class="flex gap-2 items-start">
           <button class="btn btn-ghost btn-xs btn-square" data-say="q" aria-label="Nghe lại câu">🔊</button>
-          <div><div class="jp text-lg furi">${ruby(item.ja)}</div><div class="opacity-70 text-sm">${esc(item.vi)}</div></div>
+          <div><div class="jp text-lg furi">${ruby(item.ja)}</div>${item.py ? `<div class="text-sm text-primary/80">${esc(item.py)}</div>` : ''}<div class="opacity-70 text-sm">${esc(item.vi)}</div></div>
         </div>
         <ol class="space-y-1">
           ${q.order.map((oi, i) => `<li class="flex gap-2 items-start">
@@ -314,7 +311,7 @@
         </ol>
         <p class="text-sm"><span class="badge badge-ghost badge-sm mr-1">Giải thích</span>${esc(item.note)}</p>
       </div></div>`;
-    document.querySelector('#v-listen [data-action="next"]').hidden = false;
+    document.querySelector('#li-inner [data-action="next"]').hidden = false;
   }
 
   function next() {
@@ -330,7 +327,7 @@
     const ok = run.items.filter((q) => q.picked === q.order.indexOf(0)).length;
     const wrong = run.items.filter((q) => q.picked !== null && q.picked !== q.order.indexOf(0));
     const m = MONDAI[run.mode];
-    byId('v-listen').innerHTML = `
+    byId('li-inner').innerHTML = `
       <div class="max-w-2xl mx-auto">
         <div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center">
           <h2 class="card-title">${m.name} · Kết quả</h2>
@@ -364,9 +361,9 @@
         if (box && (!had || voices.length !== had)) box.innerHTML = voiceHtml();
       });
     }
-    window.addEventListener('hashchange', () => { if (location.hash !== '#listen') stop(); });
+    window.addEventListener('hashchange', () => { if (location.hash !== '#listen' && location.hash !== '#grammar/listen') stop(); });
 
-    const root = byId('v-listen');
+    const root = byId('li-inner');
     root.addEventListener('click', (e) => {
       const t = e.target.closest('button');
       if (!t) return;
@@ -377,7 +374,10 @@
       if (t.dataset.say !== undefined) {
         const { item } = run.items[run.index];
         const sp = speakersOf(item, run.index);
-        if (t.dataset.say === 'q') sayOne(item.ja, item.mondai === 'm3' ? 'n' : sp.ask);
+        if (t.dataset.say === 'q') {
+          const text = item.mondai === 'p2' ? `${item.zhA} ${item.zhB} ${item.zhQ}` : item.ja;
+          sayOne(text, (item.mondai === 'm3' || item.mondai === 'p1') ? 'n' : sp.ask);
+        }
         else sayOne(item.options[Number(t.dataset.say)][0], sp.answer);
         return;
       }

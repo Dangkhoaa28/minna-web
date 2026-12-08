@@ -7,8 +7,12 @@
   'use strict';
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
-  const { progress, vocab } = Minna.core;
+  const { progress, vocab, lang, pinyin, learnflow } = Minna.core;
   const { lessonChips, bindLessonChips, speak, isSpeakKey } = Minna.ui.components;
+  const isZh = lang && lang.getCode() === 'zh';
+  const activeLessons = () => (isZh && learnflow
+    ? [learnflow.currentLesson()].filter(Boolean)
+    : progress.config.quizLessons);
 
   const OPTION_COUNT = 4;
   const AUTO_NEXT_MS = 900;
@@ -31,6 +35,26 @@
     return { id: word.id, options: shuffle([word.meaning, ...distractors]), picked: null };
   }
 
+  /** Tạo câu hỏi ngược: hiện nghĩa tiếng Việt, chọn 1 trong 4 từ (chữ Hán). */
+  function makeReverseQuestion(word) {
+    const labelOf = (w) => w.kanji || w.reading;
+    const answer = labelOf(word);
+    const used = new Set([answer]);
+    const distractors = [];
+    const pools = [shuffle(vocab.byLesson[word.lesson].slice()), shuffle(vocab.all.slice())];
+    for (const pool of pools) {
+      for (const other of pool) {
+        if (distractors.length >= OPTION_COUNT - 1) break;
+        const lbl = labelOf(other);
+        if (!used.has(lbl)) {
+          used.add(lbl);
+          distractors.push(lbl);
+        }
+      }
+    }
+    return { id: word.id, options: shuffle([answer, ...distractors]), answer, picked: null };
+  }
+
   /* ---------- gõ cách đọc ---------- */
 
   const kana = window.wanakana;
@@ -49,11 +73,16 @@
     return [...out].filter((r) => KANA_ONLY.test(r));
   }
 
-  const typeable = (word) => readingsOf(word).length > 0;
+  const typeable = (word) => (isZh ? Boolean(word.reading && word.reading.trim()) : readingsOf(word).length > 0);
 
-  const isCorrect = (q) => (q.mode === 'type'
-    ? readingsOf(vocab.byId[q.id]).includes(clean(kana.toKana(q.picked || '')))
-    : q.picked === vocab.byId[q.id].meaning);
+  const checkTypeAnswer = (word, input) => (isZh
+    ? pinyin.matches(input || '', word.reading)
+    : readingsOf(word).includes(clean(kana.toKana(input || ''))));
+
+  const isCorrect = (q) => {
+    if (q.mode !== 'type') return q.picked === vocab.byId[q.id].meaning;
+    return checkTypeAnswer(vocab.byId[q.id], q.picked || '');
+  };
 
   /* ---------- màn hình chọn đề ---------- */
 
@@ -66,7 +95,11 @@
 
   function render() {
     if (quiz) return;
-    byId('q-chips').innerHTML = lessonChips(progress.config.quizLessons, 'known');
+    const lessons = activeLessons();
+    byId('q-chips').hidden = isZh;
+    const tabs = document.querySelector('#q-setup [role="tablist"]');
+    if (tabs) tabs.hidden = isZh;
+    if (!isZh) byId('q-chips').innerHTML = lessonChips(lessons, 'known');
     byId('q-n').value = String(progress.config.quizSize);
     const mode = progress.config.quizMode === 'type' ? 'type' : 'choice';
     document.querySelectorAll('input[name=qmode]').forEach((r) => { r.checked = r.value === mode; });
@@ -74,13 +107,14 @@
 
   function startFromSetup() {
     const cfg = progress.config;
+    const lessons = activeLessons();
     const source = document.querySelector('input[name=qsrc]:checked').value;
     const msg = byId('q-msg');
-    if (!cfg.quizLessons.length) {
+    if (!lessons.length) {
       msg.textContent = 'Chọn ít nhất một bài.';
       return;
     }
-    let pool = vocab.wordsOf(cfg.quizLessons);
+    let pool = vocab.wordsOf(lessons);
     if (source === 'learned') pool = pool.filter((w) => progress.cardOf(w.id));
     const mode = cfg.quizMode === 'type' ? 'type' : 'choice';
     if (mode === 'type') pool = pool.filter(typeable);
@@ -148,18 +182,20 @@
         </div>
       </div>
       <form class="mt-4 flex gap-2" data-role="typing" autocomplete="off">
-        <input class="input input-lg w-full jp" data-role="answer" lang="ja" autocapitalize="off" autocorrect="off" spellcheck="false"
-          placeholder="Gõ romaji, ví dụ: taberu" aria-label="Cách đọc">
+        <input class="input input-lg w-full ${isZh ? '' : 'jp'}" data-role="answer" lang="${isZh ? 'zh-CN' : 'ja'}" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="${isZh ? 'Gõ pinyin, ví dụ: ni3hao3, nǐhǎo hoặc nihao' : 'Gõ romaji, ví dụ: taberu'}" aria-label="Cách đọc">
         <button class="btn btn-lg btn-primary" type="submit">Trả lời</button>
       </form>
-      <p class="text-sm opacity-70 mt-2">Gõ <span class="jp">nn</span> cho <span class="jp">ん</span>, chữ hoa cho katakana (ví dụ <span class="jp">KOHI-</span> → <span class="jp">コヒー</span>). Bỏ trống rồi Enter nếu không nhớ.</p>
+      <p class="text-sm opacity-70 mt-2">${isZh
+        ? 'Gõ pinyin có dấu (nǐhǎo), số thanh (ni3hao3) hoặc không dấu (nihao). Bỏ trống rồi Enter nếu không nhớ.'
+        : 'Gõ <span class="jp">nn</span> cho <span class="jp">ん</span>, chữ hoa cho katakana (ví dụ <span class="jp">KOHI-</span> → <span class="jp">コヒー</span>). Bỏ trống rồi Enter nếu không nhớ.'}</p>
       <div data-role="feedback" class="mt-3"></div>
       <div class="grid grid-cols-2 gap-2 mt-4">
         <button class="btn btn-ghost" data-action="quit">Dừng kiểm tra</button>
         <button class="btn btn-primary" data-action="next" hidden>Câu tiếp (Enter) →</button>
       </div>`;
     const input = byId('q-run').querySelector('[data-role="answer"]');
-    kana.bind(input, { IMEMode: true });
+    if (!isZh) kana.bind(input, { IMEMode: true });
     input.focus();
   }
 
@@ -168,12 +204,22 @@
     if (q.picked !== null) return;
     const run = byId('q-run');
     const input = run.querySelector('[data-role="answer"]');
-    q.picked = kana.toKana(input.value.trim());
+    q.picked = isZh ? input.value.trim() : kana.toKana(input.value.trim());
     input.disabled = true;
     run.querySelector('[data-role="typing"] button').disabled = true;
     const correct = isCorrect(q);
     if (correct) quiz.correct += 1;
     progress.recordQuizAnswer(q.id, correct);
+    if (isZh) {
+      if (!correct && progress.recordMistake) {
+        const kind = Minna.core.pinyin && Minna.core.pinyin.typeMistakeKind
+          ? Minna.core.pinyin.typeMistakeKind(vocab.byId[q.id], q.picked || '')
+          : 'read';
+        progress.recordMistake(q.id, kind);
+      } else if (correct && progress.recordCorrect) {
+        progress.recordCorrect(q.id);
+      }
+    }
     const word = vocab.byId[q.id];
     input.classList.add(correct ? 'input-success' : 'input-error');
     run.querySelector('[data-role="feedback"]').innerHTML = correct
@@ -195,6 +241,10 @@
     const correct = isCorrect(q);
     if (correct) quiz.correct += 1;
     progress.recordQuizAnswer(q.id, correct);
+    if (isZh) {
+      if (!correct && progress.recordMistake) progress.recordMistake(q.id, 'meaning');
+      else if (correct && progress.recordCorrect) progress.recordCorrect(q.id);
+    }
 
     const run = byId('q-run');
     const rightAnswer = vocab.byId[q.id].meaning;
@@ -304,5 +354,5 @@
     });
   }
 
-  Minna.views.quiz = { init, render, onKey, startWith };
+  Minna.views.quiz = { init, render, onKey, startWith, makeQuestion, makeReverseQuestion, checkTypeAnswer, typeable };
 })(window.Minna);

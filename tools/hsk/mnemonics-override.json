@@ -1,0 +1,1381 @@
+{
+  "一": {
+    "vi": "một",
+    "e": "hoi-y",
+    "s": "Một nét ngang tượng trưng cho số một."
+  },
+  "七": {
+    "vi": "số bảy",
+    "e": "",
+    "s": "Nét ngang (一) cắt qua nét móc (乚) — nhớ hình dáng số 7."
+  },
+  "三": {
+    "vi": "số ba",
+    "e": "hoi-y",
+    "s": "Ba nét ngang xếp chồng lên nhau: một (一) thêm hai (二) thành ba."
+  },
+  "上": {
+    "vi": "trên, lên",
+    "e": "hoi-y",
+    "s": "Nét dọc đứng phía trên đường ngang (一) → ở trên, đi lên."
+  },
+  "下": {
+    "vi": "dưới, xuống",
+    "e": "hoi-y",
+    "s": "Nét chỉ xuống nằm phía dưới đường ngang (一) → ở dưới, đi xuống."
+  },
+  "不": {
+    "vi": "không",
+    "e": "hoi-y",
+    "s": "Nét ngang chặn trên đầu mầm cây không cho mọc → phủ định “không”."
+  },
+  "东": {
+    "vi": "phương đông",
+    "e": "tuong-hinh",
+    "s": "Mặt trời (日) đang mọc lên phía sau tán cây (木) ở phương đông."
+  },
+  "两": {
+    "vi": "hai, cả hai",
+    "e": "hoi-y",
+    "s": "Hai người (从) đứng cân đối dưới một mái (一, 冂) → cả hai."
+  },
+  "个": {
+    "vi": "cái, chiếc (lượng từ)",
+    "e": "hoi-y",
+    "s": "Một nét thẳng (丨) dưới mái che (人) chỉ từng cá thể riêng lẻ → cái, chiếc."
+  },
+  "中": {
+    "vi": "giữa, bên trong",
+    "e": "hoi-y",
+    "s": "Nét sổ (丨) xuyên thẳng qua chính giữa khung vuông (口) → ở giữa, bên trong."
+  },
+  "么": {
+    "vi": "gì, sao (trong 什么, 怎么)",
+    "e": "",
+    "s": "Ghép từ nét phẩy (丿) và móc (厶) — trợ từ hỏi “gì, sao”."
+  },
+  "九": {
+    "vi": "số chín",
+    "e": "tuong-hinh",
+    "s": "Cánh tay gập khuỷu, tượng hình số chín."
+  },
+  "也": {
+    "vi": "cũng",
+    "e": "",
+    "s": "Nét uốn cong (乚) nối tiếp nhau — nhớ nghĩa “cũng”."
+  },
+  "习": {
+    "vi": "học tập, luyện tập",
+    "e": "",
+    "s": "Cánh chim non vỗ đi vỗ lại nhiều lần → luyện tập, học tập."
+  },
+  "书": {
+    "vi": "sách, thư",
+    "e": "hoi-y",
+    "s": "Bàn tay cầm bút viết lên trang giấy (丨) → sách, viết."
+  },
+  "买": {
+    "vi": "mua",
+    "e": "",
+    "s": "Giỏ hàng (乛) đựng đồ đội lên đầu (头) mang về → mua."
+  },
+  "了": {
+    "vi": "rồi, xong; hiểu",
+    "e": "tuong-hinh",
+    "s": "Em bé được quấn tã gọn gàng — xong việc, đã rồi."
+  },
+  "事": {
+    "vi": "việc, sự việc",
+    "e": "",
+    "s": "Tay cầm cờ/bút ghi chép công việc (口, 彐) → sự việc."
+  },
+  "二": {
+    "vi": "hai",
+    "e": "hoi-y",
+    "s": "Hai nét ngang song song tượng trưng cho số hai."
+  },
+  "五": {
+    "vi": "số năm",
+    "e": "hoi-y",
+    "s": "Hai đường ngang (二) đan chéo nhau ở giữa → số năm."
+  },
+  "些": {
+    "vi": "một vài, những",
+    "e": "hinh-thanh",
+    "s": "Bộ 二 (hai) gợi số lượng."
+  },
+  "亮": {
+    "vi": "sáng, đẹp",
+    "e": "tuong-hinh",
+    "s": "Ngọn đèn dầu thắp sáng trên lầu cao → sáng, đẹp."
+  },
+  "人": {
+    "vi": "người",
+    "e": "tuong-hinh",
+    "s": "Hai chân người đang bước đi."
+  },
+  "什": {
+    "vi": "gì (trong 什么)",
+    "e": "hoi-y",
+    "s": "Người (亻) đếm đến mười (十) vẫn hỏi “gì thế?” (trong 什么)."
+  },
+  "今": {
+    "vi": "hôm nay, bây giờ",
+    "e": "hoi-y",
+    "s": "Mái che tụ lại ngay thời điểm hiện tại → bây giờ, hôm nay."
+  },
+  "他": {
+    "vi": "anh ấy, ông ấy",
+    "e": "hoi-y",
+    "s": "Người (亻) đứng bên cạnh (也) → người khác, anh ấy."
+  },
+  "以": {
+    "vi": "lấy, bằng; để",
+    "e": "",
+    "s": "Người (人) cầm vật dụng làm công cụ → lấy, bằng, để."
+  },
+  "们": {
+    "vi": "các, bọn (số nhiều)",
+    "e": "hinh-thanh",
+    "s": "Bộ 亻 (người) gợi nghĩa “các”."
+  },
+  "件": {
+    "vi": "chiếc, cái; vụ việc",
+    "e": "hoi-y",
+    "s": "Người (亻) dắt trâu (牛) chia thành từng phần → từng chiếc, vụ việc."
+  },
+  "休": {
+    "vi": "nghỉ ngơi",
+    "e": "hoi-y",
+    "s": "Người (亻) tựa lưng vào gốc cây (木) → nghỉ ngơi."
+  },
+  "会": {
+    "vi": "biết, có thể; gặp, họp",
+    "e": "hoi-y",
+    "s": "Nhiều người (人) tụ họp nói chuyện (云) → hội họp, biết làm."
+  },
+  "住": {
+    "vi": "sống, ở",
+    "e": "hoi-y",
+    "s": "Người (亻) làm chủ (主) một ngôi nhà → cư trú, ở lại."
+  },
+  "作": {
+    "vi": "làm, sáng tác",
+    "e": "hoi-y",
+    "s": "Người (亻) bắt đầu (乍) tay vào việc → làm, tác phẩm."
+  },
+  "你": {
+    "vi": "bạn, anh, chị",
+    "e": "hoi-y",
+    "s": "Người (亻) đối diện với mình (尔) → bạn."
+  },
+  "便": {
+    "vi": "tiện lợi; rẻ (trong 便宜)",
+    "e": "",
+    "s": "Người (亻) thay đổi (更) cách làm cho gọn gàng → tiện lợi."
+  },
+  "候": {
+    "vi": "chờ đợi; lúc, thời tiết",
+    "e": "hinh-thanh",
+    "s": "Bộ 亻 (người) đứng trông ngóng."
+  },
+  "做": {
+    "vi": "làm, nấu",
+    "e": "hoi-y",
+    "s": "Người (亻) làm công việc cũ (故) → làm, chế biến."
+  },
+  "儿": {
+    "vi": "con, trẻ nhỏ; đuôi cuốn lưỡi",
+    "e": "tuong-hinh",
+    "s": "Hình em bé với hai chân bước đi."
+  },
+  "元": {
+    "vi": "đầu tiên; đồng (tiền)",
+    "e": "tuong-hinh",
+    "s": "Người (儿) với hai nét nhấn mạnh phần đầu (二) — đứng đầu, đồng tệ."
+  },
+  "先": {
+    "vi": "trước, đầu tiên",
+    "e": "hoi-y",
+    "s": "Chân (儿) bước lên phía trước (土) → đi trước, trước tiên."
+  },
+  "八": {
+    "vi": "số tám",
+    "e": "hoi-y",
+    "s": "Hai nét tách sang hai bên cân đối → số tám."
+  },
+  "公": {
+    "vi": "công cộng; ông",
+    "e": "hoi-y",
+    "s": "Chia đều (八) cái riêng tư (厶) ra cho mọi người → công cộng."
+  },
+  "六": {
+    "vi": "số sáu",
+    "e": "",
+    "s": "Mái nhà (亠) trên số tám (八) → số sáu."
+  },
+  "关": {
+    "vi": "đóng; liên quan",
+    "e": "",
+    "s": "Hai cánh cửa khép chặt lại trên chữ 天 → đóng, liên quan."
+  },
+  "兴": {
+    "vi": "vui, hứng thú",
+    "e": "",
+    "s": "Nhiều tay cùng nâng lên vui vẻ → hứng thú, phấn khởi."
+  },
+  "再": {
+    "vi": "lại, lần nữa",
+    "e": "tuong-hinh",
+    "s": "Hai con cá (冉) cùng mắc trên một dây câu (一) → lặp lại lần nữa."
+  },
+  "写": {
+    "vi": "viết",
+    "e": "",
+    "s": "Dưới mái che (冖) đặt tay viết chữ (与) → viết."
+  },
+  "冷": {
+    "vi": "lạnh",
+    "e": "hinh-thanh",
+    "s": "Bộ 冫 (băng giá) gợi nghĩa “lạnh”."
+  },
+  "几": {
+    "vi": "mấy, vài; cái bàn nhỏ",
+    "e": "tuong-hinh",
+    "s": "Chiếc bàn nhỏ thấp."
+  },
+  "出": {
+    "vi": "ra, đi ra",
+    "e": "hoi-y",
+    "s": "Mầm cây (屮) vươn ra khỏi hố đất (凵) → đi ra."
+  },
+  "分": {
+    "vi": "chia; phút; điểm",
+    "e": "hoi-y",
+    "s": "Dùng dao (刀) cắt chia (八) vật ra → chia, phút."
+  },
+  "到": {
+    "vi": "đến, tới nơi",
+    "e": "hinh-thanh",
+    "s": "Bộ 至 (đến nơi) gợi nghĩa “đến”."
+  },
+  "前": {
+    "vi": "trước, phía trước",
+    "e": "",
+    "s": "Con thuyền tiến về phía trước trên mặt nước → phía trước."
+  },
+  "包": {
+    "vi": "gói, bao; túi xách",
+    "e": "hoi-y",
+    "s": "Vòng tay (勹) ôm bọc gọn lại → gói, cái túi."
+  },
+  "医": {
+    "vi": "y học, bác sĩ",
+    "e": "hinh-thanh",
+    "s": "Hộp (匸) đựng mũi tên (矢) để chữa thương → y học."
+  },
+  "十": {
+    "vi": "mười",
+    "e": "",
+    "s": "Nét ngang (一) và nét dọc (丨) giao nhau đủ bốn phương → số mười."
+  },
+  "千": {
+    "vi": "một nghìn",
+    "e": "",
+    "s": "Số mười (十) thêm nét phẩy (丿) thành một nghìn."
+  },
+  "午": {
+    "vi": "buổi trưa",
+    "e": "",
+    "s": "Mặt trời lên đỉnh đầu giữa trưa — nhớ nét phẩy (丿) trên chữ 干."
+  },
+  "半": {
+    "vi": "một nửa",
+    "e": "hoi-y",
+    "s": "Chia (丷) con bò (牛) làm đôi → một nửa."
+  },
+  "卖": {
+    "vi": "bán",
+    "e": "hinh-thanh",
+    "s": "Thêm dấu thập (十) lên chữ 买 (mǎi: mua) → bán ra."
+  },
+  "去": {
+    "vi": "đi",
+    "e": "",
+    "s": "Người rời khỏi mảnh đất (土) của mình (厶) → đi."
+  },
+  "友": {
+    "vi": "bạn bè",
+    "e": "hoi-y",
+    "s": "Hai bàn tay (又) nắm lấy nhau thân thiết → bạn bè."
+  },
+  "口": {
+    "vi": "miệng",
+    "e": "tuong-hinh",
+    "s": "Cái miệng đang mở ra."
+  },
+  "只": {
+    "vi": "chỉ; con (lượng từ)",
+    "e": "hoi-y",
+    "s": "Miệng (口) nói chia ra (八) một phần nhỏ → chỉ có."
+  },
+  "叫": {
+    "vi": "gọi, tên là",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) gợi nghĩa “gọi”."
+  },
+  "可": {
+    "vi": "có thể",
+    "e": "hinh-thanh",
+    "s": "Mở miệng (口) cất tiếng đồng ý (丁) → có thể."
+  },
+  "号": {
+    "vi": "số; ngày; hiệu",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) hô vang."
+  },
+  "司": {
+    "vi": "cai quản; công ty",
+    "e": "hoi-y",
+    "s": "Mở miệng (口) ra lệnh điều hành công việc → cai quản, công ty."
+  },
+  "吃": {
+    "vi": "ăn",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) gợi nghĩa ăn."
+  },
+  "同": {
+    "vi": "cùng, giống nhau",
+    "e": "hoi-y",
+    "s": "Mọi người (凡) cùng nói chung một miệng (口) → giống nhau, cùng."
+  },
+  "名": {
+    "vi": "tên",
+    "e": "hoi-y",
+    "s": "Trời tối (夕) không nhìn rõ mặt nên phải gọi tên bằng miệng (口) → tên."
+  },
+  "后": {
+    "vi": "sau, phía sau",
+    "e": "",
+    "s": "Người đứng quay lại phía sau lên tiếng (口) → phía sau."
+  },
+  "吗": {
+    "vi": "không? (trợ từ hỏi)",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) hỏi."
+  },
+  "吧": {
+    "vi": "nhé, nhỉ, đi (trợ từ)",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) gợi ngữ khí."
+  },
+  "听": {
+    "vi": "nghe",
+    "e": "hoi-y",
+    "s": "Mở miệng (口) lắng nghe tiếng rìu (斤) vang lên → nghe."
+  },
+  "呢": {
+    "vi": "nhỉ, thế, còn... thì sao",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) hỏi."
+  },
+  "和": {
+    "vi": "và, cùng; hòa",
+    "e": "hinh-thanh",
+    "s": "Lúa (禾, hé) vào miệng (口) mọi người cùng ăn → và, hòa thuận."
+  },
+  "哥": {
+    "vi": "anh trai",
+    "e": "hoi-y",
+    "s": "Hai chữ 可 chồng lên nhau như người anh lớn luôn che chở → anh trai."
+  },
+  "哪": {
+    "vi": "nào, đâu",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) hỏi."
+  },
+  "哭": {
+    "vi": "khóc",
+    "e": "hoi-y",
+    "s": "Hai mắt/miệng (口口) mở to như con chó (犬) sủa than → khóc."
+  },
+  "唱": {
+    "vi": "hát",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) mở ra hát."
+  },
+  "商": {
+    "vi": "buôn bán, thương lượng",
+    "e": "hinh-thanh",
+    "s": "Mở miệng (口) bàn bạc giá cả → buôn bán, thương lượng."
+  },
+  "喂": {
+    "vi": "a lô; cho ăn",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) gọi."
+  },
+  "喜": {
+    "vi": "vui mừng, thích",
+    "e": "hoi-y",
+    "s": "Đánh trống (壴) và miệng (口) cười vang → vui mừng, thích."
+  },
+  "喝": {
+    "vi": "uống",
+    "e": "hinh-thanh",
+    "s": "Bộ 口 (miệng) khát nước."
+  },
+  "四": {
+    "vi": "số bốn",
+    "e": "hoi-y",
+    "s": "Khung vuông bốn cạnh (囗) chia đều bên trong → số bốn."
+  },
+  "回": {
+    "vi": "về, quay lại; lần",
+    "e": "hoi-y",
+    "s": "Vòng ngoài (囗) bao lấy vòng trong (口) xoay tròn → quay về, lần."
+  },
+  "国": {
+    "vi": "đất nước, quốc gia",
+    "e": "hoi-y",
+    "s": "Viên ngọc quý (玉) được bảo vệ trong biên giới (囗) → đất nước."
+  },
+  "在": {
+    "vi": "ở, đang",
+    "e": "hinh-thanh",
+    "s": "Bộ 土 (đất) chỉ nơi chốn."
+  },
+  "坐": {
+    "vi": "ngồi",
+    "e": "hoi-y",
+    "s": "Hai người (从) cùng ngồi trên mặt đất (土) → ngồi."
+  },
+  "块": {
+    "vi": "miếng, cục; đồng (tiền)",
+    "e": "hinh-thanh",
+    "s": "Bộ 土 (đất) từng cục."
+  },
+  "士": {
+    "vi": "kẻ sĩ, người có học",
+    "e": "",
+    "s": "Nét ngang trên dài hơn nét dưới, chỉ người đứng đầu có học thức."
+  },
+  "外": {
+    "vi": "ngoài, bên ngoài",
+    "e": "hoi-y",
+    "s": "Buổi tối (夕) đi ra ngoài xem bói (卜) → bên ngoài."
+  },
+  "多": {
+    "vi": "nhiều",
+    "e": "hoi-y",
+    "s": "Hai buổi tối (夕) nối tiếp nhau → nhiều."
+  },
+  "大": {
+    "vi": "to, lớn",
+    "e": "hoi-y",
+    "s": "Người (人) dang rộng hai tay (一) hết cỡ → to lớn."
+  },
+  "天": {
+    "vi": "trời; ngày",
+    "e": "hoi-y",
+    "s": "Khoảng không (一) bao trùm phía trên người đứng (大) → bầu trời."
+  },
+  "太": {
+    "vi": "quá, rất",
+    "e": "hoi-y",
+    "s": "Chữ lớn (大) thêm dấu chấm (丶) nhấn mạnh → quá, rất."
+  },
+  "女": {
+    "vi": "phụ nữ, nữ",
+    "e": "tuong-hinh",
+    "s": "Người phụ nữ ngồi nghiêng, hai tay đan trước ngực."
+  },
+  "奶": {
+    "vi": "sữa; bà",
+    "e": "hinh-thanh",
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “sữa”."
+  },
+  "她": {
+    "vi": "cô ấy, chị ấy, bà ấy",
+    "e": "hoi-y",
+    "s": "Phụ nữ (女) đứng cạnh (也) → cô ấy."
+  },
+  "好": {
+    "vi": "tốt, hay, khỏe",
+    "e": "hoi-y",
+    "s": "Người mẹ (女) ôm đứa con (子) trong vòng tay → điều tốt đẹp, an lành."
+  },
+  "妈": {
+    "vi": "mẹ",
+    "e": "hinh-thanh",
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “mẹ”."
+  },
+  "妹": {
+    "vi": "em gái",
+    "e": "hinh-thanh",
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “em gái”."
+  },
+  "姐": {
+    "vi": "chị gái",
+    "e": "hinh-thanh",
+    "s": "Bộ 女 (phụ nữ) gợi nghĩa “chị gái”."
+  },
+  "子": {
+    "vi": "con",
+    "e": "tuong-hinh",
+    "s": "Em bé quấn tã, hai tay dang ra."
+  },
+  "字": {
+    "vi": "chữ, chữ viết",
+    "e": "hoi-y",
+    "s": "Đứa trẻ (子) được nuôi dạy dưới mái nhà (宀) biết đọc viết → chữ."
+  },
+  "学": {
+    "vi": "học",
+    "e": "hoi-y",
+    "s": "Đứa trẻ (子) ngồi học dưới mái nhà (冖) → học tập."
+  },
+  "孩": {
+    "vi": "trẻ con, con",
+    "e": "hinh-thanh",
+    "s": "Bộ 子 (con) gợi nghĩa “trẻ con”."
+  },
+  "它": {
+    "vi": "nó (đồ vật, con vật)",
+    "e": "",
+    "s": "Con vật nhỏ (匕) nằm dưới mái nhà (宀) → nó."
+  },
+  "宜": {
+    "vi": "thích hợp (trong 便宜: rẻ)",
+    "e": "hoi-y",
+    "s": "Món ăn đặt trên bàn thờ (且) trong nhà (宀) vừa vặn → thích hợp."
+  },
+  "客": {
+    "vi": "khách",
+    "e": "hoi-y",
+    "s": "Người từ xa đến (各) gõ cửa mái nhà (宀) → khách."
+  },
+  "家": {
+    "vi": "nhà, gia đình",
+    "e": "hinh-thanh",
+    "s": "Dưới mái nhà (宀) có nuôi lợn (豕) → nhà, gia đình."
+  },
+  "对": {
+    "vi": "đúng; đối với",
+    "e": "hoi-y",
+    "s": "Bàn tay (又) đo đạc đúng từng tấc (寸) → đúng, đối xứng."
+  },
+  "小": {
+    "vi": "nhỏ",
+    "e": "hoi-y",
+    "s": "Ba chấm nhỏ li ti tách ra → nhỏ bé."
+  },
+  "少": {
+    "vi": "ít",
+    "e": "tuong-hinh",
+    "s": "Vài hạt cát nhỏ li ti (小 gợi âm và nghĩa ít)."
+  },
+  "就": {
+    "vi": "thì, liền, ngay",
+    "e": "hoi-y",
+    "s": "Đi đến kinh đô (京) hoàn thành việc ngay → liền, ngay."
+  },
+  "岁": {
+    "vi": "tuổi",
+    "e": "",
+    "s": "Núi (山) qua bao đêm tối (夕) vẫn trường tồn → năm, tuổi tác."
+  },
+  "工": {
+    "vi": "công việc, thợ",
+    "e": "tuong-hinh",
+    "s": "Chiếc thước thợ / dụng cụ lao động."
+  },
+  "市": {
+    "vi": "chợ; thành phố",
+    "e": "",
+    "s": "Dựng lều vải (巾) có nóc (亠) họp chợ → chợ, thành phố."
+  },
+  "师": {
+    "vi": "thầy, sư phụ",
+    "e": "hoi-y",
+    "s": "Người cầm cờ chỉ huy đội ngũ → thầy giáo, sư phụ."
+  },
+  "希": {
+    "vi": "hy vọng (trong 希望)",
+    "e": "",
+    "s": "Tấm vải thưa mong manh nhưng vẫn hướng tới → hy vọng."
+  },
+  "带": {
+    "vi": "mang, đem theo; dây",
+    "e": "",
+    "s": "Dải đai (巾) thắt ngang lưng mang theo đồ → mang theo, dải dây."
+  },
+  "帮": {
+    "vi": "giúp đỡ",
+    "e": "hinh-thanh",
+    "s": "Dùng tấm khăn (巾) giúp đỡ láng giềng (邦) → giúp đỡ.",
+    "sa": "Âm: 邦 bāng → 帮 bāng",
+    "parts": [
+      {
+        "c": "邦",
+        "vi": "nước",
+        "role": "am",
+        "py": "bāng"
+      },
+      {
+        "c": "巾",
+        "vi": "khăn",
+        "role": "nghia"
+      }
+    ]
+  },
+  "常": {
+    "vi": "thường xuyên, bình thường",
+    "e": "hinh-thanh",
+    "s": "Bộ 巾 (khăn) gợi nghĩa “thường xuyên”."
+  },
+  "年": {
+    "vi": "năm",
+    "e": "hoi-y",
+    "s": "Người gánh bó lúa (禾) thu hoạch mỗi vụ → một năm."
+  },
+  "床": {
+    "vi": "giường",
+    "e": "hoi-y",
+    "s": "Đồ bằng gỗ (木) kê dưới mái nhà (广) để nằm ngủ → giường."
+  },
+  "店": {
+    "vi": "cửa hàng, tiệm",
+    "e": "hinh-thanh",
+    "s": "Bộ 广 (mái hiên) chỉ nơi bán hàng."
+  },
+  "开": {
+    "vi": "mở, bật, lái (xe)",
+    "e": "hoi-y",
+    "s": "Hai tay (廾) mở thanh chốt cửa (一) ra → mở."
+  },
+  "弟": {
+    "vi": "em trai",
+    "e": "",
+    "s": "Sợi dây quấn theo thứ tự từ trên xuống → em trai."
+  },
+  "影": {
+    "vi": "bóng, hình ảnh; phim",
+    "e": "hinh-thanh",
+    "s": "Bộ 彡 (vệt sáng) gợi nghĩa “bóng”."
+  },
+  "很": {
+    "vi": "rất",
+    "e": "hinh-thanh",
+    "s": "Bộ 彳 (bước chân) gợi nghĩa “rất”."
+  },
+  "得": {
+    "vi": "được, phải",
+    "e": "hoi-y",
+    "s": "Bước đi (彳) tay (寸) nhặt được ngọc sáng → đạt được."
+  },
+  "忙": {
+    "vi": "bận rộn",
+    "e": "hoi-y",
+    "s": "Trong lòng (忄) lúc nào cũng sợ mất (亡) thời gian → bận rộn."
+  },
+  "怎": {
+    "vi": "thế nào, làm sao",
+    "e": "hinh-thanh",
+    "s": "Bộ 心 (tim) suy nghĩ."
+  },
+  "息": {
+    "vi": "nghỉ ngơi; hơi thở",
+    "e": "hoi-y",
+    "s": "Cảm nhận hơi thở qua mũi (自) và nhịp tim (心) lắng dịu → nghỉ ngơi."
+  },
+  "您": {
+    "vi": "ngài, ông, bà (kính trọng)",
+    "e": "hoi-y",
+    "s": "Đặt bạn (你) vào trong trái tim (心) → kính trọng “ngài”."
+  },
+  "想": {
+    "vi": "nghĩ, muốn, nhớ",
+    "e": "hinh-thanh",
+    "s": "Bộ 心 (tim) gợi nghĩa “nghĩ”."
+  },
+  "懂": {
+    "vi": "hiểu",
+    "e": "hinh-thanh",
+    "s": "Bộ 忄 (tâm/lòng) thấu hiểu."
+  },
+  "我": {
+    "vi": "tôi, ta",
+    "e": "hoi-y",
+    "s": "Tay (扌) cầm vũ khí (戈) tự bảo vệ mình → tôi, ta."
+  },
+  "房": {
+    "vi": "phòng, nhà",
+    "e": "hinh-thanh",
+    "s": "Bộ 户 (cửa) chỉ nhà cửa."
+  },
+  "手": {
+    "vi": "tay",
+    "e": "tuong-hinh",
+    "s": "Bàn tay xòe năm ngón."
+  },
+  "打": {
+    "vi": "đánh, gọi (điện thoại), chơi",
+    "e": "hinh-thanh",
+    "s": "Bộ 扌 (tay) gợi hành động."
+  },
+  "找": {
+    "vi": "tìm, trả tiền thừa",
+    "e": "hoi-y",
+    "s": "Dùng tay (扌) cầm giáo (戈) đi tìm kiếm → tìm."
+  },
+  "拿": {
+    "vi": "cầm, lấy",
+    "e": "hoi-y",
+    "s": "Hai tay chụm lại (合) dùng bàn tay (手) giữ lấy → cầm, nắm."
+  },
+  "放": {
+    "vi": "đặt, để; thả",
+    "e": "hinh-thanh",
+    "s": "Bộ 攵 (tay gõ/đẩy)."
+  },
+  "文": {
+    "vi": "chữ viết, văn",
+    "e": "tuong-hinh",
+    "s": "Hình xăm hoa văn trên ngực, gợi chữ viết và văn chương."
+  },
+  "新": {
+    "vi": "mới",
+    "e": "hoi-y",
+    "s": "Dùng rìu (斤) đẽo cây gỗ tươi → mới mẻ."
+  },
+  "日": {
+    "vi": "mặt trời; ngày",
+    "e": "tuong-hinh",
+    "s": "Vòng tròn mặt trời có chấm sáng ở giữa."
+  },
+  "早": {
+    "vi": "sớm, buổi sáng",
+    "e": "hoi-y",
+    "s": "Mặt trời (日) vừa nhô lên trên ngọn cỏ (十) → buổi sáng sớm."
+  },
+  "时": {
+    "vi": "thời gian, giờ",
+    "e": "hinh-thanh",
+    "s": "Mặt trời (日) chuyển động từng tấc (寸) → thời gian, giờ.",
+    "sa": "Âm: 寸 cùn → 时 shí (âm gần)",
+    "parts": [
+      {
+        "c": "日",
+        "vi": "mặt trời",
+        "role": "nghia"
+      },
+      {
+        "c": "寸",
+        "vi": "tấc",
+        "role": "am",
+        "py": "cùn"
+      }
+    ]
+  },
+  "明": {
+    "vi": "sáng; ngày mai",
+    "e": "hoi-y",
+    "s": "Mặt trời (日) và mặt trăng (月) cùng chiếu sáng → sáng sủa, ngày mai."
+  },
+  "星": {
+    "vi": "ngôi sao",
+    "e": "hinh-thanh",
+    "s": "Bộ 日 (mặt trời/sáng) gợi nghĩa “ngôi sao”."
+  },
+  "昨": {
+    "vi": "hôm qua",
+    "e": "hinh-thanh",
+    "s": "Bộ 日 (ngày) gợi nghĩa “hôm qua”."
+  },
+  "是": {
+    "vi": "là; đúng, phải",
+    "e": "hoi-y",
+    "s": "Dưới ánh mặt trời (日) đi đúng đường (疋) → đúng, là."
+  },
+  "晚": {
+    "vi": "tối, muộn",
+    "e": "hoi-y",
+    "s": "Mặt trời (日) khuất bóng lặn xuống → buổi tối, muộn."
+  },
+  "更": {
+    "vi": "hơn, càng; thay đổi",
+    "e": "",
+    "s": "Thay đổi (攵) thêm một bước mới → càng, hơn nữa."
+  },
+  "最": {
+    "vi": "nhất (so sánh nhất)",
+    "e": "hoi-y",
+    "s": "Vươn tay lấy (取) phần đứng đầu (曰) → tốt nhất, nhất."
+  },
+  "月": {
+    "vi": "mặt trăng; tháng",
+    "e": "tuong-hinh",
+    "s": "Vầng trăng lưỡi liềm."
+  },
+  "有": {
+    "vi": "có",
+    "e": "hinh-thanh",
+    "s": "Bàn tay cầm miếng thịt (月) trong tay → có."
+  },
+  "朋": {
+    "vi": "bạn bè",
+    "e": "hoi-y",
+    "s": "Hai vầng trăng (月) sóng đôi bên nhau → bạn bè thân thiết."
+  },
+  "服": {
+    "vi": "quần áo; phục vụ",
+    "e": "hoi-y",
+    "s": "Khổ vải/thân thể (月) được may chỉnh tề → quần áo."
+  },
+  "望": {
+    "vi": "nhìn xa; hy vọng",
+    "e": "hinh-thanh",
+    "s": "Ngước nhìn trăng (月) từ xa mong ngóng → hy vọng, ngắm."
+  },
+  "期": {
+    "vi": "thời kỳ, tuần, thứ",
+    "e": "hinh-thanh",
+    "s": "Bộ 月 (tháng) chỉ thời gian."
+  },
+  "本": {
+    "vi": "quyển, cuốn; gốc",
+    "e": "hoi-y",
+    "s": "Đánh dấu (一) ngay dưới gốc cây (木) → gốc rễ, quyển sách."
+  },
+  "机": {
+    "vi": "máy móc; cơ hội",
+    "e": "hoi-y",
+    "s": "Làm khung máy từ gỗ (木) và bàn nhỏ (几) → máy móc, cơ hội."
+  },
+  "条": {
+    "vi": "sợi, dải, con (lượng từ)",
+    "e": "",
+    "s": "Nhành cây (木) buông dài → sợi, dải, con (lượng từ)."
+  },
+  "来": {
+    "vi": "đến, tới",
+    "e": "hoi-y",
+    "s": "Cây lúa mạch trĩu bông từ phương xa mang tới → đến."
+  },
+  "杯": {
+    "vi": "cốc, ly, chén",
+    "e": "hinh-thanh",
+    "s": "Bộ 木 (gỗ) ngày xưa làm cốc."
+  },
+  "果": {
+    "vi": "quả, trái cây",
+    "e": "hoi-y",
+    "s": "Quả tròn (田) mọc trên ngọn cây (木) → trái cây."
+  },
+  "校": {
+    "vi": "trường học",
+    "e": "hinh-thanh",
+    "s": "Bộ 木 (gỗ) làm cổng trường."
+  },
+  "样": {
+    "vi": "kiểu, dáng, mẫu",
+    "e": "hinh-thanh",
+    "s": "Bộ 木 (gỗ) làm khuôn mẫu."
+  },
+  "桌": {
+    "vi": "cái bàn",
+    "e": "",
+    "s": "Đồ dùng làm bằng gỗ (木) có chân cao để bày đồ → cái bàn."
+  },
+  "椅": {
+    "vi": "cái ghế",
+    "e": "hinh-thanh",
+    "s": "Bộ 木 (gỗ) gợi nghĩa “cái ghế”."
+  },
+  "欢": {
+    "vi": "vui mừng, thích",
+    "e": "",
+    "s": "Há miệng (欠) cười vang vỗ tay (又) → vui mừng, thích."
+  },
+  "歌": {
+    "vi": "bài hát, hát",
+    "e": "hinh-thanh",
+    "s": "Bộ 欠 (há miệng hát) gợi nghĩa “bài hát”."
+  },
+  "正": {
+    "vi": "đúng, chính; đang",
+    "e": "hoi-y",
+    "s": "Chân (止) bước dừng đúng vạch (一) → ngay thẳng, đúng."
+  },
+  "比": {
+    "vi": "so sánh",
+    "e": "hoi-y",
+    "s": "Hai người đứng cạnh nhau so cao thấp → so sánh."
+  },
+  "气": {
+    "vi": "hơi, khí; thời tiết",
+    "e": "hoi-y",
+    "s": "Ba làn hơi bốc lên trên không trung → hơi, khí, thời tiết."
+  },
+  "水": {
+    "vi": "nước",
+    "e": "tuong-hinh",
+    "s": "Dòng sông chảy uốn lượn giữa hai bờ."
+  },
+  "汉": {
+    "vi": "tiếng Hán, chữ Hán",
+    "e": "hoi-y",
+    "s": "Dòng sông Hán Thủy (氵) ghi dấu bàn tay (又) dựng nên → người Hán, chữ Hán."
+  },
+  "没": {
+    "vi": "không có, chưa",
+    "e": "hinh-thanh",
+    "s": "Bộ 氵 (nước) nhấn chìm mất."
+  },
+  "洗": {
+    "vi": "rửa, giặt",
+    "e": "hinh-thanh",
+    "s": "Bộ 氵 (nước) rửa sạch."
+  },
+  "漂": {
+    "vi": "đẹp (trong 漂亮); trôi",
+    "e": "hinh-thanh",
+    "s": "Bộ 氵 (nước) gợi nghĩa “đẹp (trong 漂亮)”."
+  },
+  "火": {
+    "vi": "lửa",
+    "e": "tuong-hinh",
+    "s": "Ngọn lửa bùng cháy bốc lên cao."
+  },
+  "点": {
+    "vi": "giờ; điểm; một chút",
+    "e": "hinh-thanh",
+    "s": "Bộ 灬 (lửa) đốt tạo dấu chấm."
+  },
+  "热": {
+    "vi": "nóng",
+    "e": "hinh-thanh",
+    "s": "Bộ 灬 (lửa) gợi nghĩa nóng."
+  },
+  "爱": {
+    "vi": "yêu, thích",
+    "e": "hoi-y",
+    "s": "Bàn tay (爫) che chở (冖) dành trọn tình cảm cho bạn (友) → yêu thương."
+  },
+  "爸": {
+    "vi": "bố, ba",
+    "e": "hinh-thanh",
+    "s": "Bộ 父 (cha) gợi nghĩa “bố”."
+  },
+  "牛": {
+    "vi": "con bò",
+    "e": "tuong-hinh",
+    "s": "Đầu con bò với cặp sừng cong vút."
+  },
+  "狗": {
+    "vi": "con chó",
+    "e": "hinh-thanh",
+    "s": "Bộ 犭 (loài thú) gợi nghĩa “con chó”."
+  },
+  "猫": {
+    "vi": "con mèo",
+    "e": "hinh-thanh",
+    "s": "Bộ 犭 (loài thú) gợi nghĩa “con mèo”."
+  },
+  "玩": {
+    "vi": "chơi",
+    "e": "hinh-thanh",
+    "s": "Bộ 王 (ngọc) ngày xưa dùng chơi."
+  },
+  "现": {
+    "vi": "hiện tại, bây giờ",
+    "e": "hoi-y",
+    "s": "Viên ngọc (王) lộ ra cho mắt thấy (见) → hiện tại, xuất hiện."
+  },
+  "班": {
+    "vi": "lớp, ca làm việc",
+    "e": "hoi-y",
+    "s": "Dùng dao (刂) tách hai viên ngọc (王) chia thành hàng ngũ → lớp, ca."
+  },
+  "生": {
+    "vi": "sinh ra, sống; học sinh",
+    "e": "hoi-y",
+    "s": "Mầm cây vươn lên từ mặt đất (土) → sinh sôi, sống."
+  },
+  "电": {
+    "vi": "điện",
+    "e": "hoi-y",
+    "s": "Tia chớp ngoằn ngoèo lóe sáng trên bầu trời → điện."
+  },
+  "男": {
+    "vi": "đàn ông, con trai",
+    "e": "hoi-y",
+    "s": "Người bỏ sức lực (力) làm việc ngoài đồng ruộng (田) → đàn ông."
+  },
+  "病": {
+    "vi": "bệnh, ốm",
+    "e": "hinh-thanh",
+    "s": "Bộ 疒 (bệnh tật) gợi nghĩa “bệnh”."
+  },
+  "白": {
+    "vi": "trắng",
+    "e": "hoi-y",
+    "s": "Tia nắng mặt trời (日) rọi sáng tinh khôi → màu trắng."
+  },
+  "百": {
+    "vi": "một trăm",
+    "e": "hinh-thanh",
+    "s": "Bộ 一 (một) gợi nghĩa “một trăm”."
+  },
+  "的": {
+    "vi": "của (trợ từ)",
+    "e": "",
+    "s": "Hạt trắng (白) múc bằng thìa (勺) — nay dùng làm trợ từ “của”."
+  },
+  "看": {
+    "vi": "nhìn, xem",
+    "e": "hoi-y",
+    "s": "Đưa tay (手) che lên mắt (目) nhìn ra xa → nhìn, xem."
+  },
+  "真": {
+    "vi": "thật, thật sự",
+    "e": "hoi-y",
+    "s": "Nhìn thẳng (直) đặt ngay ngắn trên bàn (几) → chân thật."
+  },
+  "着": {
+    "vi": "đang; mặc; ngủ được",
+    "e": "",
+    "s": "Chữ đa nghĩa: đang (zhe), mặc/chạm (zháo) — nhớ phần 目 (mắt) nhìn chăm chú."
+  },
+  "睡": {
+    "vi": "ngủ",
+    "e": "hinh-thanh",
+    "s": "Bộ 目 (mắt) nhắm lại."
+  },
+  "知": {
+    "vi": "biết",
+    "e": "hinh-thanh",
+    "s": "Mở miệng (口) nói chuẩn xác như mũi tên (矢, shǐ, âm gần) → biết."
+  },
+  "租": {
+    "vi": "thuê",
+    "e": "hoi-y",
+    "s": "Đóng thuế bằng lúa gạo (禾) theo từng phần (且) → thuê."
+  },
+  "穿": {
+    "vi": "mặc (quần áo), đi (giày)",
+    "e": "hinh-thanh",
+    "s": "Răng (牙) đục xuyên qua hang (穴, xué, âm gần) → mặc, xuyên qua."
+  },
+  "笑": {
+    "vi": "cười",
+    "e": "hoi-y",
+    "s": "Cây tre (⺮) nghiêng rạp trong gió như người cúi gập cười vui → cười."
+  },
+  "第": {
+    "vi": "thứ (số thứ tự)",
+    "e": "hoi-y",
+    "s": "Thẻ tre (⺮) đánh dấu theo thứ bậc (弟) → thứ tự."
+  },
+  "等": {
+    "vi": "đợi, chờ; bằng, hạng",
+    "e": "hinh-thanh",
+    "s": "Bộ ⺮ (thẻ tre) xếp ngay ngắn ở công đường (寺) → chờ đợi, thứ bậc."
+  },
+  "米": {
+    "vi": "gạo; mét",
+    "e": "tuong-hinh",
+    "s": "Những hạt gạo trắng vương xung quanh thân lúa."
+  },
+  "系": {
+    "vi": "liên hệ; khoa; buộc",
+    "e": "hinh-thanh",
+    "s": "Sợi tơ (糸) nối liền từ trên xuống → liên hệ, hệ thống."
+  },
+  "给": {
+    "vi": "cho, đưa cho",
+    "e": "hinh-thanh",
+    "s": "Bộ 纟 (sợi tơ) nối trao."
+  },
+  "老": {
+    "vi": "già; cũ",
+    "e": "tuong-hinh",
+    "s": "Người già tóc dài chống gậy đi."
+  },
+  "能": {
+    "vi": "có thể, năng lực",
+    "e": "tuong-hinh",
+    "s": "Hình con gấu mạnh mẽ với đầu (厶), thân (⺼) và móng vuốt (匕)."
+  },
+  "脑": {
+    "vi": "não, óc (trong 电脑: máy tính)",
+    "e": "hinh-thanh",
+    "s": "Bộ ⺼ (cơ thể) chỉ bộ phận đầu óc, phần còn lại gợi âm đọc “nǎo”."
+  },
+  "苹": {
+    "vi": "táo (trong 苹果)",
+    "e": "hinh-thanh",
+    "s": "Bộ 艹 (cỏ cây) gợi nghĩa “táo (trong 苹果)”."
+  },
+  "茶": {
+    "vi": "trà",
+    "e": "hinh-thanh",
+    "s": "Bộ 艹 (cỏ cây) chỉ lá trà, phần giữa là người hái trà trên cây."
+  },
+  "菜": {
+    "vi": "rau, món ăn",
+    "e": "hinh-thanh",
+    "s": "Bộ 艹 (cỏ cây) gợi nghĩa “rau”."
+  },
+  "蛋": {
+    "vi": "trứng",
+    "e": "hinh-thanh",
+    "s": "Bộ 虫 gợi sinh vật đẻ trứng."
+  },
+  "衣": {
+    "vi": "áo, quần áo",
+    "e": "tuong-hinh",
+    "s": "Chiếc áo dài có cổ và vạt xòe hai bên."
+  },
+  "西": {
+    "vi": "phương tây",
+    "e": "tuong-hinh",
+    "s": "Con chim bay về tổ lúc mặt trời lặn ở phương tây."
+  },
+  "要": {
+    "vi": "muốn, cần; sắp",
+    "e": "hoi-y",
+    "s": "Hai tay đặt ngang eo (女) — điều cốt yếu cần có → muốn, cần."
+  },
+  "见": {
+    "vi": "gặp, thấy",
+    "e": "hoi-y",
+    "s": "Con mắt (目/见) gắn trên đôi chân (儿) nhìn rõ → thấy, gặp."
+  },
+  "视": {
+    "vi": "nhìn, xem (trong 电视: tivi)",
+    "e": "hinh-thanh",
+    "s": "Bộ 见 (nhìn) gợi nghĩa “nhìn”."
+  },
+  "觉": {
+    "vi": "cảm thấy; ngủ (trong 睡觉)",
+    "e": "hinh-thanh",
+    "s": "Nhìn thấy (见) trong lúc học/tỉnh ngộ → cảm thấy; ngủ."
+  },
+  "认": {
+    "vi": "nhận, quen (trong 认识)",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) nhận biết."
+  },
+  "让": {
+    "vi": "nhường; bảo, để cho",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) nhún nhường."
+  },
+  "识": {
+    "vi": "biết, quen (trong 认识)",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) ghi nhớ."
+  },
+  "话": {
+    "vi": "lời nói, câu chuyện",
+    "e": "hoi-y",
+    "s": "Lời nói (讠) phát ra từ đầu lưỡi (舌) → lời nói."
+  },
+  "语": {
+    "vi": "ngôn ngữ, tiếng",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) gợi nghĩa “ngôn ngữ”."
+  },
+  "说": {
+    "vi": "nói",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) gợi nghĩa “nói”."
+  },
+  "请": {
+    "vi": "mời, xin",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) lễ phép."
+  },
+  "读": {
+    "vi": "đọc",
+    "e": "hoi-y",
+    "s": "Lời nói (讠) đọc to rõ ràng từng chữ → đọc."
+  },
+  "课": {
+    "vi": "bài học, tiết học",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) giảng dạy."
+  },
+  "谁": {
+    "vi": "ai",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) hỏi."
+  },
+  "谢": {
+    "vi": "cảm ơn",
+    "e": "hinh-thanh",
+    "s": "Bộ 讠 (lời nói) bày tỏ lòng biết ơn."
+  },
+  "贵": {
+    "vi": "đắt, quý",
+    "e": "hinh-thanh",
+    "s": "Bộ 贝 (tiền/vỏ sò) chỉ giá trị cao → đắt, quý."
+  },
+  "走": {
+    "vi": "đi bộ, đi",
+    "e": "hoi-y",
+    "s": "Người vung tay bước chân (止) đi nhanh → đi bộ, đi."
+  },
+  "起": {
+    "vi": "dậy, đứng lên; bắt đầu",
+    "e": "hinh-thanh",
+    "s": "Bộ 走 (chạy/đi) đứng dậy."
+  },
+  "超": {
+    "vi": "siêu, vượt (trong 超市: siêu thị)",
+    "e": "hinh-thanh",
+    "s": "Bộ 走 (chạy) vượt lên."
+  },
+  "跑": {
+    "vi": "chạy",
+    "e": "hinh-thanh",
+    "s": "Bộ 足 (chân) chạy."
+  },
+  "车": {
+    "vi": "xe",
+    "e": "tuong-hinh",
+    "s": "Chiếc xe hai bánh nhìn từ trên xuống (dạng giản thể của 車)."
+  },
+  "边": {
+    "vi": "bên, phía, cạnh",
+    "e": "hinh-thanh",
+    "s": "Bộ 辶 (bước đi) tới rìa bên ngoài → bên, cạnh."
+  },
+  "过": {
+    "vi": "qua, từng (trải nghiệm)",
+    "e": "hinh-thanh",
+    "s": "Bộ 辶 (bước đi) vượt qua (寸) → đi qua, đã từng."
+  },
+  "还": {
+    "vi": "vẫn, còn; trả lại",
+    "e": "hoi-y",
+    "s": "Bước đi (辶) nhưng không (不) dừng lại → vẫn còn; quay trả lại."
+  },
+  "这": {
+    "vi": "này, đây",
+    "e": "",
+    "s": "Bước đi (辶) tới ngay chỗ có văn tự (文) trước mặt → đây, này."
+  },
+  "送": {
+    "vi": "tặng, đưa tiễn",
+    "e": "hinh-thanh",
+    "s": "Bộ 辶 (bước đi) tiễn đưa người ra cửa → đưa tiễn, tặng."
+  },
+  "道": {
+    "vi": "đường; biết (trong 知道)",
+    "e": "hinh-thanh",
+    "s": "Bộ 辶 (bước đi) trên đường."
+  },
+  "那": {
+    "vi": "kia, đó",
+    "e": "",
+    "s": "Vùng đất (阝) ở phía xa kia → kia, đó."
+  },
+  "都": {
+    "vi": "đều, tất cả; thủ đô",
+    "e": "hinh-thanh",
+    "s": "Bộ 阝 gợi nơi chốn + 者 (zhě, âm gần) → tất cả tụ hội (đều; đọc dū là thủ đô)."
+  },
+  "里": {
+    "vi": "bên trong; dặm; làng",
+    "e": "hoi-y",
+    "s": "Ruộng (田) trên đất (土) — bên trong xóm làng, nghĩa chính “bên trong”."
+  },
+  "钟": {
+    "vi": "đồng hồ; phút; chuông",
+    "e": "hinh-thanh",
+    "s": "Bộ 钅 (kim loại) đúc chuông."
+  },
+  "钱": {
+    "vi": "tiền",
+    "e": "hinh-thanh",
+    "s": "Bộ 钅 (kim loại) đúc tiền."
+  },
+  "问": {
+    "vi": "hỏi",
+    "e": "hinh-thanh",
+    "s": "Mở miệng (口) đứng ở cửa (门, mén, âm gần) hỏi thăm → hỏi."
+  },
+  "间": {
+    "vi": "khoảng, gian, phòng",
+    "e": "hoi-y",
+    "s": "Ánh mặt trời (日) lọt qua khe cửa (门) → khoảng không, gian phòng."
+  },
+  "院": {
+    "vi": "bệnh viện; sân, viện",
+    "e": "hinh-thanh",
+    "s": "Bộ 阝 (vùng đất/tường bao)."
+  },
+  "雨": {
+    "vi": "mưa",
+    "e": "tuong-hinh",
+    "s": "Những giọt mưa rơi xuống từ đám mây trên trời."
+  },
+  "雪": {
+    "vi": "tuyết",
+    "e": "hinh-thanh",
+    "s": "Bộ 雨 (mưa) rơi xuống quét sạch (彐, jì, âm gần) thành tuyết trắng."
+  },
+  "零": {
+    "vi": "số không (0); lẻ",
+    "e": "hinh-thanh",
+    "s": "Bộ 雨 (mưa) rơi lất phất."
+  },
+  "非": {
+    "vi": "rất, không (trong 非常)",
+    "e": "hoi-y",
+    "s": "Hai cánh quay ngược hướng nhau → trái ngược, phi thường."
+  },
+  "面": {
+    "vi": "mặt; mì",
+    "e": "tuong-hinh",
+    "s": "Khuôn mặt người nhìn thẳng."
+  },
+  "题": {
+    "vi": "đề bài, vấn đề",
+    "e": "hinh-thanh",
+    "s": "Bộ 页 (đầu/trang) gợi nghĩa “đề bài”."
+  },
+  "飞": {
+    "vi": "bay",
+    "e": "tuong-hinh",
+    "s": "Con chim đang dang rộng đôi cánh bay lên."
+  },
+  "饭": {
+    "vi": "cơm, bữa ăn",
+    "e": "hinh-thanh",
+    "s": "Bộ 饣 (ăn uống) gợi nghĩa “cơm”."
+  },
+  "饺": {
+    "vi": "sủi cảo (trong 饺子)",
+    "e": "hinh-thanh",
+    "s": "Bộ 饣 (ăn uống) gợi nghĩa “sủi cảo (trong 饺子)”."
+  },
+  "高": {
+    "vi": "cao",
+    "e": "tuong-hinh",
+    "s": "Tòa lầu cao nhiều tầng có mái nhọn."
+  },
+  "鸡": {
+    "vi": "con gà",
+    "e": "hoi-y",
+    "s": "Con chim (鸟) hay dùng chân/cánh bới đất (又) → con gà."
+  },
+  "错": {
+    "s": "Mạ kim loại (钅) lên đồ xưa (昔) dễ bị nhầm → sai, nhầm."
+  },
+  "秋": {
+    "s": "Mùa lúa (禾) chín vàng rực như lửa (火) → mùa thu."
+  }
+}

@@ -7,11 +7,12 @@
   'use strict';
 
   const { byId, escapeHtml: esc } = Minna.core.utils;
-  const { progress, srs } = Minna.core;
+  const { progress, srs, lang } = Minna.core;
   const { strokeSvg, animateStrokes, originHtml } = Minna.ui.strokes;
   const { Grade } = srs;
-  const RADICALS = window.RADICALS || [];
-  const KANJI = window.KANJI || {};
+  const isZh = lang && lang.getCode() === 'zh';
+  const RADICALS = isZh ? (window.RADICALS_ZH || window.RADICALS || []) : (window.RADICALS || []);
+  const KANJI = isZh ? (window.HANZI_ZH || {}) : (window.KANJI || {});
 
   const GROUPS = [
     { key: 'common', name: '⭐ Hay gặp', test: (r) => r.k === 1 },
@@ -47,6 +48,14 @@
   /* ---------- duyệt ---------- */
 
   function render() {
+    if (isZh) {
+      const h1 = document.querySelector('#r-browse h1');
+      const p = document.querySelector('#r-browse > p');
+      const bar = document.querySelector('#r-browse .card.mb-3 .flex');
+      if (h1) h1.hidden = true;
+      if (p) p.hidden = true;
+      if (bar) bar.hidden = true;
+    }
     byId('r-browse').hidden = !!run;
     byId('r-run').hidden = !run;
     if (run) return renderRun();
@@ -113,21 +122,23 @@
         <dl class="rinfo">
           ${row('Bộ số', r.n)}
           ${row('Số nét', r.st)}
-          ${row('Tên Nhật', r.ja.split(' / ').map((n) => `<span class="jp block">${esc(n)}</span>`).join(''))}
+          ${isZh
+            ? (r.sv ? row('Giản thể', `<span class="jp text-xl">${esc(r.sv)}</span>`) : '')
+            : row('Tên Nhật', r.ja.split(' / ').map((n) => `<span class="jp block">${esc(n)}</span>`).join(''))}
           ${r.v ? row('Biến thể', `<span class="jp text-xl">${esc(r.v)}</span>`) : ''}
           ${card ? row('Ôn lại', `sau ${srs.intervalText(card)}`) : ''}
           ${card && srs.memory(card) ? row('Trí nhớ', `bền ${srs.formatInterval(srs.memory(card).s)} · nhớ ${Math.round(srs.memory(card).r * 100)}%`) : ''}
         </dl>
       </div>
-      ${originHtml(r.c, '📜 Bộ này bắt nguồn từ hình gì') || [...(r.v || '')].map((v) => originHtml(v, '📜 Bộ này bắt nguồn từ hình gì')).find(Boolean) || ''}
+      ${isZh ? '' : (originHtml(r.c, '📜 Bộ này bắt nguồn từ hình gì') || [...(r.v || '')].map((v) => originHtml(v, '📜 Bộ này bắt nguồn từ hình gì')).find(Boolean) || '')}
       <div class="alert mt-3 text-sm"><span><b>💡 Mẹo nhớ hình:</b> ${esc(r.s)}</span></div>
       ${full && st !== 'known' ? `<button class="btn btn-sm btn-outline btn-block mt-2" data-mark="${r.n}">Đánh dấu đã thuộc</button>` : ''}
-      <h4 class="font-semibold text-sm mt-3 mb-1">Kanji có bộ này ${r.ks ? `<span class="opacity-60 font-normal">(${[...r.ks].length} chữ trong app)</span>` : ''}</h4>
+      <h4 class="font-semibold text-sm mt-3 mb-1">${esc(lang.t('radicalCharsTitle'))} ${r.ks ? `<span class="opacity-60 font-normal">(${[...r.ks].length} chữ trong app)</span>` : ''}</h4>
       ${ks.length ? `<div class="rkanji">${ks.map((ch) => {
         const d = KANJI[ch];
-        return `<button class="${d.lv ? '' : 'opacity-60'}" data-kanji="${esc(ch)}" title="${esc(d.hv)} – ${esc(d.vi)}${d.lv ? ` · N${d.lv}` : ''}"><span class="jp">${esc(ch)}</span><small>${esc(d.hv.split('/')[0])}</small></button>`;
+        return `<button class="${d.lv ? '' : 'opacity-60'}" data-kanji="${esc(ch)}" title="${esc(d.hv)} – ${esc(d.vi)}${d.lv ? ` · ${isZh ? 'HSK ' : 'N'}${d.lv}` : ''}"><span class="jp">${esc(ch)}</span><small>${esc(d.hv.split('/')[0])}</small></button>`;
       }).join('')}</div>`
-        : `<p class="text-sm opacity-70">${KANJI[r.c] ? 'Bộ này cũng là một chữ kanji riêng.' : 'Chưa có kanji nào trong app dùng bộ này.'}</p>`}`;
+        : `<p class="text-sm opacity-70">${esc(KANJI[r.c] ? lang.t('radicalSelfChar') : lang.t('radicalNoChars'))}</p>`}`;
   }
 
   function showDetail(r) {
@@ -211,7 +222,7 @@
       const b = e.target.closest('[data-group]');
       if (!b) return;
       selected = null;
-      progress.updateConfig({ radicalGroup: b.dataset.group });
+      progress.updateConfig({ radicalGroup: b.dataset.group }, { sync: false });
       render();
     });
     byId('r-filter').addEventListener('click', (e) => {
@@ -266,5 +277,17 @@
     else if (e.key === 'Escape') exitRun();
   }
 
-  Minna.views.radicals = { init, render, onKey };
+  function openRadical(ch) {
+    if (!ch) return;
+    const found = RADICALS.find((r) => r.c === ch || r.sv === ch || (r.v && r.v.includes(ch)));
+    if (!found) return;
+    selected = found.n;
+    filter = 'all';
+    const grp = GROUPS.find((g) => g.key !== 'all' && g.test(found)) || GROUPS[GROUPS.length - 1];
+    progress.updateConfig({ radicalGroup: grp.key });
+    if (isZh) Minna.router.go('kanji', 'radicals');
+    else Minna.router.go('radicals');
+  }
+
+  Minna.views.radicals = { init, render, onKey, openRadical };
 })(window.Minna);

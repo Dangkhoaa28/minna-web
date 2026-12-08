@@ -210,3 +210,37 @@ Tạo lại: giải nén `radical-animations.zip` vào `ra/`, rồi chạy `pyth
 Từ 01/12/2026 app chỉ dùng hình của Kanji alive: chữ là bộ thủ thì hiện hoạt hình của chính nó, chữ ghép thì hiện chữ tô màu theo thành phần
 cùng hoạt hình của từng bộ có trong Kanji alive (休 = 亻 + 木). Chữ không có bộ nào trong Kanji alive thì không có phần hình.
 Hình tự vẽ cũ (`data/pictures.js`, `data/strokeart.js`) không còn được nạp.
+
+## Học tiếng Trung (HSK 1–9)
+
+Bấm nút **🇯🇵 / 🇨🇳** trên thanh trên cùng để chuyển sang chế độ tiếng Trung (chữ giản thể). Tiến độ tiếng Trung lưu riêng ở khoá `mnn-app-zh` (gồm cả `state.writing` lưu kết quả luyện viết và trường `zh` trên Supabase), không làm ảnh hưởng tiến độ tiếng Nhật.
+
+- **Menu 6 mục gọn nhẹ**: **Hôm nay · Học · Ôn tập · Chữ Hán · Ngữ pháp & Nghe · Thống kê** (các đường dẫn cũ `#quiz`, `#cards`, `#radicals`, `#listen` tự đổi hướng sang trang/tab tương ứng).
+- **Trang Học có lộ trình (`js/core/learnflow.js`, `js/views/learn.js`, `js/views/session.js`)**:
+  - **7 thẻ cấp độ HSK 1–9** kèm thanh tiến độ và nút **⚙ Tuỳ chọn** trượt từ cạnh phải (4 câu hỏi đời thường kèm ô xem trước: tốc độ học *Ít / Vừa / Nhiều*, cỡ nhóm *3 / 5 / 8 từ*, mức kiểm tra *Dễ / Vừa / Khó*, bật/tắt tập viết; giữ nguyên giá trị cũ nếu có).
+  - **Khối bài đang học**: 3 trạng thái (*chưa xong bài*, *đã xong bài → gợi ý bài tiếp theo*, *xem bài khác*), thanh tiến độ theo từng nhóm, chip từ bấm nghe, 2 phần Từ vựng / Nghe, nút chính duy nhất (`Bắt đầu nhóm 1` / `Học tiếp` / `Bắt đầu Bài N`) và nút **Ôn lại**.
+  - **Dải thẻ bài lướt ngang** kèm nút `‹` `›` và chấm vị trí; **Bài 0: Pinyin & thanh điệu** luôn đứng ở thẻ đầu tiên. Cột phải có hộp gợi ý Bài 0 (nếu chưa ẩn) và hộp **Luyện thêm** (Lật thẻ, Kiểm tra, Danh sách từ).
+  - **4 màn học theo nhóm**: **Làm quen** (chữ lớn, pinyin tô 5 thanh, Hán Việt, `Nghe` / `Nghe chậm`, ô Từng chữ bấm xem chi tiết, ô Câu ví dụ HSK 1–3 từ `data/examples-zh-hsk1.js`, `hsk2.js`, `hsk3.js`, nhảy nhanh từ trong nhóm) → **Viết** (ô chữ mễ `米`, đếm nét, Xem mẫu, không cho qua nếu chưa viết xong) → **Kiểm tra** (mặc định trắc nghiệm Dễ; câu sai hỏi lại 1 lần ở cuối nhóm, không ghi lỗi lặp) → **Xong nhóm** (điểm ngay lần đầu, thanh tiến độ bài, danh sách từ + nhãn `Nhớ`/`Ôn sớm`, nút sang nhóm/bài kế tiếp). Công tắc **Tự động thêm chữ Hán vào lịch ôn** (`zhAutoChars`) được chuyển sang trang **Chữ Hán**.
+- **Bài 0: Pinyin & Thanh điệu (`data/pinyin-zh.js`, `js/views/pinyin.js`)**: dành cho người mới bắt đầu (`#learn/pinyin`), gồm 6 màn hướng dẫn (âm tiết pinyin, 4 thanh + thanh nhẹ kèm đồ thị cao độ SVG theo màu thanh, phụ âm đầu dễ nhầm, vần đặc biệt `ü`/`i`/`er`, quy tắc biến thanh, cách gõ pinyin trong app) và bài tập nghe 14 câu (đạt ≥ 80% hoàn thành, không tạo thẻ FSRS). Lần đầu vào chế độ tiếng Trung có hộp hỏi nhanh "Bạn đã biết pinyin chưa?".
+- **Trang Hôm nay tiếng Trung (`js/core/forecast.js`, `js/views/today.js`)**:
+  - **Mục tiêu hôm nay**: vòng tròn SVG 2 màu (trái = ôn tập, phải = học bài, giữa `x/2 việc`), 2 dòng trạng thái ôn / học bài, và 1 nút duy nhất tự nối ôn rồi sang bài đang học (học theo bài, không hiện số từ mới hay thời gian ước tính).
+  - **Lịch ôn tuần này**: số từ + số phút + từ quá hạn, 7 ô ngày (`Nghỉ`/`Nhẹ`/`Vừa`/`Nặng`), bấm ô Hôm nay để ôn ngay, 2 hộp giải thích.
+  - **Chặng đường học**: tính theo số bài xong (`x/y`), con đường 7 cấp HSK 1–9, 4 nút xem thử **1 / 2 / 3 / 5 bài/tuần** (không ghi đè tiến độ).
+  - **Từ khó (`js/views/hardcheck.js`)**: từ sai ≥ 2 lần trong 30 ngày kèm chip lý do (`Nhầm với …`, `Sai thanh`, `Quên cách đọc`, `Quên nghĩa`, `Quên khi ôn`) và 3 chấm `●●●` (đúng 3 ngày liền thì ra khỏi danh sách); nút kiểm tra riêng **không đổi lịch ôn FSRS**. Các khối chuỗi ngày, lịch nhiệt, huy hiệu, ngữ pháp và chữ Hán của ngày giữ nguyên.
+- **Từ vựng (`data/vocab-zh-hsk1.js` … `hsk7-9.js`)**: đủ **11.000 từ HSK 1–9** theo đại cương HSK 3.0 bản 2025 (HSK 1: 300, HSK 2: 200, HSK 3: 500, HSK 4: 1.000, HSK 5: 1.600, HSK 6: 1.800, HSK 7–9: 5.600).
+- **Kiểm tra gõ pinyin (`js/core/pinyin.js`)**: chấp nhận cả pinyin có dấu (`nǐhǎo`), số thanh (`ni3hao3`) và không dấu (`nihao`).
+- **Pinyin trên chữ (`vendor/pinyin-pro.js`)**: tự động hiện pinyin nhỏ phía trên từng chữ Hán trong câu ví dụ Ngữ pháp và Luyện nghe (tắt/bật bằng công tắc "Hiện pinyin").
+- **Chữ Hán & Bộ thủ (`data/hanzi-zh.js`, `data/hanzi-zh-hsk4-6.js`, `data/hanzi-zh-hsk7-9.js`, `data/radicals-zh.js`, `vendor/hanzi-writer.min.js`)**: 2 tab **Chữ** (3.088 chữ Hán HSK 1–9: 655 HSK 1–3 + 1.285 HSK 4–6 + 1.148 HSK 7–9; lọc trạng thái, tìm theo chữ/pinyin/Hán Việt, tô màu 5 thanh điệu, ô thành phần bấm được, **💡 Cách nhớ** 2 dòng, **▶ Xem nét**, **✍ Luyện viết** trên lưới 田) và **Bộ thủ** (214 bộ thủ Khang Hy kèm biến thể giản thể).
+- **Ngữ pháp & Nghe (`data/grammar-zh.js`, `data/grammar-zh-detail.js`, `data/dialogs-zh-hsk1.js`, `dialogs-zh-hsk2.js`, `dialogs-zh-hsk3.js`, `js/core/zhseg.js`, `js/views/grammar.js`, `js/views/listen-zh.js`)**: gộp thành 2 tab:
+  - **Ngữ pháp** (HSK 1–3, 66 mẫu): cột trái chọn bài gọn 1 dòng (tự mở bài đang học), cột phải hiện đủ 6 khối (công thức tô màu theo vai, 3 dạng câu bấm nghe, giải thích, 3 ví dụ kèm `▶`/`🐢`, lỗi hay gặp, luyện xếp chữ tại chỗ) cùng nút Mẫu trước / Mẫu sau và kiểm tra bài.
+  - **Nghe** (50 hội thoại HSK 1–3: HSK 1 15 bài, HSK 2 15 bài, HSK 3 20 bài; giọng trình duyệt vai A/B khác nhau, không dùng micro): học qua 3 bước **Nghe hiểu** (nghe cả đoạn, trả lời 2 câu) → **Nghe và đọc** (lời thoại, ẩn pinyin/nghĩa, bấm từ xem nghĩa & nghe giọng người thật) → **Nghe điền từ** (che câu chưa làm, 4 ô chọn, bấm đáp án nghe giọng người thật). Lưu tiến độ qua `progress.recordListen`. (Trang Luyện nghe JLPT của tiếng Nhật giữ nguyên ở `js/views/listen.js`.)
+- **Giọng đọc người thật (`audio/zh/`, `data/audio-zh.js`)**: phát âm từ và chữ đơn tiếng Trung bằng file `.mp3` cục bộ bản `24k-abr` từ [hugolpz/audio-cmn](https://github.com/hugolpz/audio-cmn) (CC BY-SA 4.0, xem `vendor/audio-cmn.LICENSE.md`), chạy hoàn toàn offline; từ chưa có file tự động chuyển về giọng trình duyệt. Sinh lại bằng `node tools/hsk/build-audio.js`.
+- **Nguồn dữ liệu & giấy phép**:
+  - Danh sách từ HSK 1–9 đại cương 2025: [becky82/mteh](https://github.com/becky82/mteh/tree/main/sources/HSK3.1)
+  - Bảng pinyin: [ivankra/hsk30](https://github.com/ivankra/hsk30) (MIT); từ thiếu điền tay hoặc ghép từ MakeMeAHanzi.
+  - Nghĩa tiếng Việt HSK 4–6: tra theo từ hoàn chỉnh từ [CC-CEDICT](https://www.mdbg.net/chinese/dictionary?page=cc-dict) (CC BY-SA 4.0) và dịch sang tiếng Việt bằng `python tools/hsk/translate-vi.py`.
+  - Pinyin theo ngữ cảnh: [pinyin-pro](https://github.com/zh-lx/pinyin-pro) 3.29.5 (MIT, `vendor/pinyin-pro.LICENSE`).
+  - Xem nét & luyện viết: [Hanzi Writer](https://github.com/chanind/hanzi-writer) 3.7.3 (MIT, `vendor/hanzi-writer.LICENSE`) + dữ liệu nét `hanzi-writer-data` (Arphic PL, `vendor/hanzi-writer-data.ARPHICPL.TXT`).
+  - Thứ tự nét, bộ thủ & nguồn gốc chữ: [MakeMeAHanzi](https://github.com/skishore/makemeahanzi) (Arphic PL / LGPL, `vendor/makemeahanzi-LICENSE.txt`, `vendor/makemeahanzi-LGPL.txt`). Sinh lại bằng `tools/hsk/build-*.py`, `tools/hsk/build-hanzi-extra.py` và `tools/hsk/build-hanzi-libs.js`.
+  - Âm Hán Việt mở rộng (HSK 4–9): [Unicode Unihan](https://www.unicode.org/reports/tr38/) trường `kVietnamese` (Unicode License).
+  - Nghĩa tiếng Việt và cách phân bổ 15 bài + bổ sung: soạn lại để tự học, không chép nội dung sách bản quyền. Sinh lại bằng `python tools/hsk/build-hsk1.py`.

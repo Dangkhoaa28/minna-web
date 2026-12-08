@@ -7,25 +7,38 @@
   'use strict';
 
   const { byId, escapeHtml: esc } = Minna.core.utils;
-  const { progress, srs, vocab } = Minna.core;
+  const { progress, srs, vocab, lang } = Minna.core;
   const { speak, isSpeakKey } = Minna.ui.components;
   const { Grade } = srs;
-  const KANJI = window.KANJI || {};
+  const isZh = lang && lang.getCode() === 'zh';
+  const KANJI = isZh ? (window.HANZI_ZH || {}) : (window.KANJI || {});
 
-  const LEVELS = [
-    { key: 'n5', lv: 5, name: 'N5' },
-    { key: 'n4', lv: 4, name: 'N4' },
-    { key: 'n3', lv: 3, name: 'N3' },
-    { key: 'n2', lv: 2, name: 'N2' },
-  ];
+  const LEVELS = isZh
+    ? [
+      { key: 'hsk1', lv: 1, name: 'HSK 1' },
+      { key: 'hsk2', lv: 2, name: 'HSK 2' },
+      { key: 'hsk3', lv: 3, name: 'HSK 3' },
+      { key: 'hsk4', lv: 4, name: 'HSK 4' },
+      { key: 'hsk5', lv: 5, name: 'HSK 5' },
+      { key: 'hsk6', lv: 6, name: 'HSK 6' },
+      { key: 'hsk7-9', lv: 7, name: 'HSK 7–9' },
+    ]
+    : [
+      { key: 'n5', lv: 5, name: 'N5' },
+      { key: 'n4', lv: 4, name: 'N4' },
+      { key: 'n3', lv: 3, name: 'N3' },
+      { key: 'n2', lv: 2, name: 'N2' },
+    ];
   const REQUEUE_GAP = 3;
   const EXAMPLE_LIMIT = 6;
   const FILTERS = { all: 'Tất cả', new: 'Chưa học', learn: 'Đang học', known: 'Đã thuộc' };
 
   let filter = 'all';
+  let query = '';
   let selected = null;
   let panel = null;
   let run = null; // { queue, done, total, flipped, failed:Set, newSet:Set }
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   const levelOf = () => LEVELS.find((l) => l.key === progress.config.kanjiLevel) || LEVELS[0];
   const charsOf = (level) => Object.keys(KANJI).filter((c) => KANJI[c].lv === level.lv);
@@ -47,10 +60,64 @@
 
   /* ---------- duyệt danh sách ---------- */
 
-  function render() {
+  function render(param = '') {
+    const activeParam = param || (Minna.router && Minna.router.current === 'kanji' ? Minna.router.param : '');
+    const kTabs = byId('k-tabs');
+    const rHost = byId('k-radicals-host');
+    const rBrowse = byId('r-browse');
+    const vRad = byId('v-radicals');
+    if (isZh && kTabs) {
+      kTabs.hidden = false;
+      const onRad = activeParam === 'radicals' || String(activeParam).startsWith('radicals/');
+      kTabs.querySelectorAll('[data-ktab]').forEach((t) => {
+        const on = (t.dataset.ktab === 'radicals') === onRad;
+        t.classList.toggle('tab-active', on);
+        t.setAttribute('aria-selected', String(on));
+      });
+      if (onRad && rHost && rBrowse) {
+        byId('k-browse').hidden = true;
+        byId('k-run').hidden = true;
+        rHost.hidden = false;
+        if (rBrowse.parentElement !== rHost) rHost.appendChild(rBrowse);
+        Minna.views.radicals.render();
+        return;
+      }
+      if (rHost) rHost.hidden = true;
+      if (rBrowse && vRad && rBrowse.parentElement !== vRad) vRad.appendChild(rBrowse);
+    }
     byId('k-browse').hidden = !!run;
     byId('k-run').hidden = !run;
     if (run) return renderRun();
+
+    const searchEl = byId('k-search');
+    if (searchEl) searchEl.hidden = !isZh;
+    const learnBar = document.querySelector('#k-browse .card.mb-3 .flex');
+    if (learnBar) learnBar.hidden = isZh;
+    let autoBox = byId('k-autochars-wrap');
+    if (isZh) {
+      if (!autoBox && learnBar && learnBar.parentElement) {
+        autoBox = document.createElement('label');
+        autoBox.id = 'k-autochars-wrap';
+        autoBox.className = 'flex items-center gap-2 cursor-pointer text-sm mt-1';
+        autoBox.innerHTML = `<input type="checkbox" id="k-autochars" class="toggle toggle-sm toggle-primary">
+          <span>Ôn cả từng chữ trong từ đã học <span class="opacity-60">(sẽ có nhiều bài ôn hơn)</span></span>`;
+        learnBar.parentElement.appendChild(autoBox);
+        autoBox.querySelector('#k-autochars').addEventListener('change', (e) => {
+          progress.updateConfig({ zhAutoChars: e.target.checked });
+          if (e.target.checked && Minna.core.learnflow && Minna.core.learnflow.backfillLearnedChars) {
+            Minna.core.learnflow.backfillLearnedChars();
+          }
+          if (Minna.views.review && Minna.views.review.updateBadge) Minna.views.review.updateBadge();
+        });
+      }
+      if (autoBox) {
+        autoBox.hidden = false;
+        const cb = autoBox.querySelector('#k-autochars');
+        if (cb) cb.checked = Boolean(progress.config.zhAutoChars);
+      }
+    } else if (autoBox) {
+      autoBox.hidden = true;
+    }
 
     const level = levelOf();
     const chars = charsOf(level);
@@ -82,12 +149,20 @@
       return `<button class="btn btn-xs ${k === filter ? 'btn-primary' : 'btn-ghost'}" data-filter="${k}" aria-pressed="${k === filter}">${label} (${n})</button>`;
     }).join('');
 
-    const shown = chars.filter((ch) => filter === 'all' || statusOf(ch) === filter);
+    const q = norm(query.trim());
+    const shown = chars.filter((ch) => {
+      if (filter !== 'all' && statusOf(ch) !== filter) return false;
+      if (!q) return true;
+      const d = KANJI[ch];
+      return ch.includes(q) || norm(d.py).includes(q) || norm(d.hv).includes(q) || norm(d.vi).includes(q);
+    });
     if (!selected || !KANJI[selected] || KANJI[selected].lv !== level.lv) selected = shown[0] || chars[0];
     byId('k-grid').innerHTML = shown.length ? shown.map((ch) => {
       const st = statusOf(ch);
-      return `<button class="ktile ktile-${st} ${ch === selected ? 'on' : ''}" data-kanji="${esc(ch)}" aria-pressed="${ch === selected}" title="${esc(KANJI[ch].hv)} – ${esc(KANJI[ch].vi)}">
-        <span class="jp">${esc(ch)}</span><small>${esc(KANJI[ch].hv.split('/')[0])}</small></button>`;
+      const sub = isZh ? (KANJI[ch].py || '').split(',')[0].trim() : KANJI[ch].hv.split('/')[0];
+      const tip = isZh ? `${KANJI[ch].py} · ${KANJI[ch].hv} – ${KANJI[ch].vi}` : `${KANJI[ch].hv} – ${KANJI[ch].vi}`;
+      return `<button class="ktile ktile-${st} ${ch === selected ? 'on' : ''}" data-kanji="${esc(ch)}" aria-pressed="${ch === selected}" title="${esc(tip)}">
+        <span class="jp">${esc(ch)}</span><small>${esc(sub)}</small></button>`;
     }).join('') : '<p class="opacity-70 p-4">Không có chữ nào ở mục này.</p>';
 
     showDetail(selected);
@@ -131,13 +206,13 @@
 
   function renderRun() {
     const ch = run.queue[0];
-    byId('k-rtitle').textContent = `${run.kind === 'review' ? 'Ôn kanji' : 'Học kanji mới'} · ${levelOf().name}`;
+    byId('k-rtitle').textContent = `${run.kind === 'review' ? lang.t('kanjiRunReview') : lang.t('kanjiRunNew')} · ${levelOf().name}`;
     byId('k-rcount').textContent = `${run.done}/${run.total}`;
     if (!ch) {
       byId('k-stage').innerHTML = `<div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center">
         <div class="text-5xl">🎉</div><h2 class="card-title">Xong ${run.total} chữ!</h2>
         <p class="opacity-70">Các chữ đã vào lịch ôn. Hẹn gặp lại ở lần ôn tới.</p>
-        <button class="btn btn-primary" data-act="exit">Về danh sách kanji</button></div></div>`;
+        <button class="btn btn-primary" data-act="exit">${esc(lang.t('kanjiBackToList'))}</button></div></div>`;
       byId('k-btns').innerHTML = '';
       byId('k-rkp').hidden = true;
       return;
@@ -146,8 +221,8 @@
     byId('k-stage').innerHTML = `<div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center">
       <div class="jp kbig">${esc(ch)}</div>
       ${run.flipped
-        ? `<div class="text-2xl font-bold text-primary">${esc(d.hv)}</div><div class="text-lg">${esc(d.vi)}</div>`
-        : `<p class="opacity-70">${run.newSet.has(ch) && !run.failed.has(ch) ? 'Chữ mới: lật thẻ để xem cách nhớ.' : 'Bạn nhớ âm Hán Việt và nghĩa của chữ này không?'}</p>`}
+        ? `<div class="text-2xl font-bold text-primary">${esc(d.hv)}</div>${isZh && d.py ? `<div class="text-base opacity-80">${esc(d.py)}</div>` : ''}<div class="text-lg">${esc(d.vi)}</div>`
+        : `<p class="opacity-70">${run.newSet.has(ch) && !run.failed.has(ch) ? 'Chữ mới: lật thẻ để xem cách nhớ.' : (isZh ? 'Bạn nhớ pinyin, âm Hán Việt và nghĩa của chữ này không?' : 'Bạn nhớ âm Hán Việt và nghĩa của chữ này không?')}</p>`}
     </div></div>`;
     byId('k-btns').innerHTML = run.flipped
       ? `<div class="mt-3">${Minna.ui.components.gradeButtons(progress.cardOf(progress.kanjiId(ch)), { failed: run.failed.has(ch) })}</div>`
@@ -196,11 +271,15 @@
     panel = new Minna.ui.KanjiPanel(byId('k-kp'), { title: 'Chi tiết chữ' });
     runPanel = new Minna.ui.KanjiPanel(byId('k-rkp'), { title: 'Cách nhớ' });
 
+    const searchEl = byId('k-search');
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => { query = e.target.value; selected = null; render(); });
+    }
     byId('k-level').addEventListener('click', (e) => {
       const b = e.target.closest('[data-level]');
       if (!b) return;
       selected = null;
-      progress.updateConfig({ kanjiLevel: b.dataset.level });
+      progress.updateConfig({ kanjiLevel: b.dataset.level }, { sync: false });
       render();
     });
     byId('k-filter').addEventListener('click', (e) => {
