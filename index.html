@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="vendor/daisyui.css?v=20261202r">
 <link rel="stylesheet" href="vendor/daisyui-themes.css?v=20261202r">
 <script src="vendor/tailwind-browser.js?v=20261202r"></script>
-<link rel="stylesheet" href="css/app.css?v=20261202r">
+<link rel="stylesheet" href="css/app.css?v=20261209a">
 <link rel="stylesheet" href="css/kanji.css?v=20261202r">
 </head>
 <body class="min-h-screen bg-base-200 text-base-content pb-24 lg:pb-8">
@@ -402,22 +402,25 @@
     <a role="tab" href="#grammar/listen" class="tab" data-gtab="listen">Nghe</a>
   </div>
   <div id="g-browse">
-    <h1 class="text-2xl font-bold mb-1">Ngữ pháp</h1>
-    <p class="opacity-70 mb-3">Bấm vào từng mẫu để xem cách ghép và câu ví dụ. Đánh dấu mẫu đã thuộc, hoặc làm bài kiểm tra nhanh cho cả nhóm.</p>
-    <div role="tablist" class="tabs tabs-box w-fit mb-3" id="g-set">
-      <button role="tab" class="tab" data-set="minna1">Minna bài 1–24</button>
-      <button role="tab" class="tab" data-set="minna">Minna bài 25–50</button>
-      <button role="tab" class="tab" data-set="n3">N3</button>
-      <button role="tab" class="tab" data-set="n2">N2</button>
+    <div id="g-ja">
+      <h1 class="text-2xl font-bold mb-1">Ngữ pháp</h1>
+      <p class="opacity-70 mb-3">Bấm vào từng mẫu để xem cách ghép và câu ví dụ. Đánh dấu mẫu đã thuộc, hoặc làm bài kiểm tra nhanh cho cả nhóm.</p>
+      <div role="tablist" class="tabs tabs-box w-fit mb-3" id="g-set">
+        <button role="tab" class="tab" data-set="minna1">Minna bài 1–24</button>
+        <button role="tab" class="tab" data-set="minna">Minna bài 25–50</button>
+        <button role="tab" class="tab" data-set="n3">N3</button>
+        <button role="tab" class="tab" data-set="n2">N2</button>
+      </div>
+      <label class="flex items-center gap-2 cursor-pointer mb-3 w-fit"><input type="checkbox" id="g-furi" class="toggle toggle-sm toggle-primary" checked> Hiện furigana (cách đọc nhỏ trên chữ Hán) trong câu ví dụ</label>
+      <div class="chips" id="g-chips" role="group" aria-label="Chọn nhóm ngữ pháp"></div>
+      <div class="flex flex-wrap items-center gap-3 my-3">
+        <span class="font-semibold" id="g-count"></span>
+        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="toggle toggle-sm toggle-primary" id="g-onlyU"> Chỉ mẫu chưa thuộc</label>
+        <button class="btn btn-primary btn-sm ml-auto" id="g-quiz">Kiểm tra nhóm này</button>
+      </div>
+      <div class="space-y-2" id="g-list"></div>
     </div>
-    <label class="flex items-center gap-2 cursor-pointer mb-3 w-fit"><input type="checkbox" id="g-furi" class="toggle toggle-sm toggle-primary" checked> Hiện furigana (cách đọc nhỏ trên chữ Hán) trong câu ví dụ</label>
-    <div class="chips" id="g-chips" role="group" aria-label="Chọn nhóm ngữ pháp"></div>
-    <div class="flex flex-wrap items-center gap-3 my-3">
-      <span class="font-semibold" id="g-count"></span>
-      <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="toggle toggle-sm toggle-primary" id="g-onlyU"> Chỉ mẫu chưa thuộc</label>
-      <button class="btn btn-primary btn-sm ml-auto" id="g-quiz">Kiểm tra nhóm này</button>
-    </div>
-    <div class="space-y-2" id="g-list"></div>
+    <div id="gz" hidden></div>
   </div>
   <div id="g-run" class="max-w-2xl mx-auto" hidden></div>
   <div id="g-listen-host" hidden></div>
@@ -592,7 +595,7 @@
 <script src="js/views/cards.js?v=20261202r"></script>
 <script src="js/views/kanji.js?v=20261202r"></script>
 <script src="js/views/radicals.js?v=20261202r"></script>
-<script src="js/views/grammar.js?v=20261202r"></script>
+<script src="js/views/grammar.js?v=20261209a"></script>
 <script src="js/views/listen.js?v=20261202r"></script>
 <script src="js/views/stats.js?v=20261202r"></script>
 <script src="js/router.js?v=20261202r"></script>

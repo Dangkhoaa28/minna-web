@@ -12,13 +12,13 @@
 - [x] T004 Test dữ liệu hội thoại SC-004
 
 ## Giai đoạn 2: Trang Ngữ pháp (US1)
-- [ ] T005 Khung zh: thẻ cấp có số mẫu, lưới 2 cột, ẩn các điều khiển cũ ở zh (ja không đổi)
-- [ ] T006 Cột bài: dòng bài kèm "k mẫu · đã thuộc j", mở bài ra thấy mẫu, chấm xanh, nút "Kiểm tra bài này" (dùng `startQuiz` cũ)
-- [ ] T007 Thẻ mẫu, phần đầu: "Bài · Mẫu i/n", tên, nghĩa, nút Đánh dấu đã thuộc; Công thức tô màu theo vai (không có detail thì hiện `form` cũ)
-- [ ] T008 3 dạng câu (ẩn dạng null, tô từ khoá, bấm thì đọc), Giải thích, Ví dụ (3 câu, ▶ và 🐢, pinyin, nghĩa)
-- [ ] T009 Lỗi hay gặp (✗ / ✓ / lý do)
-- [ ] T010 Luyện nhanh xếp chữ: chọn và trả ô, Kiểm tra, Làm lại, Câu khác; đúng thì đọc câu
-- [ ] T011 Mẫu trước / Mẫu sau, phím ← →, nhớ `grammarItem`, tự mở theo bài đang học; CSS và màn hẹp
+- [x] T005 Khung zh: thẻ cấp có số mẫu, lưới 2 cột, ẩn các điều khiển cũ ở zh (ja không đổi)
+- [x] T006 Cột bài: dòng bài kèm "k mẫu · đã thuộc j", mở bài ra thấy mẫu, chấm xanh, nút "Kiểm tra bài này" (dùng `startQuiz` cũ)
+- [x] T007 Thẻ mẫu, phần đầu: "Bài · Mẫu i/n", tên, nghĩa, nút Đánh dấu đã thuộc; Công thức tô màu theo vai (không có detail thì hiện `form` cũ)
+- [x] T008 3 dạng câu (ẩn dạng null, tô từ khoá, bấm thì đọc), Giải thích, Ví dụ (3 câu, ▶ và 🐢, pinyin, nghĩa)
+- [x] T009 Lỗi hay gặp (✗ / ✓ / lý do)
+- [x] T010 Luyện nhanh xếp chữ: chọn và trả ô, Kiểm tra, Làm lại, Câu khác; đúng thì đọc câu
+- [x] T011 Mẫu trước / Mẫu sau, phím ← →, nhớ `grammarItem`, tự mở theo bài đang học; CSS và màn hẹp
 
 ## Giai đoạn 3: Trang Nghe hội thoại (US2)
 - [ ] T012 `js/views/listen-zh.js`: khung, cột bài có ✓, đầu bài (vai, mô tả), 3 thẻ bước; `grammar.js` gọi `listenZh.render()` / `stop()`; sửa ô Nghe ở trang Học theo FR-010
