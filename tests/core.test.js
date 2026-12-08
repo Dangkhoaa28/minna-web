@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -439,6 +439,18 @@ test('SC-008 (012): không còn LISTEN_ZH hay listening-zh trong index.html và 
     assert.ok(!/LISTEN_ZH|listening-zh/.test(txt), `${f} vẫn còn listening-zh/LISTEN_ZH`);
   }
   assert.ok(!fs.existsSync(path.join(__dirname, '..', 'data/listening-zh.js')));
+});
+
+test('SC-001 & SC-003 (013): mọi từ HSK 1–3 đều có w.ex và câu ví dụ chứa từ đó', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const hsk13 = Minna.core.vocab.all.filter((w) => w.lesson >= 1001 && w.lesson <= 3999);
+  assert.strictEqual(hsk13.length, 1000);
+  for (const w of hsk13) {
+    assert.ok(Array.isArray(w.ex) && w.ex.length >= 3, `thiếu w.ex cho ${w.id} (${w.kanji})`);
+    const base = w.kanji.replace(/（[^）]*）|\([^)]*\)/g, '');
+    const full = w.kanji.replace(/[（()）]/g, '');
+    assert.ok(w.ex[0].includes(base) || w.ex[0].includes(full), `ví dụ "${w.ex[0]}" không chứa "${w.kanji}"`);
+  }
 });
 
 test('data/radicals-zh.js ánh xạ đủ 214 bộ thủ giản thể và liên kết chữ Hán HSK 1–3', () => {
