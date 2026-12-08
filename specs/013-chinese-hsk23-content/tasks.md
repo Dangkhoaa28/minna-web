@@ -9,8 +9,8 @@
 - [x] T002 Nạp `dialogs-zh-hsk2.js` và `dialogs-zh-hsk3.js` vào `index.html` và `tests/core.test.js`; test SC-002 cho cả 50 bài
 
 ## Giai đoạn 2: Trang Nghe nhiều cấp
-- [ ] T003 `listen-zh.js`: thẻ cấp HSK 1/2/3, danh sách bài theo cấp, config `zhListenLevel`, bỏ dòng "sắp có"
-- [ ] T004 `learn.js`: ô Nghe hiện cho mọi bài có hội thoại
+- [x] T003 `listen-zh.js`: thẻ cấp HSK 1/2/3, danh sách bài theo cấp, config `zhListenLevel`, bỏ dòng "sắp có"
+- [x] T004 `learn.js`: ô Nghe hiện cho mọi bài có hội thoại
 
 ## Hoàn thiện
 - [ ] T005 `node tests/core.test.js` qua hết; mở file:// kiểm tra 1 từ HSK 3 ở màn Làm quen và 1 bài Nghe HSK 2 hoặc 3 (SC-005); cập nhật README

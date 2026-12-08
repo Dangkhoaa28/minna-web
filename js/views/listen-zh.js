@@ -18,6 +18,7 @@
   let dictCache = null;
 
   const state = {
+    level: null,
     lesson: null,
     step: 1,
     playing: false,
@@ -26,6 +27,9 @@
     s2: { pop: null },
     s3: { i: 0, picked: null, checked: false, results: [], shuffledOpts: null },
   };
+
+  const levelOf = (lesson) => Math.floor(Number(lesson || 1001) / 1000);
+  const lessonsOfLevel = (lv) => LESSON_IDS.filter((id) => levelOf(id) === lv);
 
   function loadVoices() {
     if (!hasTts || !window.speechSynthesis.getVoices) return [];
@@ -158,6 +162,8 @@
     if (cfgL && DIALOGS[cfgL]) return cfgL;
     const cur = learnflow && learnflow.currentLesson ? learnflow.currentLesson() : 1001;
     if (cur && DIALOGS[cur]) return cur;
+    const lv = progress.config.zhListenLevel;
+    if (lv && lessonsOfLevel(lv).length) return lessonsOfLevel(lv)[0];
     return LESSON_IDS[0] || 1001;
   }
 
@@ -165,11 +171,25 @@
     if (!DIALOGS[id]) return;
     stop();
     state.lesson = id;
+    state.level = levelOf(id);
     state.step = 1;
     state.s1 = { plays: 0, answers: [null, null], shuffledQ: null };
     state.s2 = { pop: null };
     state.s3 = { i: 0, picked: null, checked: false, results: [], shuffledOpts: null };
-    progress.updateConfig({ zhListenLesson: id }, { sync: false });
+    progress.updateConfig({ zhListenLesson: id, zhListenLevel: state.level }, { sync: false });
+    renderCurrent();
+  }
+
+  function selectLevel(lv) {
+    const list = lessonsOfLevel(lv);
+    if (!list.length) return;
+    stop();
+    state.level = lv;
+    progress.updateConfig({ zhListenLevel: lv }, { sync: false });
+    if (!state.lesson || levelOf(state.lesson) !== lv) {
+      selectLesson(list[0]);
+      return;
+    }
     renderCurrent();
   }
 
@@ -217,10 +237,16 @@
   }
 
   function sideHtml(curId) {
+    const lv = state.level || levelOf(curId);
+    const list = lessonsOfLevel(lv);
+    const lvCounts = [1, 2, 3].map((n) => [n, lessonsOfLevel(n).length]);
     return `<aside class="lzh-side" id="lzh-side">
-      <div class="gz-side-hd">HỘI THOẠI HSK 1</div>
+      <div class="flex flex-wrap gap-1.5 mb-2.5" role="tablist" aria-label="Chọn cấp độ HSK">
+        ${lvCounts.map(([n, cnt]) => `<button type="button" role="tab" class="gz-lv !min-h-9 !px-3 !py-1.5 !text-xs ${n === lv ? 'is-on' : ''}" data-lzh-level="${n}" aria-selected="${n === lv}">HSK ${n} · ${cnt} bài</button>`).join('')}
+      </div>
+      <div class="gz-side-hd">HỘI THOẠI HSK ${lv}</div>
       <div class="lzh-lessons">
-        ${LESSON_IDS.map((id) => {
+        ${list.map((id) => {
           const d = DIALOGS[id];
           const num = id % 1000;
           const active = id === curId;
@@ -233,7 +259,6 @@
           </button>`;
         }).join('')}
       </div>
-      <p class="text-xs opacity-60 mt-3 px-1">HSK 2 trở lên: sắp có</p>
     </aside>`;
   }
 
@@ -383,7 +408,7 @@
 
     if (finished) {
       const okCount = state.s3.results.filter(Boolean).length;
-      const nextId = LESSON_IDS.find((id) => id > state.lesson);
+      const nextId = lessonsOfLevel(state.level || levelOf(state.lesson)).find((id) => id > state.lesson);
       return `<div class="lzh-s3-grid">
         <div>${transcriptHtml}</div>
         <div class="card bg-base-200 border border-base-300">
@@ -456,6 +481,7 @@
   function renderCurrent() {
     if (!hostEl) return;
     if (!state.lesson || !DIALOGS[state.lesson]) state.lesson = defaultLesson();
+    if (!state.level) state.level = progress.config.zhListenLevel || levelOf(state.lesson);
     const d = DIALOGS[state.lesson];
     const body = state.step === 1 ? step1Html(d) : state.step === 2 ? step2Html(d) : step3Html(d);
     hostEl.innerHTML = `<div class="lzh-wrap">
@@ -473,6 +499,9 @@
     if (el.dataset.lzhBound) return;
     el.dataset.lzhBound = '1';
     el.addEventListener('click', (e) => {
+      const lvBtn = e.target.closest('[data-lzh-level]');
+      if (lvBtn) { selectLevel(Number(lvBtn.dataset.lzhLevel)); return; }
+
       const lesBtn = e.target.closest('[data-lzh-lesson]');
       if (lesBtn) { selectLesson(Number(lesBtn.dataset.lzhLesson)); return; }
 
@@ -679,6 +708,7 @@
     bindEvents(el);
     if (progress.config.zhListenLesson && DIALOGS[progress.config.zhListenLesson] && state.lesson !== progress.config.zhListenLesson) {
       state.lesson = progress.config.zhListenLesson;
+      state.level = levelOf(state.lesson);
       state.step = 1;
       state.s1 = { plays: 0, answers: [null, null], shuffledQ: null };
       state.s2 = { pop: null };
