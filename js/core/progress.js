@@ -44,6 +44,10 @@
         zhWriteStep: true,
         zhQuizMode: 'mix',
         zhAutoChars: false,
+        zhPinyinDone: false,
+        zhPinyinSkipped: false,
+        zhPinyinBest: 0,
+        zhOnboarded: false,
       } : {}),
     };
   }
@@ -532,6 +536,17 @@
     storage.write(STORAGE_KEY, state);
   }
 
+  /** Lưu kết quả bài tập Bài 0 pinyin (không tạo thẻ FSRS; giữ điểm cao nhất và trạng thái đã xong). */
+  function pinyinResult(correct, total) {
+    const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const cfg = state.config;
+    return updateConfig({
+      zhPinyinBest: Math.max(Number(cfg.zhPinyinBest) || 0, pct),
+      zhPinyinDone: Boolean(cfg.zhPinyinDone || pct >= 80),
+      zhOnboarded: true,
+    });
+  }
+
   Minna.core.progress = {
     Status,
     STORAGE_KEY,
@@ -539,7 +554,7 @@
     statusOf, cardOf, countByStatus, dueIds, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
     logOn, bestStreak, hardestWords, averageNewPerDay,
     grade, markKnown, recordQuizAnswer, updateConfig, toggleLesson,
-    grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen, writingOf, recordWriting,
+    grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen, writingOf, recordWriting, pinyinResult,
     kanjiId, isKanjiId, kanjiDue, kanjiNewLeftToday, radicalId, dueAmong, radicalNewLeftToday,
     exportJson, importJson, snapshot, mergeState, resetProgress, flush, emptyState, migrate, merge,
     onChange: (fn) => listeners.add(fn),

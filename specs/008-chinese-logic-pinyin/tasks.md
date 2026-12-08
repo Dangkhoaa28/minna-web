@@ -18,12 +18,12 @@ Commit nhỏ tiếng Việt (fix:/feat:/test:/docs:). KHÔNG push. Chỉ tiếng
 - [x] T009 Sửa chữ: tên app theo cấp, tiêu đề/mô tả trang Chữ Hán, câu ở Hôm nay, chân trang nguồn zh (FR-006)
 
 ## Giai đoạn 3: Bài 0 pinyin (US5, P1)
-- [ ] T010 `data/pinyin-zh.js`: 6 màn nội dung + 10–15 câu bài tập theo bảng trong spec; nạp khi zh; test SC-005
-- [ ] T011 `progress`: khoá `zhPinyinDone`, `zhPinyinSkipped`, `zhPinyinBest`, `zhOnboarded` + hàm chấm; test SC-004
-- [ ] T012 `js/views/pinyin.js`: các màn, nút 🔊, hình thanh SVG + màu, phím tắt; công cụ `#learn/pinyin`
-- [ ] T013 Bài tập cuối bài: chấm, ≥ 80% hoàn thành, sai thì hiện đáp án + nghe lại
-- [ ] T014 Thẻ mời Bài 0 trên trang Học + liên kết "Ôn lại Bài 0" trong "Luyện thêm"
-- [ ] T015 Hộp hỏi lần đầu "Bạn đã biết pinyin chưa?" (daisyUI dialog), chỉ hỏi một lần
+- [x] T010 `data/pinyin-zh.js`: 6 màn nội dung + 10–15 câu bài tập theo bảng trong spec; nạp khi zh; test SC-005
+- [x] T011 `progress`: khoá `zhPinyinDone`, `zhPinyinSkipped`, `zhPinyinBest`, `zhOnboarded` + hàm chấm; test SC-004
+- [x] T012 `js/views/pinyin.js`: các màn, nút 🔊, hình thanh SVG + màu, phím tắt; công cụ `#learn/pinyin`
+- [x] T013 Bài tập cuối bài: chấm, ≥ 80% hoàn thành, sai thì hiện đáp án + nghe lại
+- [x] T014 Thẻ mời Bài 0 trên trang Học + liên kết "Ôn lại Bài 0" trong "Luyện thêm"
+- [x] T015 Hộp hỏi lần đầu "Bạn đã biết pinyin chưa?" (daisyUI dialog), chỉ hỏi một lần
 - [ ] T016 Gửi chủ dự án ảnh chụp các màn Bài 0 (máy tính + điện thoại). **DỪNG, đợi đồng ý**
 
 ## Hoàn thiện

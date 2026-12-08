@@ -984,4 +984,32 @@ test('SC-003 (008): tổng số chữ 7 cấp (lv 1..7) bằng HANZI_ZH và lang
   assert.ok(Minna.core.lang.t('kanjiDesc').includes('3.088'));
 });
 
+test('SC-004 (008): progress giữ mặc định Bài 0 cho tiến độ cũ, chấm 12/15 → 80% và không tạo thẻ FSRS', () => {
+  const old = { v: 6, cards: {}, log: {}, grammar: {}, listen: {}, writing: {}, config: { zhCurrent: 1001, updatedAt: 1 } };
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(old) });
+  const { progress } = Minna.core;
+  assert.strictEqual(progress.config.zhPinyinDone, false);
+  assert.strictEqual(progress.config.zhOnboarded, false);
+  progress.pinyinResult(12, 15);
+  assert.strictEqual(progress.config.zhPinyinDone, true);
+  assert.strictEqual(progress.config.zhPinyinBest, 80);
+  assert.strictEqual(Object.keys(progress.schedule()).length, 0);
+  progress.pinyinResult(9, 15);
+  assert.strictEqual(progress.config.zhPinyinDone, true);
+  assert.strictEqual(progress.config.zhPinyinBest, 80);
+});
+
+test('SC-005 (008): mọi câu bài tập Bài 0 đều có file âm thanh trong data/audio-zh.js', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/audio-zh.js'), 'utf8'), ctx, { filename: 'data/audio-zh.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/pinyin-zh.js'), 'utf8'), ctx, { filename: 'data/pinyin-zh.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+  const { resolveAudioSrc } = Minna.ui.components;
+  const quiz = ctx.PINYIN_LESSON_ZH.quiz;
+  assert.ok(quiz.length >= 10 && quiz.length <= 15);
+  for (const q of quiz) {
+    assert.ok(resolveAudioSrc({ kanji: q.zh, reading: q.py }), `${q.zh} (${q.py}) thiếu file âm thanh`);
+  }
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

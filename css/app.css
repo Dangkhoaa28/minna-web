@@ -518,3 +518,19 @@ body {
 @media (max-width: 640px) {
   .lz-topbar .select { font-size: .875rem; }
 }
+.py-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+.py-body code {
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  background: var(--color-base-200);
+  font-size: 0.85em;
+}
+.py-tone-svg {
+  display: block;
+}

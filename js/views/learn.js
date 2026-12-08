@@ -124,8 +124,8 @@
 
     const activeParam = param || (Minna.router && Minna.router.current === 'learn' ? Minna.router.param : '');
     const [tool, toolParam = ''] = String(activeParam).split('/');
-    if (tool === 'cards' || tool === 'quiz' || tool === 'list') {
-      const titles = { cards: 'Lật thẻ', quiz: 'Kiểm tra', list: 'Danh sách từ' };
+    if (tool === 'cards' || tool === 'quiz' || tool === 'list' || tool === 'pinyin') {
+      const titles = { cards: 'Lật thẻ', quiz: 'Kiểm tra', list: 'Danh sách từ', pinyin: 'Bài 0: Pinyin & Thanh điệu' };
       wrap.innerHTML = `
         ${topBar}
         <div class="flex items-center gap-2 mb-4">
@@ -142,11 +142,30 @@
         const qInner = byId('q-inner');
         if (qInner) sub.appendChild(qInner);
         Minna.views.quiz.render();
+      } else if (tool === 'pinyin' && Minna.views.pinyin) {
+        Minna.views.pinyin.render(sub);
       } else {
         sub.innerHTML = renderListTool(toolParam && /^\d+$/.test(toolParam) ? Number(toolParam) : lesson);
       }
       return;
     }
+
+    const isHsk1 = lesson && Math.floor(lesson / 1000) === 1;
+    const showPinyinInvite = isHsk1 && !cfg.zhPinyinDone && !cfg.zhPinyinSkipped;
+    const showPinyinReview = Boolean(cfg.zhPinyinDone || cfg.zhPinyinSkipped);
+    const pinyinInviteHtml = showPinyinInvite ? `
+      <div class="card bg-primary/10 border border-primary/30 shadow-sm mb-4" id="lz-pinyin-card">
+        <div class="card-body p-4 flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-base">🎧 Mới học tiếng Trung?</div>
+            <p class="text-sm opacity-80">Bắt đầu với <b>Bài 0: Pinyin và thanh điệu</b> (khoảng 15 phút) để nghe và đọc đúng ngay từ đầu.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" id="lz-pinyin-go" class="btn btn-primary btn-sm">Học Bài 0</button>
+            <button type="button" id="lz-pinyin-skip" class="btn btn-ghost btn-sm">Tôi biết pinyin rồi, bỏ qua</button>
+          </div>
+        </div>
+      </div>` : '';
 
     const canContinue = prog.remaining > 0 && left > 0;
     const canOverQuota = prog.remaining > 0 && left === 0;
@@ -156,6 +175,7 @@
     const heroLbl = lesson ? vocab.lessonLabel(lesson) : { main: '', sub: '' };
     wrap.innerHTML = `
       ${topBar}
+      ${pinyinInviteHtml}
       <div class="card bg-base-100 shadow-md lz-hero">
         <div class="card-body">
           <div class="flex flex-wrap items-center gap-2">
@@ -207,7 +227,49 @@
             <p class="text-sm opacity-70">${prog.total} từ của bài kèm trạng thái</p>
           </div>
         </a>
+        ${showPinyinReview ? `
+        <a href="#learn/pinyin" class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow border border-base-300">
+          <div class="card-body p-4">
+            <div class="font-bold text-base">🎧 Ôn lại Bài 0: Pinyin</div>
+            <p class="text-sm opacity-70">Thanh điệu, phát âm &amp; bài tập nghe${cfg.zhPinyinBest ? ` (tốt nhất ${cfg.zhPinyinBest}%)` : ''}</p>
+          </div>
+        </a>` : ''}
       </div>`;
+    maybeAskPinyin();
+  }
+
+  let onboardShown = false;
+  function maybeAskPinyin() {
+    if (onboardShown || typeof document === 'undefined') return;
+    const cfg = progress.config;
+    if (cfg.zhOnboarded || progress.schedule().length > 0) return;
+    onboardShown = true;
+    let dlg = document.getElementById('zh-onboard-modal');
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.id = 'zh-onboard-modal';
+      dlg.className = 'modal';
+      dlg.innerHTML = `<div class="modal-box max-w-md">
+        <h3 class="font-bold text-lg">Bạn đã biết pinyin chưa?</h3>
+        <p class="py-2 text-sm opacity-80">Nếu mới bắt đầu học tiếng Trung, bạn nên học nhanh <b>Bài 0: Pinyin và thanh điệu</b> (~15 phút) trước khi vào Bài 1.</p>
+        <div class="modal-action flex-wrap gap-2">
+          <button type="button" class="btn btn-primary" id="zh-ob-pinyin">Chưa, học Bài 0</button>
+          <button type="button" class="btn btn-outline" id="zh-ob-skip">Biết rồi, vào Bài 1</button>
+        </div>
+      </div>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector('#zh-ob-pinyin').addEventListener('click', () => {
+        progress.updateConfig({ zhOnboarded: true });
+        if (dlg.close) dlg.close();
+        Minna.router.go('learn', 'pinyin');
+      });
+      dlg.querySelector('#zh-ob-skip').addEventListener('click', () => {
+        progress.updateConfig({ zhOnboarded: true, zhPinyinSkipped: true });
+        if (dlg.close) dlg.close();
+        renderZh('');
+      });
+    }
+    if (dlg.showModal) dlg.showModal();
   }
 
   function render(param = '') {
@@ -292,6 +354,16 @@
         if (ids.length) Minna.views.session.start('practice', ids);
         return;
       }
+      if (e.target.closest('#lz-pinyin-go')) {
+        progress.updateConfig({ zhOnboarded: true });
+        Minna.router.go('learn', 'pinyin');
+        return;
+      }
+      if (e.target.closest('#lz-pinyin-skip')) {
+        progress.updateConfig({ zhPinyinSkipped: true, zhOnboarded: true });
+        renderZh('');
+        return;
+      }
       if (e.target.closest('#lz-next-lesson')) {
         learnflow.advanceIfDone();
         renderZh('');
@@ -299,5 +371,11 @@
     });
   }
 
-  Minna.views.learn = { init, render };
+  function onKey(e, onButton) {
+    if (isZh && Minna.router && String(Minna.router.param || '').startsWith('pinyin') && Minna.views.pinyin && Minna.views.pinyin.onKey) {
+      Minna.views.pinyin.onKey(e, onButton);
+    }
+  }
+
+  Minna.views.learn = { init, render, onKey };
 })(window.Minna);
