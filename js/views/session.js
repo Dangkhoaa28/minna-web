@@ -10,7 +10,7 @@
 (function (Minna) {
   'use strict';
 
-  const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
+  const { byId, shuffle, escapeHtml: esc, rubyMarked, kanaOf } = Minna.core.utils;
   const { progress, vocab, srs, learnflow, guidedState, lang } = Minna.core;
   const { flashcard, japaneseFace, answerFace, emptyState, speak, isSpeakKey } = Minna.ui.components;
   const { Grade } = srs;
@@ -388,23 +388,44 @@
       const ex = w.ex;
       let exHtml = '';
       if (Array.isArray(ex) && ex.length >= 3) {
-        const [sent, py, vi] = ex;
-        const cleanWord = String(w.kanji || '').replace(/[（(][^）)]*[）)]/g, '').trim();
-        const sentHtml = cleanWord && sent.includes(cleanWord)
-          ? sent.split(cleanWord).map(esc).join(`<b>${esc(cleanWord)}</b>`)
-          : esc(sent);
-        exHtml = `
-          <div>
-            <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Câu ví dụ</div>
-            <div class="rounded-box bg-warning/10 border border-warning/30 p-3">
-              <div class="flex items-start justify-between gap-2">
-                <div class="jp text-base font-medium">${sentHtml}</div>
-                <button type="button" class="btn btn-xs btn-circle btn-ghost shrink-0" data-g="say-ex" aria-label="Nghe câu ví dụ">🔊</button>
+        if (isZh) {
+          const [sent, py, vi] = ex;
+          const cleanWord = String(w.kanji || '').replace(/[（(][^）)]*[）)]/g, '').trim();
+          const sentHtml = cleanWord && sent.includes(cleanWord)
+            ? sent.split(cleanWord).map(esc).join(`<b>${esc(cleanWord)}</b>`)
+            : esc(sent);
+          exHtml = `
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Câu ví dụ</div>
+              <div class="rounded-box bg-warning/10 border border-warning/30 p-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="jp text-base font-medium">${sentHtml}</div>
+                  <button type="button" class="btn btn-xs btn-circle btn-ghost shrink-0" data-g="say-ex" aria-label="Nghe câu ví dụ">🔊</button>
+                </div>
+                <div class="text-xs mt-1">${tonedPinyinHtml ? tonedPinyinHtml(py) : esc(py)}</div>
+                <div class="text-xs opacity-80 mt-0.5">${esc(vi)}</div>
               </div>
-              <div class="text-xs mt-1">${tonedPinyinHtml ? tonedPinyinHtml(py) : esc(py)}</div>
-              <div class="text-xs opacity-80 mt-0.5">${esc(vi)}</div>
-            </div>
-          </div>`;
+            </div>`;
+        } else {
+          const [sent, marked, vi] = ex;
+          const clean = (s) => String(s || '').replace(/[～〜]/g, '').replace(/[\[(（][^\]\)）]*[\])）]/g, '').trim();
+          const ck = clean(w.kanji);
+          const cr = clean(w.reading);
+          const boldTarget = (ck && sent.includes(ck)) ? ck : (cr && sent.includes(cr)) ? cr : '';
+          const sentHtml = rubyMarked ? rubyMarked(marked || sent, boldTarget) : esc(sent);
+          const furiCls = progress.config.furigana === false ? ' furi-off' : '';
+          exHtml = `
+            <div class="${furiCls.trim()}">
+              <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Câu ví dụ</div>
+              <div class="rounded-box bg-warning/10 border border-warning/30 p-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="jp text-base font-medium furi">${sentHtml}</div>
+                  <button type="button" class="btn btn-xs btn-circle btn-ghost shrink-0" data-g="say-ex" aria-label="Nghe câu ví dụ">🔊</button>
+                </div>
+                <div class="text-xs opacity-80 mt-0.5">${esc(vi)}</div>
+              </div>
+            </div>`;
+        }
       }
 
       const groupChips = g.chunk.map((item, idx) => {
@@ -952,7 +973,10 @@
           else if (act === 'say-slow') { if (sayWord) speak(sayWord, { slow: true }); }
           else if (act === 'say-ex') {
             const w = g.chunk[g.idx];
-            if (w && w.ex && w.ex[0]) speak({ kanji: w.ex[0], reading: w.ex[0] });
+            if (w && w.ex) {
+              const text = isZh ? w.ex[0] : (kanaOf && w.ex[1] ? kanaOf(w.ex[1]) : w.ex[0]);
+              if (text) speak({ kanji: text, reading: text });
+            }
           } else if (act === 'prev-intro' && g.idx > 0) {
             g.idx -= 1;
             if (guidedState) guidedState.save(g);

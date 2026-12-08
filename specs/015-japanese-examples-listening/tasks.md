@@ -14,7 +14,7 @@
 ## Giai đoạn 2: Câu ví dụ (B)
 - [x] T003 `utils.js`: thêm `rubyMarked`, `kanaOf`; test SC-004
 - [x] T004 Nạp `data/examples-ja-n5.js`; `vocab.js` gán `ex` cho từ ja; test SC-003
-- [ ] T005 `session.js`: ô Câu ví dụ ở bước Làm quen cho ja (furigana, in đậm từ, nghĩa, 🔊 đọc bản kana, theo `config.furigana`); chỗ khác có câu ví dụ ở zh thì ja làm theo
+- [x] T005 `session.js`: ô Câu ví dụ ở bước Làm quen cho ja (furigana, in đậm từ, nghĩa, 🔊 đọc bản kana, theo `config.furigana`); chỗ khác có câu ví dụ ở zh thì ja làm theo
 
 ## Giai đoạn 3: Phần Nghe mới (C)
 - [ ] T006 Gỡ Luyện nghe JLPT cũ: bỏ nạp và `git rm` `data/listening-n5.js`, `js/ui/listen-scenes.js`, `js/views/listen.js`; sửa mọi chỗ còn gọi tới; giữ nguyên dữ liệu cũ trong kho
