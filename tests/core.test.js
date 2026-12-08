@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -1460,6 +1460,32 @@ test('SC-004 (014): Từ khó (recordMistake/recordCorrect) hoạt động cho t
   progress.recordMistake(w.id, 'forgot');
   progress.recordMistake(w.id, 'forgot');
   assert.ok(progress.hardList().some((m) => m.id === w.id));
+});
+
+test('SC-004 (015): utils.rubyMarked và utils.kanaOf', () => {
+  const { utils } = loadApp().Minna.core;
+  assert.strictEqual(
+    utils.rubyMarked('{毎朝|まいあさ} 6{時|じ}に'),
+    '<ruby>毎朝<rt>まいあさ</rt></ruby> 6<ruby>時<rt>じ</rt></ruby>に'
+  );
+  assert.strictEqual(utils.kanaOf('{毎朝|まいあさ} 6{時|じ}に'), 'まいあさ 6じに');
+  assert.ok(utils.rubyMarked('a < b {漢|かん}').includes('&lt;'));
+  assert.strictEqual(
+    utils.rubyMarked('{毎朝|まいあさ} {起|お}きます。', '起きます'),
+    '<ruby>毎朝<rt>まいあさ</rt></ruby> <b><ruby>起<rt>お</rt></ruby>きます</b>。'
+  );
+});
+
+test('SC-003 (015): vocab ja bài 1–25 có word.ex, bài 26 có ex === null', () => {
+  const { vocab } = loadApp({ 'mnn-lang': JSON.stringify('ja') }).Minna.core;
+  assert.strictEqual(vocab.byId['1:0:わたし'].ex[0], 'わたしは アンです。学生です。');
+  for (let l = 1; l <= 25; l++) {
+    for (const w of vocab.wordsOf([l])) {
+      if (w.id === '25:16:どうぞおげんきで') continue;
+      assert.ok(Array.isArray(w.ex) && w.ex.length === 3, `Thiếu ex ở ${w.id}`);
+    }
+  }
+  assert.strictEqual(vocab.wordsOf([26])[0].ex, null);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

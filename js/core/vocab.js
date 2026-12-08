@@ -25,6 +25,7 @@
     : { ...(window.RAW_N5 || {}), ...(window.RAW || {}), ...(window.RAW_N3 || {}), ...(window.RAW_N2 || {}) };
   const zhTitles = window.ZH_LESSON_TITLES || {};
   const zhExamples = isZh ? (window.ZH_EXAMPLES || {}) : {};
+  const jaExamples = isZh ? {} : (window.JA_EXAMPLES || {});
   const lessons = Object.keys(raw).map(Number).sort((a, b) => a - b);
   const byLesson = {};
   const byId = {};
@@ -34,6 +35,7 @@
       const [kanji = '', reading = '', meaning = ''] = line.split('|').map((s) => s.trim());
       const word = { id: `${lesson}:${index}:${reading}`, lesson, kanji, reading, meaning };
       if (isZh) word.ex = zhExamples[kanji] || null;
+      else word.ex = jaExamples[word.id] || null;
       byId[word.id] = word;
       return word;
     });

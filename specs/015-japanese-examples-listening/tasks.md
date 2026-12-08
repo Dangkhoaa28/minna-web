@@ -12,8 +12,8 @@
 - [x] T002 Đổi mọi link `#cards` ở ja sang `#learn/cards`; kiểm tra menu máy tính và dock điện thoại ở ja chỉ còn 6 mục
 
 ## Giai đoạn 2: Câu ví dụ (B)
-- [ ] T003 `utils.js`: thêm `rubyMarked`, `kanaOf`; test SC-004
-- [ ] T004 Nạp `data/examples-ja-n5.js`; `vocab.js` gán `ex` cho từ ja; test SC-003
+- [x] T003 `utils.js`: thêm `rubyMarked`, `kanaOf`; test SC-004
+- [x] T004 Nạp `data/examples-ja-n5.js`; `vocab.js` gán `ex` cho từ ja; test SC-003
 - [ ] T005 `session.js`: ô Câu ví dụ ở bước Làm quen cho ja (furigana, in đậm từ, nghĩa, 🔊 đọc bản kana, theo `config.furigana`); chỗ khác có câu ví dụ ở zh thì ja làm theo
 
 ## Giai đoạn 3: Phần Nghe mới (C)
@@ -27,3 +27,4 @@
 - [ ] T011 Cập nhật README và đánh dấu xong spec
 
 ## Ghi chú
+- `data/examples-ja-n5.js` có 980 câu (từ bài 1 đến `25:15:がんばります`), thiếu từ cuối bài 25 (`25:16:どうぞおげんきで`). Giữ nguyên file dữ liệu theo quy định; giao diện tự ẩn ô ví dụ khi `w.ex === null`.

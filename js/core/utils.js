@@ -98,5 +98,69 @@
     )).join('');
   }
 
-  Minna.core.utils = { furigana, pinyinRuby, escapeHtml, byId, shuffle, toDateKey, todayKey, addDays, shortDate, dayStart, timeUntil };
+  /** Trả về bản kana thuần từ chuỗi đánh dấu `{漢字|かな}` để máy đọc đúng. */
+  function kanaOf(marked) {
+    return String(marked ?? '').replace(/\{([^|{}]+)\|([^{}]+)\}/g, '$2');
+  }
+
+  /**
+   * Hiển thị chuỗi tiếng Nhật đã đánh dấu `{漢字|かな}` thành HTML `<ruby>` (đã thoát HTML).
+   * Nếu truyền `bold`, in đậm phần khớp `bold` trên bề mặt chữ gốc.
+   */
+  function rubyMarked(marked, bold) {
+    const str = String(marked ?? '');
+    const re = /\{([^|{}]+)\|([^{}]+)\}/g;
+    if (!bold) return escapeHtml(str).replace(re, '<ruby>$1<rt>$2</rt></ruby>');
+
+    const segs = [];
+    let plain = '';
+    let last = 0;
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > last) {
+        const t = str.slice(last, m.index);
+        segs.push({ type: 'text', t, start: plain.length, end: plain.length + t.length });
+        plain += t;
+      }
+      segs.push({ type: 'ruby', k: m[1], r: m[2], start: plain.length, end: plain.length + m[1].length });
+      plain += m[1];
+      last = m.index + m[0].length;
+    }
+    if (last < str.length) {
+      const t = str.slice(last);
+      segs.push({ type: 'text', t, start: plain.length, end: plain.length + t.length });
+      plain += t;
+    }
+
+    const idx = plain.indexOf(bold);
+    if (idx < 0) return escapeHtml(str).replace(re, '<ruby>$1<rt>$2</rt></ruby>');
+    const bStart = idx;
+    const bEnd = idx + bold.length;
+
+    let out = '';
+    let inBold = false;
+    const setBold = (on) => {
+      if (on === inBold) return;
+      out += on ? '<b>' : '</b>';
+      inBold = on;
+    };
+    for (const s of segs) {
+      if (s.type === 'ruby') {
+        const overlap = s.end > bStart && s.start < bEnd;
+        setBold(overlap);
+        out += `<ruby>${escapeHtml(s.k)}<rt>${escapeHtml(s.r)}</rt></ruby>`;
+      } else {
+        const len = s.t.length;
+        const cut1 = Math.max(0, Math.min(len, bStart - s.start));
+        const cut2 = Math.max(cut1, Math.min(len, bEnd - s.start));
+        if (cut1 > 0) { setBold(false); out += escapeHtml(s.t.slice(0, cut1)); }
+        if (cut2 > cut1) { setBold(true); out += escapeHtml(s.t.slice(cut1, cut2)); }
+        if (cut2 < len) { setBold(false); out += escapeHtml(s.t.slice(cut2)); }
+      }
+    }
+    setBold(false);
+    return out;
+  }
+
+  Minna.core.utils = { furigana, rubyMarked, kanaOf, pinyinRuby, escapeHtml, byId, shuffle, toDateKey, todayKey, addDays, shortDate, dayStart, timeUntil };
 })(window.Minna);
