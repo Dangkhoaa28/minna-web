@@ -23,8 +23,8 @@
 - [x] T009 `grammar.js`: thẻ Nghe ja gọi `listenJa`; `learn.js`: ô "Nghe · hội thoại của bài" theo `JA_DIALOGS`, lưu `jaListenLesson`; CSS `lja-*` nếu cần
 
 ## Hoàn thiện
-- [ ] T010 `node tests/core.test.js` qua hết; mở `file://` ở ja (SC-006) và zh (SC-007, so với ảnh T000); gửi ảnh cho chủ dự án
-- [ ] T011 Cập nhật README và đánh dấu xong spec
+- [x] T010 `node tests/core.test.js` qua hết; mở `file://` ở ja (SC-006) và zh (SC-007, so với ảnh T000); gửi ảnh cho chủ dự án
+- [x] T011 Cập nhật README và đánh dấu xong spec
 
 ## Ghi chú
 - `data/examples-ja-n5.js` có 980 câu (từ bài 1 đến `25:15:がんばります`), thiếu từ cuối bài 25 (`25:16:どうぞおげんきで`). Giữ nguyên file dữ liệu theo quy định; giao diện tự ẩn ô ví dụ khi `w.ex === null`.

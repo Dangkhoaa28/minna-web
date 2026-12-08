@@ -76,9 +76,9 @@ Thứ tự thẻ `<script>` trong `index.html` chính là thứ tự phụ thu�
 
 ## Giao diện học tiếng Nhật (đồng bộ với tiếng Trung)
 
-- **Thanh điều hướng 7 mục**: `Hôm nay` (`#today`), `Học` (`#learn`), `Ôn tập` (`#review`), `Chữ` (`#kanji`), `Ngữ pháp & Nghe` (`#grammar`), `Thống kê` (`#stats`), kèm bộ chuyển `Nhật / Trung` và giao diện theo mùa.
+- **Thanh điều hướng 6 mục**: `Hôm nay` (`#today`), `Học` (`#learn`), `Ôn tập` (`#review`), `Chữ` (`#kanji`), `Ngữ pháp & Nghe` (`#grammar`), `Thống kê` (`#stats`), kèm bộ chuyển `Nhật / Trung` và giao diện theo mùa. Flashcard (`#learn/cards`) nằm trong mục **Luyện thêm** của trang Học.
 - **Trang Chữ (`#kanji`)**: có 3 tab **Hiragana · Katakana** (4 bảng kana từ `data/kana-ja.js`, ghi chú phát âm, bài kiểm tra nhanh 10 câu), **Kanji** (625 chữ Minna 25–50) và **Bộ thủ**.
-- **Trang Học (`#learn`)**: chọn cấp **N5 / N4 / N3 / N2**, thẻ **Bài 0 · Bảng chữ Kana**, bảng **Tuỳ chọn** (4 câu hỏi về tốc độ và số từ mới mỗi ngày) và màn **học từ mới theo nhóm** (Xem thẻ + thông tin kanji/On-Kun -> Viết theo nét KanjiVG với từ có kanji -> Gõ kiểm tra romaji/kana -> Hoàn thành).
+- **Trang Học (`#learn`)**: chọn cấp **N5 / N4 / N3 / N2**, thẻ **Bài 0 · Bảng chữ Kana**, bảng **Tuỳ chọn** (4 câu hỏi về tốc độ và số từ mới mỗi ngày) và màn **học từ mới theo nhóm** (Xem thẻ + thông tin kanji/On-Kun + **Câu ví dụ** có furigana cho bài 1–25 -> Viết theo nét KanjiVG với từ có kanji -> Gõ kiểm tra romaji/kana -> Hoàn thành).
 
 Phím tắt: Space lật thẻ, 1–4 chấm điểm, ← → chuyển thẻ, 1–4 chọn đáp án, **A** nghe phát âm (khi học, ôn, Flashcard và Kiểm tra).
 
@@ -113,9 +113,9 @@ Trang Kiểm tra có hai kiểu: **Chọn nghĩa** (mặc định, 4 đáp án t
 nhờ thư viện [WanaKana](https://github.com/WaniKani/WanaKana) (MIT, `vendor/wanakana.js`). Gõ chữ hoa để ra katakana.
 Phần trong ngoặc vuông của cách đọc (ví dụ `[お]さら`) có hay không đều được tính đúng.
 
-## Luyện nghe JLPT N5
+## Nghe hội thoại N5
 
-Trang **Luyện nghe** (`#listen`) luyện 2 mondai cuối phần nghe N5: Mondai 3 発話表現 (nhìn tranh, người có mũi tên nên nói gì) và Mondai 4 即時応答 (nghe một câu, chọn câu đáp). Mỗi mondai 34 câu do Claude tự soạn theo dạng đề (`data/listening-n5.js`), tranh nét đen vẽ bằng SVG (`js/ui/listen-scenes.js`). Âm thanh dùng giọng đọc tiếng Nhật của trình duyệt (Web Speech API), đọc theo trình tự đề thi (lời dẫn, “N番”, giọng nam và nữ). Giọng tự nhiên nhất là Microsoft Nanami/Keita khi mở bằng Edge. Có link tới đề mẫu chính thức trên jlpt.jp. Có chọn tốc độ, nghe lại, bật/tắt chữ, xem lời thoại và dịch sau khi chọn. Kết quả từng câu được lưu và đồng bộ cùng tiến độ.
+Tab **Nghe** trong **Ngữ pháp & Nghe** (`#grammar/listen`) luyện nghe hội thoại cho 25 bài Minna N5 (`data/dialogs-ja-n5.js`) theo 3 bước: **Nghe hiểu** (nghe đoạn hội thoại và trả lời 2 câu hỏi) → **Nghe và đọc** (lời thoại có furigana, bật/tắt furigana và nghĩa, bấm từng câu để nghe) → **Nghe điền từ** (chọn 1 trong 4 từ còn thiếu). Âm thanh dùng giọng `ja-JP` của trình duyệt (đọc theo bản kana để phát âm đúng số đếm và chữ ghép). Kết quả lưu theo khoá `jad:<bài>:<bước>` và đồng bộ qua Supabase.
 
 ## Từ vựng N3
 
@@ -133,7 +133,7 @@ dựa trên danh sách JLPT của Jonathan Waller ([tanos.co.uk](https://www.tan
 
 ## Ngữ pháp & Nghe
 
-Trang **Ngữ pháp & Nghe** (`#grammar`) có 2 tab: **Ngữ pháp** (Minna 1–25, Minna 26–50, N3, N2 — danh sách bài ở cột trái, bật/tắt furigana, công thức, ghi chú, ví dụ nghe `ja-JP`, đánh dấu đã thuộc và kiểm tra 10 câu) và **Nghe** (JLPT N5 Mondai 3 & Mondai 4).
+Trang **Ngữ pháp & Nghe** (`#grammar`) có 2 tab: **Ngữ pháp** (Minna 1–25, Minna 26–50, N3, N2 — danh sách bài ở cột trái, bật/tắt furigana, công thức, ghi chú, ví dụ nghe `ja-JP`, đánh dấu đã thuộc và kiểm tra 10 câu) và **Nghe** (hội thoại 3 bước cho 25 bài Minna N5).
 Đánh dấu được lưu cùng tiến độ (trường `grammar`) và đồng bộ qua Supabase.
 
 Để sửa hoặc thêm mẫu, mở `data/grammar.js`. Mỗi mục có dạng
