@@ -37,7 +37,7 @@
 - [x] T013 Từ khó cho ja; Dự báo bản mới nếu chạy được
 
 ## Hoàn thiện
-- [ ] T014 `node tests/core.test.js` qua hết; mở file:// ở ja (SC-006) và zh (SC-007, so với ảnh T000); gửi ảnh cho chủ dự án
-- [ ] T015 Cập nhật README và đánh dấu xong spec
+- [x] T014 `node tests/core.test.js` qua hết; mở file:// ở ja (SC-006) và zh (SC-007, so với ảnh T000); gửi ảnh cho chủ dự án
+- [x] T015 Cập nhật README và đánh dấu xong spec
 
 ## Ghi chú

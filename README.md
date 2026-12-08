@@ -66,11 +66,19 @@ Thứ tự thẻ `<script>` trong `index.html` chính là thứ tự phụ thu�
 
 ## Trang Hôm nay
 
+- **Mục tiêu hôm nay**: vòng tròn 2 màu (vòng ngoài: phần từ mới đang học theo bài; vòng trong: phần ôn tập hằng ngày) kèm nút bắt đầu học/ôn.
+- **Lịch tuần & Chặng đường học**: lịch hoàn thành trong tuần, lộ trình theo cấp N5 / N4 / N3 / N2 (kèm số bài và tỉ lệ hoàn thành), chuỗi ngày học 20 tuần và từ khó cần ôn riêng.
 - **Bắt đầu hôm nay**: một phiên gộp các từ đến hạn ôn và từ mới còn lại theo chỉ tiêu. Vòng tròn hiện số thẻ đã xong / tổng hôm nay.
 - **Chuỗi ngày học**: lịch hoạt động 20 tuần (ô đậm = học nhiều, ô có viền vàng = đạt mục tiêu ngày), kỷ lục chuỗi ngày và huy hiệu 3 / 7 / 14 / 30 / 100 ngày.
 - **Từ hay quên nhất**: 8 từ bị quên nhiều lần nhất, có nút ôn riêng các từ này.
 - **Ngữ pháp của ngày** và **Kanji của ngày**: đổi mỗi ngày, ưu tiên mẫu chưa thuộc và kanji trong các bài đang học.
 - **Bao giờ học xong?**: tiến độ N5 / N4 / N3 / N2 và ngày dự kiến học xong theo tốc độ 14 ngày gần nhất.
+
+## Giao diện học tiếng Nhật (đồng bộ với tiếng Trung)
+
+- **Thanh điều hướng 7 mục**: `Hôm nay` (`#today`), `Học` (`#learn`), `Ôn tập` (`#review`), `Chữ` (`#kanji`), `Ngữ pháp & Nghe` (`#grammar`), `Thống kê` (`#stats`), kèm bộ chuyển `Nhật / Trung` và giao diện theo mùa.
+- **Trang Chữ (`#kanji`)**: có 3 tab **Hiragana · Katakana** (4 bảng kana từ `data/kana-ja.js`, ghi chú phát âm, bài kiểm tra nhanh 10 câu), **Kanji** (625 chữ Minna 25–50) và **Bộ thủ**.
+- **Trang Học (`#learn`)**: chọn cấp **N5 / N4 / N3 / N2**, thẻ **Bài 0 · Bảng chữ Kana**, bảng **Tuỳ chọn** (4 câu hỏi về tốc độ và số từ mới mỗi ngày) và màn **học từ mới theo nhóm** (Xem thẻ + thông tin kanji/On-Kun -> Viết theo nét KanjiVG với từ có kanji -> Gõ kiểm tra romaji/kana -> Hoàn thành).
 
 Phím tắt: Space lật thẻ, 1–4 chấm điểm, ← → chuyển thẻ, 1–4 chọn đáp án, **A** nghe phát âm (khi học, ôn, Flashcard và Kiểm tra).
 
@@ -123,10 +131,9 @@ Từ vựng N2 có 33 phần (`data/vocab-n2.js`, cùng nguồn danh sách và c
 Danh sách từ lấy từ [open-anki-jlpt-decks](https://github.com/jamsinclair/open-anki-jlpt-decks) (MIT),
 dựa trên danh sách JLPT của Jonathan Waller ([tanos.co.uk](https://www.tanos.co.uk/jlpt/)). Nghĩa tiếng Việt do Claude dịch từ nghĩa tiếng Anh; nếu thấy sai, sửa trực tiếp trong `data/vocab-n3.js`.
 
-## Ngữ pháp
+## Ngữ pháp & Nghe
 
-Trang **Ngữ pháp** có bốn bộ: Minna bài 1–24, Minna bài 25–50, N3 và N2. Mỗi mẫu có nghĩa, cách ghép, ghi chú và câu ví dụ (bấm 🔊 để nghe).
-Đánh dấu mẫu đã thuộc, hoặc bấm **Kiểm tra nhóm này** để làm 10 câu trắc nghiệm (nhìn mẫu, chọn nghĩa). Trả lời sai sẽ bỏ đánh dấu đã thuộc.
+Trang **Ngữ pháp & Nghe** (`#grammar`) có 2 tab: **Ngữ pháp** (Minna 1–25, Minna 26–50, N3, N2 — danh sách bài ở cột trái, bật/tắt furigana, công thức, ghi chú, ví dụ nghe `ja-JP`, đánh dấu đã thuộc và kiểm tra 10 câu) và **Nghe** (JLPT N5 Mondai 3 & Mondai 4).
 Đánh dấu được lưu cùng tiến độ (trường `grammar`) và đồng bộ qua Supabase.
 
 Để sửa hoặc thêm mẫu, mở `data/grammar.js`. Mỗi mục có dạng
