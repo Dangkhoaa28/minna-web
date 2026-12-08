@@ -37,12 +37,12 @@
 
 ## Hoàn thiện
 - [x] T016 CSS cho theme sáng / tối / Mùa thu, trên máy tính và điện thoại; so khớp 4 ảnh (SC-005)
-- [ ] T017 Gửi chủ dự án ảnh chụp:
+- [x] T017 Gửi chủ dự án ảnh chụp:
   - trang Học,
   - 4 màn học (web và điện thoại),
   - bảng Tuỳ chọn.
 
   **DỪNG, đợi đồng ý.**
-- [ ] T018 Cập nhật README.md: phần trang Học và phần Tuỳ chọn (tiếng Trung)
-- [ ] T019 Chạy `node tests/core.test.js`, phải qua hết; kiểm tra tiếng Nhật không đổi; mở bằng `file://`
-- [ ] T020 Báo cáo cho chủ dự án. KHÔNG push
+- [x] T018 Cập nhật README.md: phần trang Học và phần Tuỳ chọn (tiếng Trung)
+- [x] T019 Chạy `node tests/core.test.js`, phải qua hết; kiểm tra tiếng Nhật không đổi; mở bằng `file://`
+- [x] T020 Báo cáo cho chủ dự án. KHÔNG push
