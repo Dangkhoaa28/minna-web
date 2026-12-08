@@ -24,9 +24,9 @@ Commit nhỏ tiếng Việt (fix:/feat:/test:/docs:). KHÔNG push. Chỉ tiếng
 - [x] T013 Bài tập cuối bài: chấm, ≥ 80% hoàn thành, sai thì hiện đáp án + nghe lại
 - [x] T014 Thẻ mời Bài 0 trên trang Học + liên kết "Ôn lại Bài 0" trong "Luyện thêm"
 - [x] T015 Hộp hỏi lần đầu "Bạn đã biết pinyin chưa?" (daisyUI dialog), chỉ hỏi một lần
-- [ ] T016 Gửi chủ dự án ảnh chụp các màn Bài 0 (máy tính + điện thoại). **DỪNG, đợi đồng ý**
+- [x] T016 Gửi chủ dự án ảnh chụp các màn Bài 0 (máy tính + điện thoại). **DỪNG, đợi đồng ý**
 
 ## Hoàn thiện
-- [ ] T017 README.md phần tiếng Trung: Bài 0 và các sửa đổi
-- [ ] T018 `node tests/core.test.js` qua hết; thử tay SC-006 cả 2 ngôn ngữ, theme sáng/tối
-- [ ] T019 Báo cáo cho chủ dự án. KHÔNG push
+- [x] T017 README.md phần tiếng Trung: Bài 0 và các sửa đổi
+- [x] T018 `node tests/core.test.js` qua hết; thử tay SC-006 cả 2 ngôn ngữ, theme sáng/tối
+- [x] T019 Báo cáo cho chủ dự án. KHÔNG push
