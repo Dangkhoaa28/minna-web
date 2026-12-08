@@ -19,7 +19,7 @@ Commit nhỏ tiếng Việt (feat:/style:/test:/docs:). KHÔNG push. Chỉ tiế
 
 ## Hoàn thiện
 - [x] T010 CSS theme sáng/tối, máy tính/điện thoại; so khớp bản vẽ (SC-004)
-- [ ] T011 Gửi chủ dự án ảnh chụp 2 khối (máy tính + điện thoại, sáng + tối). **DỪNG, đợi đồng ý**
-- [ ] T012 README.md phần trang Hôm nay (tiếng Trung)
-- [ ] T013 `node tests/core.test.js` qua hết; kiểm tra tiếng Nhật không đổi
-- [ ] T014 Báo cáo cho chủ dự án. KHÔNG push
+- [x] T011 Gửi chủ dự án ảnh chụp 2 khối (máy tính + điện thoại, sáng + tối). **DỪNG, đợi đồng ý**
+- [x] T012 README.md phần trang Hôm nay (tiếng Trung)
+- [x] T013 `node tests/core.test.js` qua hết; kiểm tra tiếng Nhật không đổi
+- [x] T014 Báo cáo cho chủ dự án. KHÔNG push
