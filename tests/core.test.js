@@ -427,18 +427,18 @@ test('chế độ tiếng Trung nạp đủ ngữ pháp HSK 1–3 (15+15+20 bài
   }
 });
 
-test('data/listening-zh.js đủ câu nghe HSK phần 1 (tranh) và phần 2 (hội thoại)', () => {
-  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'data/listening-zh.js'), 'utf8'), ctx, { filename: 'data/listening-zh.js' });
-  const L = ctx.LISTEN_ZH;
-  assert.strictEqual(L.p1.length, 12);
-  assert.strictEqual(L.p2.length, 12);
-  for (const row of L.p1) {
-    assert.ok(row[0] && row[1] && row[2] && row[3] && row[4] && row[5].length === 3 && row[6], row[0]);
+test('SC-008 (012): không còn LISTEN_ZH hay listening-zh trong index.html và js/', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.ok(!/LISTEN_ZH|listening-zh/.test(html), 'index.html vẫn còn listening-zh/LISTEN_ZH');
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
+    const p = path.join(dir, d.name);
+    return d.isDirectory() ? walk(p) : (d.name.endsWith('.js') ? [p] : []);
+  });
+  for (const f of walk(path.join(__dirname, '..', 'js'))) {
+    const txt = fs.readFileSync(f, 'utf8');
+    assert.ok(!/LISTEN_ZH|listening-zh/.test(txt), `${f} vẫn còn listening-zh/LISTEN_ZH`);
   }
-  for (const row of L.p2) {
-    assert.ok(row[0] && row[1] && row[2] && row[3] && row[4] && row[5] && row[6].length === 3 && row[7], row[0]);
-  }
+  assert.ok(!fs.existsSync(path.join(__dirname, '..', 'data/listening-zh.js')));
 });
 
 test('data/radicals-zh.js ánh xạ đủ 214 bộ thủ giản thể và liên kết chữ Hán HSK 1–3', () => {

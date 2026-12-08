@@ -30,10 +30,10 @@
 - [x] T018 Phím tắt (Space, 1–4, Enter); CSS và màn hẹp
 
 ## Giai đoạn 4: Bỏ bài nghe cũ của zh (US3)
-- [ ] T019 Gỡ `data/listening-zh.js` (thẻ script và file), xoá nhánh zh trong `js/views/listen.js`; kiểm tra Luyện nghe JLPT của tiếng Nhật vẫn chạy; SC-008
+- [x] T019 Gỡ `data/listening-zh.js` (thẻ script và file), xoá nhánh zh trong `js/views/listen.js`; kiểm tra Luyện nghe JLPT của tiếng Nhật vẫn chạy; SC-008
 
 ## Hoàn thiện
-- [ ] T020 Chạy `node tests/core.test.js` cho mọi test qua (SC-006); mở file:// kiểm tra cả zh và ja, Console sạch (SC-007)
-- [ ] T021 Cập nhật README (mục Ngữ pháp, Nghe) và đánh dấu xong spec
+- [x] T020 Chạy `node tests/core.test.js` cho mọi test qua (SC-006); mở file:// kiểm tra cả zh và ja, Console sạch (SC-007)
+- [x] T021 Cập nhật README (mục Ngữ pháp, Nghe) và đánh dấu xong spec
 
 ## Ghi chú
