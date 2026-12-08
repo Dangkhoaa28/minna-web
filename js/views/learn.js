@@ -101,7 +101,7 @@
           <div class="font-semibold text-sm">Ngữ pháp bài ${num}</div>
           <div class="text-xs opacity-65">${gramList.length} mẫu câu</div>
         </button>` : ''}
-        ${lv <= 3 ? `<button type="button" class="lz-part is-link" data-open-listen="hsk${lv}">
+        ${(window.ZH_DIALOGS && window.ZH_DIALOGS[lesson]) ? `<button type="button" class="lz-part is-link" data-open-listen="${lesson}">
           <div class="font-semibold text-sm">Nghe</div>
           <div class="text-xs opacity-65">hội thoại của bài</div>
         </button>` : ''}
@@ -598,8 +598,8 @@
       }
       const listenBtn = e.target.closest('[data-open-listen]');
       if (listenBtn) {
-        progress.updateConfig({ grammarSet: listenBtn.dataset.openListen, _gramTab: 'listen' });
-        Minna.router.go('grammar');
+        progress.updateConfig({ zhListenLesson: Number(listenBtn.dataset.openListen) });
+        Minna.router.go('grammar', 'listen');
         return;
       }
       if (e.target.closest('[data-go-learn]')) {

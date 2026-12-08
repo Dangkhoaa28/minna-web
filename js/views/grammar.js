@@ -41,14 +41,14 @@
         t.classList.toggle('tab-active', on);
         t.setAttribute('aria-selected', String(on));
       });
-      if (onListen && lHost && liInner) {
+      if (onListen && lHost) {
         byId('g-browse').hidden = true;
         byId('g-run').hidden = true;
         lHost.hidden = false;
-        if (liInner.parentElement !== lHost) lHost.appendChild(liInner);
-        Minna.views.listen.render();
+        if (Minna.views.listenZh) Minna.views.listenZh.render(lHost);
         return;
       }
+      if (Minna.views.listenZh) Minna.views.listenZh.stop();
       if (lHost) lHost.hidden = true;
       if (liInner && vListen && liInner.parentElement !== vListen) vListen.appendChild(liInner);
       byId('g-browse').hidden = !!quiz;
@@ -639,6 +639,10 @@
   }
 
   function onKey(e) {
+    if (!quiz && isZh && Minna.router && Minna.router.param === 'listen') {
+      if (Minna.views.listenZh && Minna.views.listenZh.onKey) Minna.views.listenZh.onKey(e);
+      return;
+    }
     if (!quiz && isZh && (!Minna.router || Minna.router.param !== 'listen')) {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;

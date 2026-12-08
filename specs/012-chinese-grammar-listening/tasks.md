@@ -21,13 +21,13 @@
 - [x] T011 Mẫu trước / Mẫu sau, phím ← →, nhớ `grammarItem`, tự mở theo bài đang học; CSS và màn hẹp
 
 ## Giai đoạn 3: Trang Nghe hội thoại (US2)
-- [ ] T012 `js/views/listen-zh.js`: khung, cột bài có ✓, đầu bài (vai, mô tả), 3 thẻ bước; `grammar.js` gọi `listenZh.render()` / `stop()`; sửa ô Nghe ở trang Học theo FR-010
-- [ ] T013 Giọng đọc theo vai: `voicesZh`, `sayLine`, `playAll` có huỷ; dừng khi đổi bước, bài hoặc trang; không có TTS thì hiện thông báo
-- [ ] T014 Bước 1 Nghe hiểu: nghe cả đoạn, "Câu x/n", 🐢, đếm số lần nghe, 2 câu hỏi xáo đáp án, kết quả, lưu `zhd:N:1`
-- [ ] T015 Bước 2 Nghe và đọc: lời thoại có nhãn vai, ▶ từng câu, Nghe cả bài tô câu đang đọc, Ẩn pinyin / Ẩn nghĩa, lưu `zhd:N:2`
-- [ ] T016 Bấm từ: tách từ bằng `zhseg`, popover (chữ, pinyin, nghĩa, 🔊), `speak` giọng thật, tên riêng, nghĩa từng chữ khi không có trong từ điển
-- [ ] T017 Bước 3 Nghe điền từ: lời thoại che câu chưa làm, chỗ trống, 4 ô xáo, Kiểm tra, đúng/sai (sai thì đọc lại câu), bấm đáp án để nghe giọng thật, tổng kết, lưu `zhd:N:3`
-- [ ] T018 Phím tắt (Space, 1–4, Enter); CSS và màn hẹp
+- [x] T012 `js/views/listen-zh.js`: khung, cột bài có ✓, đầu bài (vai, mô tả), 3 thẻ bước; `grammar.js` gọi `listenZh.render()` / `stop()`; sửa ô Nghe ở trang Học theo FR-010
+- [x] T013 Giọng đọc theo vai: `voicesZh`, `sayLine`, `playAll` có huỷ; dừng khi đổi bước, bài hoặc trang; không có TTS thì hiện thông báo
+- [x] T014 Bước 1 Nghe hiểu: nghe cả đoạn, "Câu x/n", 🐢, đếm số lần nghe, 2 câu hỏi xáo đáp án, kết quả, lưu `zhd:N:1`
+- [x] T015 Bước 2 Nghe và đọc: lời thoại có nhãn vai, ▶ từng câu, Nghe cả bài tô câu đang đọc, Ẩn pinyin / Ẩn nghĩa, lưu `zhd:N:2`
+- [x] T016 Bấm từ: tách từ bằng `zhseg`, popover (chữ, pinyin, nghĩa, 🔊), `speak` giọng thật, tên riêng, nghĩa từng chữ khi không có trong từ điển
+- [x] T017 Bước 3 Nghe điền từ: lời thoại che câu chưa làm, chỗ trống, 4 ô xáo, Kiểm tra, đúng/sai (sai thì đọc lại câu), bấm đáp án để nghe giọng thật, tổng kết, lưu `zhd:N:3`
+- [x] T018 Phím tắt (Space, 1–4, Enter); CSS và màn hẹp
 
 ## Giai đoạn 4: Bỏ bài nghe cũ của zh (US3)
 - [ ] T019 Gỡ `data/listening-zh.js` (thẻ script và file), xoá nhánh zh trong `js/views/listen.js`; kiểm tra Luyện nghe JLPT của tiếng Nhật vẫn chạy; SC-008
