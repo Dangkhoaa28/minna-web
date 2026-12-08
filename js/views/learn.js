@@ -195,7 +195,7 @@
   function lessonRailHtml(curLesson, cfg) {
     const grp = vocab.groups.find((g) => g.key === viewLevel) || vocab.groups[0];
     const isHsk1 = isZh && grp.key === 'hsk1';
-    const isN5 = !isZh && grp.key === 'minna1';
+    const isN5 = !isZh && grp.key === 'n5';
     const kanaDone = cfg.jaKanaDone || {};
     const b0Card = isHsk1 ? `
       <button type="button" class="lz-card is-b0" data-open-pinyin>
