@@ -28,8 +28,8 @@
 - [x] T008e Bước Kiểm tra ja (choice / reverse / type gõ romaji ra kana), hỏi lại câu sai, Xong nhóm, chấm FSRS, nhớ phiên dở, Từ khó; SC-009
 
 ## Giai đoạn 4: Ngữ pháp & Nghe (US3)
-- [ ] T009 `grammar.js`: 2 thẻ cho ja; thẻ Nghe dùng Luyện nghe JLPT cũ
-- [ ] T010 Bố cục theo bài cho ja (thẻ bộ, cột bài, thẻ mẫu, furigana, ▶ đọc, Mẫu trước / Mẫu sau, giữ "Kiểm tra bài này"); ẩn các khối chưa có dữ liệu
+- [x] T009 `grammar.js`: 2 thẻ cho ja; thẻ Nghe dùng Luyện nghe JLPT cũ
+- [x] T010 Bố cục theo bài cho ja (thẻ bộ, cột bài, thẻ mẫu, furigana, ▶ đọc, Mẫu trước / Mẫu sau, giữ "Kiểm tra bài này"); ẩn các khối chưa có dữ liệu
 
 ## Giai đoạn 5: Hôm nay (US2)
 - [ ] T011 Mục tiêu hôm nay 2 màu cho ja, nút hành động gọi `learn` / `daily` theo spec C.1

@@ -33,7 +33,7 @@
     const lHost = byId('g-listen-host');
     const liInner = byId('li-inner');
     const vListen = byId('v-listen');
-    if (isZh && gTabs) {
+    if ((isZh || !isZh) && gTabs) {
       gTabs.hidden = false;
       const onListen = activeParam === 'listen';
       gTabs.querySelectorAll('[data-gtab]').forEach((t) => {
@@ -45,59 +45,56 @@
         byId('g-browse').hidden = true;
         byId('g-run').hidden = true;
         lHost.hidden = false;
-        if (Minna.views.listenZh) Minna.views.listenZh.render(lHost);
+        if (isZh) {
+          if (Minna.views.listenZh) Minna.views.listenZh.render(lHost);
+        } else if (liInner) {
+          if (liInner.parentElement !== lHost) lHost.appendChild(liInner);
+          Minna.views.listen.render();
+        }
         return;
       }
-      if (Minna.views.listenZh) Minna.views.listenZh.stop();
+      if (isZh && Minna.views.listenZh) Minna.views.listenZh.stop();
       if (lHost) lHost.hidden = true;
       if (liInner && vListen && liInner.parentElement !== vListen) vListen.appendChild(liInner);
       byId('g-browse').hidden = !!quiz;
     }
     if (quiz) return;
-    const targetLesson = (isZh && activeParam && /^\d+$/.test(activeParam))
-      ? Number(activeParam)
-      : (isZh && Minna.core.learnflow && !activeParam && !progress.config._gramManual ? Minna.core.learnflow.currentLesson() : null);
-    if (targetLesson && targetLesson < 4000) {
-      const lv = Math.floor(targetLesson / 1000);
-      const num = targetLesson % 1000;
-      const targetSet = `hsk${lv}`;
-      const gKey = `hsk${lv}-${num}`;
-      if (grammar.byGroup[gKey] && (progress.config.grammarSet !== targetSet || progress.config.grammarGroup !== gKey)) {
-        progress.updateConfig({ grammarSet: targetSet, grammarGroup: gKey }, { sync: false });
+    if (isZh) {
+      const targetLesson = (activeParam && /^\d+$/.test(activeParam))
+        ? Number(activeParam)
+        : (Minna.core.learnflow && !activeParam && !progress.config._gramManual ? Minna.core.learnflow.currentLesson() : null);
+      if (targetLesson && targetLesson < 4000) {
+        const lv = Math.floor(targetLesson / 1000);
+        const num = targetLesson % 1000;
+        const targetSet = `hsk${lv}`;
+        const gKey = `hsk${lv}-${num}`;
+        if (grammar.byGroup[gKey] && (progress.config.grammarSet !== targetSet || progress.config.grammarGroup !== gKey)) {
+          progress.updateConfig({ grammarSet: targetSet, grammarGroup: gKey }, { sync: false });
+        }
+      }
+    } else {
+      const targetLesson = (activeParam && /^\d+$/.test(activeParam))
+        ? Number(activeParam)
+        : (Minna.core.learnflow && !activeParam && !progress.config._gramManual ? Minna.core.learnflow.currentLesson() : null);
+      let gKey = grammar.byGroup[activeParam] ? activeParam : '';
+      if (!gKey && targetLesson) {
+        gKey = targetLesson <= 50 ? `m${targetLesson}` : targetLesson < 200 ? `n3-${targetLesson - 100}` : `n2-${targetLesson - 200}`;
+      }
+      if (gKey && grammar.byGroup[gKey]) {
+        const tSet = grammar.byGroup[gKey].set;
+        if (progress.config.grammarSet !== tSet || progress.config.grammarGroup !== gKey) {
+          progress.updateConfig({ grammarSet: tSet, grammarGroup: gKey }, { sync: false });
+        }
       }
     }
     const group = currentGroup();
-    if (isZh) {
-      renderZhBrowse(group);
-      return;
-    }
-    if (byId('g-ja')) byId('g-ja').hidden = false;
-    if (byId('gz')) byId('gz').hidden = true;
-    const set = group.set;
-
     const furiOn = progress.config.furigana !== false;
     document.body.classList.toggle('furi-off', !furiOn);
-    byId('g-furi').checked = furiOn;
-
-    document.querySelectorAll('#g-set [data-set]').forEach((btn) => {
-      const on = btn.dataset.set === set;
-      btn.classList.toggle('tab-active', on);
-      btn.setAttribute('aria-selected', String(on));
-    });
-
-    byId('g-chips').innerHTML = grammar.sets[set].map((g) => {
-      const on = g.key === group.key;
-      return `<button class="btn btn-sm ${on ? 'btn-primary' : 'btn-soft'}" data-group="${g.key}" aria-pressed="${on}">${esc(g.label.replace(/^N[23] · /, ''))}<small>${knownCount(g.items)}/${g.items.length}</small></button>`;
-    }).join('');
-
-    const items = group.items.filter((g) => !onlyUnknown || !progress.grammarKnown(g.id));
-    byId('g-count').textContent = `${group.label}: đã thuộc ${knownCount(group.items)}/${group.items.length} mẫu`;
-    byId('g-list').innerHTML = items.length
-      ? items.map(itemHtml).join('')
-      : '<p class="opacity-70 py-6 text-center">Bạn đã thuộc hết các mẫu trong nhóm này.</p>';
+    renderZhBrowse(group);
   }
 
   function lessonMainLabel(group) {
+    if (!isZh) return group.label;
     const [setKey, numStr] = group.key.split('-');
     const offset = setKey === 'hsk1' ? 1000 : setKey === 'hsk2' ? 2000 : 3000;
     const lessonId = offset + Number(numStr || 1);
@@ -211,12 +208,19 @@
     </div>`;
   }
 
+  function speakGrammarSentence(rawText, slow = false) {
+    const clean = isZh ? rawText : String(rawText || '').replace(/\{[^}]+\}/g, '');
+    speak({ kanji: clean, reading: clean }, { slow });
+  }
+
   function patternHtml(item, group) {
     const d = item.detail;
     const idx = group.items.indexOf(item);
     const known = progress.grammarKnown(item.id);
     const examples = grammar.examplesOf ? grammar.examplesOf(item) : (item.examples || []);
     const nb = grammar.neighbors ? grammar.neighbors(item.id) : { prev: null, next: null };
+    const hasTwoColTop = Boolean((d && Array.isArray(d.forms) && d.forms.some(Boolean)) || item.note);
+    const hasRightBottom = Boolean((d && Array.isArray(d.err) && d.err.length) || (d && Array.isArray(d.ord) && d.ord.length));
 
     return `<div class="card bg-base-100 shadow-sm border border-base-300 gz-card">
       <div class="card-body p-4 sm:p-6 gap-5">
@@ -226,9 +230,12 @@
             <h2 class="text-2xl sm:text-3xl font-bold jp">${esc(item.pattern)}</h2>
             <p class="opacity-80 mt-0.5">${esc(item.meaning)}</p>
           </div>
-          <button type="button" class="btn btn-sm min-h-10 ${known ? 'btn-success' : 'btn-outline btn-success'}" data-gz-known="${esc(item.id)}">
-            ${known ? '✓ Đã thuộc' : '✓ Đánh dấu đã thuộc'}
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            ${!isZh ? `<label class="flex items-center gap-1.5 text-xs cursor-pointer"><input type="checkbox" class="toggle toggle-xs toggle-primary" id="gz-furi" ${progress.config.furigana !== false ? 'checked' : ''}> Furigana</label>` : ''}
+            <button type="button" class="btn btn-sm min-h-10 ${known ? 'btn-success' : 'btn-outline btn-success'}" data-gz-known="${esc(item.id)}">
+              ${known ? '✓ Đã thuộc' : '✓ Đánh dấu đã thuộc'}
+            </button>
+          </div>
         </div>
 
         <div>
@@ -236,15 +243,15 @@
           ${formulaHtml(item)}
         </div>
 
-        <div class="gz-grid2">
+        ${hasTwoColTop ? `<div class="gz-grid2">
           ${formsHtml(item)}
           ${item.note ? `<div class="gz-box">
             <div class="gz-box-hd">GIẢI THÍCH</div>
             <p class="text-base leading-relaxed">${esc(item.note)}</p>
           </div>` : ''}
-        </div>
+        </div>` : ''}
 
-        <div class="gz-grid2">
+        <div class="${hasRightBottom ? 'gz-grid2' : ''}">
           <div class="gz-box">
             <div class="gz-box-hd">VÍ DỤ (BẤM ĐỂ NGHE)</div>
             <div class="space-y-3">
@@ -255,17 +262,20 @@
                     <button type="button" class="btn btn-circle btn-xs btn-ghost min-w-8 min-h-8" data-gz-say="${esc(ex[0])}" data-slow="1" aria-label="Nghe chậm" title="Nghe chậm">🐢</button>
                   </div>
                   <button type="button" class="text-left flex-1 min-w-0 cursor-pointer" data-gz-say="${esc(ex[0])}">
-                    <div class="jp text-lg font-medium">${markKw(ex[0], d && d.kw)}</div>
-                    ${ex[1] ? `<div class="text-sm text-primary/85 mt-0.5">${esc(ex[1])}</div>` : ''}
-                    ${ex[2] ? `<div class="text-sm opacity-75">${esc(ex[2])}</div>` : ''}
+                    ${isZh
+                      ? `<div class="jp text-lg font-medium">${markKw(ex[0], d && d.kw)}</div>
+                         ${ex[1] ? `<div class="text-sm text-primary/85 mt-0.5">${esc(ex[1])}</div>` : ''}
+                         ${ex[2] ? `<div class="text-sm opacity-75">${esc(ex[2])}</div>` : ''}`
+                      : `<div class="jp text-lg font-medium furi">${furigana(ex[0])}</div>
+                         ${ex[1] ? `<div class="text-sm opacity-75 mt-0.5">${esc(ex[1])}</div>` : ''}`}
                   </button>
                 </div>`).join('')}
             </div>
           </div>
-          <div class="space-y-4">
+          ${hasRightBottom ? `<div class="space-y-4">
             ${errHtml(item)}
             ${orderHtml(item)}
-          </div>
+          </div>` : ''}
         </div>
 
         <div class="gz-foot">
@@ -287,11 +297,19 @@
     gz.hidden = false;
 
     const set = group.set;
-    const setsList = [
-      { key: 'hsk1', label: 'HSK 1 · 31 mẫu' },
-      { key: 'hsk2', label: 'HSK 2 · 15' },
-      { key: 'hsk3', label: 'HSK 3 · 20' },
-    ];
+    const setCount = (k) => (grammar.sets[k] || []).reduce((s, g) => s + g.items.length, 0);
+    const setsList = isZh
+      ? [
+        { key: 'hsk1', label: 'HSK 1 · 31 mẫu' },
+        { key: 'hsk2', label: 'HSK 2 · 15' },
+        { key: 'hsk3', label: 'HSK 3 · 20' },
+      ]
+      : [
+        { key: 'minna1', label: `Minna 1–25 · ${setCount('minna1')} mẫu` },
+        { key: 'minna', label: `Minna 26–50 · ${setCount('minna')}` },
+        { key: 'n3', label: `N3 · ${setCount('n3')}` },
+        { key: 'n2', label: `N2 · ${setCount('n2')}` },
+      ];
     let activeItem = grammar.byId[progress.config.grammarItem];
     if (!activeItem || activeItem.group !== group.key) {
       activeItem = group.items.find((it) => !progress.grammarKnown(it.id)) || group.items[0];
@@ -299,14 +317,15 @@
     }
 
     const lvNum = set === 'hsk1' ? 1 : set === 'hsk2' ? 2 : 3;
+    const setTitle = isZh ? `CÁC BÀI HSK ${lvNum}` : `CÁC BÀI ${(setsList.find((s) => s.key === set)?.label || '').split(' · ')[0]}`;
     const lessons = grammar.sets[set] || [];
 
-    const levelsHtml = `<div class="gz-levels" id="gz-levels" role="tablist" aria-label="Chọn cấp độ HSK">
+    const levelsHtml = `<div class="gz-levels" id="gz-levels" role="tablist" aria-label="Chọn cấp độ">
       ${setsList.map((s) => `<button type="button" role="tab" class="gz-lv ${s.key === set ? 'is-on' : ''}" data-gz-level="${s.key}" aria-selected="${s.key === set}">${s.label}</button>`).join('')}
     </div>`;
 
     const sideHtml = `<aside class="gz-side" id="gz-side">
-      <div class="gz-side-hd">CÁC BÀI HSK ${lvNum}</div>
+      <div class="gz-side-hd">${esc(setTitle)}</div>
       <div class="gz-lessons">
         ${lessons.map((g) => {
           const isOpen = g.key === group.key;
@@ -586,7 +605,7 @@
         if (quizBtn) { startQuiz(); return; }
         const sayBtn = e.target.closest('[data-gz-say]');
         if (sayBtn) {
-          speak({ kanji: sayBtn.dataset.gzSay, reading: sayBtn.dataset.gzSay }, { slow: !!sayBtn.dataset.slow });
+          speakGrammarSentence(sayBtn.dataset.gzSay, !!sayBtn.dataset.slow);
           return;
         }
         const prevBtn = e.target.closest('[data-gz-prev]');
@@ -635,6 +654,12 @@
           render();
         }
       });
+      gz.addEventListener('change', (e) => {
+        if (e.target.id === 'gz-furi') {
+          progress.updateConfig({ furigana: e.target.checked });
+          render();
+        }
+      });
     }
   }
 
@@ -643,7 +668,7 @@
       if (Minna.views.listenZh && Minna.views.listenZh.onKey) Minna.views.listenZh.onKey(e);
       return;
     }
-    if (!quiz && isZh && (!Minna.router || Minna.router.param !== 'listen')) {
+    if (!quiz && (!Minna.router || Minna.router.param !== 'listen')) {
       const tag = e.target && e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
