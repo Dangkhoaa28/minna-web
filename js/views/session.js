@@ -395,9 +395,11 @@
     const isNew = session.newIds.has(id);
     const practice = session.kind === 'practice';
 
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
     if (gradeValue === Grade.AGAIN) {
       // Từ đã học: chỉ hạ lịch ôn ở lần quên đầu tiên. Từ mới: chưa tạo thẻ cho đến khi nhớ.
       if (!practice && !isNew && !failedBefore) progress.grade(id, Grade.AGAIN);
+      if (isZh && !isNew && !failedBefore && progress.recordMistake) progress.recordMistake(id, 'forgot');
       session.failed.add(id);
       session.queue.splice(Math.min(session.queue.length, REQUEUE_GAP), 0, id);
     } else {
@@ -405,6 +407,7 @@
       if (practice) { /* ôn thêm: không đổi lịch */ }
       else if (isNew) progress.grade(id, failedBefore ? Grade.HARD : gradeValue);
       else if (!failedBefore) progress.grade(id, gradeValue);
+      if (isZh && !isNew && !failedBefore && progress.recordCorrect) progress.recordCorrect(id);
       session.done += 1;
     }
     session.flipped = false;
@@ -498,6 +501,16 @@
     if (!ok) {
       g.misses[w.id] = (g.misses[w.id] || 0) + 1;
       g.totalWrong += 1;
+      const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+      if (isZh && g.misses[w.id] === 1 && progress.recordMistake) {
+        const kind = q.qType === 'choice'
+          ? 'meaning'
+          : q.qType === 'reverse'
+            ? 'char'
+            : (Minna.core.pinyin && Minna.core.pinyin.typeMistakeKind ? Minna.core.pinyin.typeMistakeKind(w, picked) : 'read');
+        const extra = q.qType === 'reverse' ? picked : '';
+        progress.recordMistake(w.id, kind, extra);
+      }
     }
     g.answered = { ok, picked };
     if (guidedState) guidedState.save(g);

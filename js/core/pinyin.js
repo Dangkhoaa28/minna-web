@@ -78,5 +78,16 @@
     return m ? Number(m[1]) : 5;
   }
 
-  Minna.core.pinyin = { parse, matches, toneOf };
+  /** Phân biệt lỗi gõ pinyin: chữ cái đúng nhưng sai thanh → 'tone'; sai chữ cái → 'read'. */
+  function typeMistakeKind(word, typed) {
+    const got = parse(typed);
+    if (!got.base) return 'read';
+    const expected = (word && word.reading) || '';
+    for (const variant of expandExpected(expected)) {
+      if (got.base === parse(variant).base) return 'tone';
+    }
+    return 'read';
+  }
+
+  Minna.core.pinyin = { parse, matches, toneOf, typeMistakeKind };
 })(window.Minna);

@@ -210,6 +210,16 @@
     const correct = isCorrect(q);
     if (correct) quiz.correct += 1;
     progress.recordQuizAnswer(q.id, correct);
+    if (isZh) {
+      if (!correct && progress.recordMistake) {
+        const kind = Minna.core.pinyin && Minna.core.pinyin.typeMistakeKind
+          ? Minna.core.pinyin.typeMistakeKind(vocab.byId[q.id], q.picked || '')
+          : 'read';
+        progress.recordMistake(q.id, kind);
+      } else if (correct && progress.recordCorrect) {
+        progress.recordCorrect(q.id);
+      }
+    }
     const word = vocab.byId[q.id];
     input.classList.add(correct ? 'input-success' : 'input-error');
     run.querySelector('[data-role="feedback"]').innerHTML = correct
@@ -231,6 +241,10 @@
     const correct = isCorrect(q);
     if (correct) quiz.correct += 1;
     progress.recordQuizAnswer(q.id, correct);
+    if (isZh) {
+      if (!correct && progress.recordMistake) progress.recordMistake(q.id, 'meaning');
+      else if (correct && progress.recordCorrect) progress.recordCorrect(q.id);
+    }
 
     const run = byId('q-run');
     const rightAnswer = vocab.byId[q.id].meaning;

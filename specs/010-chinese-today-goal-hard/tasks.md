@@ -13,7 +13,7 @@ Commit nhỏ tiếng Việt (feat:/style:/test:/docs:). KHÔNG push. Chỉ tiế
 - [x] T005 `forecast.roadmapLessons()` và `defaultLessonPace()`; test SC-002, SC-003.
 
 ## Giai đoạn 2: Ghi lỗi (US3)
-- [ ] T006 `typeMistakeKind()` (tone/read) + ghi lỗi và lần đúng trong `answerGuided`, `answer()` và `quiz.js` (chỉ zh, mỗi phiên 1 lần cho mỗi từ).
+- [x] T006 `typeMistakeKind()` (tone/read) + ghi lỗi và lần đúng trong `answerGuided`, `answer()` và `quiz.js` (chỉ zh, mỗi phiên 1 lần cho mỗi từ).
 
 ## Giai đoạn 3: Mục tiêu hôm nay (US1)
 - [ ] T007 Khung `#t-goal-zh`, ẩn vòng cũ và 3 nút cũ ở zh.
