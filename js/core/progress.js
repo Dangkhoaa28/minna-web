@@ -47,7 +47,7 @@
         zhCurrent: null,
         zhChunk: 5,
         zhWriteStep: true,
-        zhQuizMode: 'mix',
+        zhQuizMode: 'choice',
         zhAutoChars: false,
         zhPinyinDone: false,
         zhPinyinSkipped: false,

@@ -274,7 +274,7 @@
     return null;
   }
 
-  function speakTts(word) {
+  function speakTts(word, slow) {
     if (!word || !('speechSynthesis' in window)) return;
     const { lang } = Minna.core;
     const speechLang = (lang && lang.current().speechLang) || 'ja-JP';
@@ -287,16 +287,17 @@
       speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = speechLang;
-      utterance.rate = 0.9;
+      utterance.rate = slow ? 0.6 : 0.9;
       speechSynthesis.speak(utterance);
     } catch (err) {
       console.warn('[speak]', err);
     }
   }
 
-  /** Đọc từ: ở zh ưu tiên mp3 người thật (nếu có), không có thì dùng giọng trình duyệt. */
-  function speak(word) {
+  /** Đọc từ: ở zh ưu tiên mp3 người thật (nếu có), không có thì dùng giọng trình duyệt. `opts.slow`: đọc chậm. */
+  function speak(word, opts = {}) {
     if (!word) return;
+    const slow = Boolean(opts && opts.slow);
     if (currentAudio) {
       try { currentAudio.pause(); currentAudio.currentTime = 0; } catch {}
       currentAudio = null;
@@ -308,12 +309,13 @@
     if (src && typeof Audio !== 'undefined') {
       try {
         currentAudio = new Audio(src);
+        if (slow) currentAudio.playbackRate = 0.7;
         const p = currentAudio.play();
-        if (p && p.catch) p.catch(() => speakTts(word));
+        if (p && p.catch) p.catch(() => speakTts(word, slow));
         return;
       } catch {}
     }
-    speakTts(word);
+    speakTts(word, slow);
   }
 
   Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, isSpeakKey };

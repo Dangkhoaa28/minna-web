@@ -9,6 +9,10 @@
   const { Status } = progress;
   const { Grade } = srs;
 
+  const DAY_PACE = { 5: 0.5, 10: 1, 20: 2 };
+  const CHUNKS = [3, 5, 8];
+  const QUIZ_LEVELS = ['choice', 'mix', 'type'];
+
   /** Tiến độ của một bài: tổng số từ, đã học, đã thuộc, còn lại. */
   function lessonProgress(lesson) {
     const words = vocab.wordsOf([lesson]);
@@ -161,13 +165,74 @@
     };
   }
 
+  /** Tiến độ của một bài tính theo nhóm (chunk). */
+  function lessonGroups(lesson) {
+    if (!lesson) return { total: 0, done: 0, left: 0 };
+    const prog = lessonProgress(lesson);
+    if (!prog.total) return { total: 0, done: 0, left: 0 };
+    const chunk = Math.max(1, Number(progress.config.zhChunk) || 5);
+    const total = Math.ceil(prog.total / chunk);
+    const done = prog.remaining === 0 ? total : Math.floor(prog.learned / chunk);
+    return { total, done, left: Math.max(0, total - done) };
+  }
+
+  /** Tóm tắt một cấp HSK: tổng số bài, số bài đã xong, có phải cấp đang học không. */
+  function levelSummary(groupKey) {
+    const grp = vocab.groups.find((g) => g.key === groupKey) || vocab.groups[0];
+    if (!grp) return { lessons: 0, done: 0, current: false };
+    const lessons = grp.lessons.length;
+    const done = grp.lessons.filter((l) => lessonProgress(l).remaining === 0).length;
+    const cur = currentLesson();
+    return { lessons, done, current: Boolean(cur && grp.lessons.includes(cur)) };
+  }
+
+  /** Bài kế tiếp không pending sau `lesson`, hoặc null nếu là bài cuối. */
+  function nextLessonAfter(lesson) {
+    const all = vocab.lessons.filter((l) => !isPending(l));
+    const idx = all.indexOf(lesson);
+    if (idx < 0 || idx + 1 >= all.length) return null;
+    return all[idx + 1];
+  }
+
+  /** Xem trước mô tả cho 4 câu hỏi Tuỳ chọn học (không đụng DOM). */
+  function optionsPreview(cfg = progress.config) {
+    const cur = currentLesson();
+    const grp = (cur && vocab.groupOf && vocab.groupOf(cur)) || vocab.groups[0];
+    const unfin = grp ? grp.lessons.filter((l) => lessonProgress(l).remaining > 0).length : 0;
+    const np = Number(cfg.newPerDay) || 10;
+    const perDay = DAY_PACE[np] || (np / 10);
+    const days = Math.ceil(unfin / Math.max(0.1, perDay));
+    const timeStr = days < 14 ? `${days} ngày` : `${Math.round(days / 7)} tuần`;
+    const finishText = `Học xong ${grp ? grp.name : 'HSK'} (${grp ? grp.lessons.length : 0} bài) trong khoảng ${timeStr}. Mỗi ngày còn có thêm phần ôn từ cũ.`;
+
+    const k = Number(cfg.zhChunk) || 5;
+    const write = cfg.zhWriteStep !== false;
+    const flow = write
+      ? `Làm quen ${k} từ → Viết chữ → Kiểm tra ${k} từ đó → ${k} từ tiếp theo…`
+      : `Làm quen ${k} từ → Kiểm tra ${k} từ đó → ${k} từ tiếp theo…`;
+
+    const firstWord = (cur && vocab.wordsOf([cur])[0]) || vocab.all[0] || { kanji: '谢谢', reading: 'xièxie', meaning: 'cảm ơn' };
+    return {
+      finishText,
+      flow,
+      sample: { mode: cfg.zhQuizMode || 'choice', word: firstWord },
+    };
+  }
+
   Minna.core.learnflow = {
+    DAY_PACE,
+    CHUNKS,
+    QUIZ_LEVELS,
     lessonProgress,
     currentLesson,
     advanceIfDone,
     nextChunk,
     todayPlan,
     todayGoal,
+    lessonGroups,
+    levelSummary,
+    nextLessonAfter,
+    optionsPreview,
     firstGrade,
     newCharsOf,
     addCharCards,

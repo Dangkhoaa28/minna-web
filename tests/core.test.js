@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -590,7 +590,7 @@ test('progress.js v4 gộp 3 danh sách bài cũ thành zhLessons và giữ nguy
   assert.strictEqual(saved.config.zhCurrent, null);
   assert.strictEqual(saved.config.zhChunk, 5);
   assert.strictEqual(saved.config.zhWriteStep, true);
-  assert.strictEqual(saved.config.zhQuizMode, 'mix');
+  assert.strictEqual(saved.config.zhQuizMode, 'choice');
   assert.ok(saved.cards['1001:0:nǐ']);
   assert.ok(saved.cards['k:你']);
   assert.ok(saved.cards['r:9']);
@@ -1262,6 +1262,51 @@ test('SC-006 (010): kiểm tra từ khó (hardcheck) không đổi lịch ôn FS
   const logAfter = progress.logOn(utils.todayKey());
   assert.strictEqual(logAfter.r, logBefore.r);
   assert.strictEqual(logAfter.q, logBefore.q);
+});
+
+test('SC-001, SC-002, SC-004, SC-007 (011): lessonGroups, levelSummary, optionsPreview và w.ex', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { vocab, progress, learnflow } = Minna.core;
+
+  // SC-007: 300 từ HSK 1 có w.ex; HSK 2+ là null
+  const hsk1Words = vocab.wordsOf(vocab.groups[0].lessons);
+  assert.strictEqual(hsk1Words.length, 300);
+  assert.ok(hsk1Words.every((w) => Array.isArray(w.ex) && w.ex.length === 3), 'Mọi từ HSK 1 phải có câu ví dụ w.ex');
+  const hsk2First = vocab.wordsOf([vocab.groups[1].lessons[0]])[0];
+  assert.strictEqual(hsk2First.ex, null);
+
+  // SC-001: lessonGroups
+  const l1001 = vocab.wordsOf([1001]); // 10 từ
+  const l1001Cards = {};
+  for (let i = 0; i < 5; i++) l1001Cards[l1001[i].id] = { iv: 1, due: '2099-01-01', t: 10 };
+  const s1 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, cards: l1001Cards, log: {}, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: { zhChunk: 5, updatedAt: 1 } }),
+  });
+  const lg1 = s1.Minna.core.learnflow.lessonGroups(1001);
+  assert.strictEqual(lg1.total, 2);
+  assert.strictEqual(lg1.done, 1);
+  assert.strictEqual(lg1.left, 1);
+
+  for (let i = 5; i < l1001.length; i++) l1001Cards[l1001[i].id] = { iv: 1, due: '2099-01-01', t: 10 };
+  const s2 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, cards: l1001Cards, log: {}, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: { zhChunk: 5, updatedAt: 1 } }),
+  });
+  assert.strictEqual(s2.Minna.core.learnflow.lessonGroups(1001).done, 2);
+  assert.strictEqual(s2.Minna.core.learnflow.levelSummary('hsk1').done, 1);
+  assert.strictEqual(s2.Minna.core.learnflow.levelSummary('hsk1').lessons, 21);
+
+  // SC-004: optionsPreview (với 20 bài chưa xong ở HSK 1)
+  const p10 = s2.Minna.core.learnflow.optionsPreview({ newPerDay: 10, zhChunk: 3, zhWriteStep: false, zhQuizMode: 'choice' });
+  assert.ok(p10.finishText.includes('3 tuần') || p10.finishText.includes('20 ngày'), p10.finishText);
+  assert.ok(p10.flow.includes('3 từ') && !p10.flow.includes('Viết chữ'), p10.flow);
+  const p20 = s2.Minna.core.learnflow.optionsPreview({ newPerDay: 20, zhChunk: 5, zhWriteStep: true, zhQuizMode: 'type' });
+  assert.ok(p20.finishText.includes('10 ngày'), p20.finishText);
+  const p5 = s2.Minna.core.learnflow.optionsPreview({ newPerDay: 5, zhChunk: 5, zhWriteStep: true, zhQuizMode: 'mix' });
+  assert.ok(p5.finishText.includes('6 tuần'), p5.finishText);
+  assert.strictEqual(progress.config.zhQuizMode, 'choice');
+  assert.ok(learnflow.nextLessonAfter(1001) >= 1002);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
