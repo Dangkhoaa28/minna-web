@@ -107,8 +107,8 @@
     else if (g.action === 'next-lesson') {
       btnCls = 'btn-outline btn-success';
       btnLabel = g.lesson.nextLesson === g.lesson.lesson
-        ? `✓ Đã xong · Học thêm ${esc(nextLbl)}`
-        : `✓ Đã xong · Học bài tiếp theo (${esc(nextLbl)})`;
+        ? `Đã xong · Học thêm ${esc(nextLbl)}`
+        : `Đã xong · Học bài tiếp theo (${esc(nextLbl)})`;
     }
 
     box.innerHTML = `
@@ -122,7 +122,7 @@
             <div class="goal-row">
               <span class="goal-dot goal-dot-rev"></span>
               <span class="flex-1 min-w-0">${revText}</span>
-              ${g.review.complete ? '<span class="text-success text-xs font-semibold shrink-0">✓ Xong</span>' : ''}
+              ${g.review.complete ? '<span class="text-success text-xs font-semibold shrink-0">Xong</span>' : ''}
             </div>`}
             <div class="goal-row">
               <span class="goal-dot goal-dot-les"></span>
@@ -130,7 +130,7 @@
                 <div>${lesText}</div>
                 ${grp ? `<div class="text-xs opacity-60">${esc(grp.name)}</div>` : ''}
               </div>
-              ${g.lesson.complete ? '<span class="text-success text-xs font-semibold shrink-0">✓ Xong</span>' : ''}
+              ${g.lesson.complete ? '<span class="text-success text-xs font-semibold shrink-0">Xong</span>' : ''}
             </div>
           </div>
           <button type="button" class="btn ${btnCls} btn-lg btn-block mt-4" data-goal-act="${g.action}" data-lesson="${g.lesson.lesson || ''}" data-next-lesson="${g.lesson.nextLesson || ''}">${btnLabel}</button>
