@@ -32,9 +32,9 @@
 - [x] T010 Bố cục theo bài cho ja (thẻ bộ, cột bài, thẻ mẫu, furigana, ▶ đọc, Mẫu trước / Mẫu sau, giữ "Kiểm tra bài này"); ẩn các khối chưa có dữ liệu
 
 ## Giai đoạn 5: Hôm nay (US2)
-- [ ] T011 Mục tiêu hôm nay 2 màu cho ja, nút hành động gọi `learn` / `daily` theo spec C.1
-- [ ] T012 Tuần này và Chặng đường theo bài cho ja (dòng phụ là mẫu ngữ pháp đầu bài)
-- [ ] T013 Từ khó cho ja; Dự báo bản mới nếu chạy được
+- [x] T011 Mục tiêu hôm nay 2 màu cho ja, nút hành động gọi `learn` / `daily` theo spec C.1
+- [x] T012 Tuần này và Chặng đường theo bài cho ja (dòng phụ là mẫu ngữ pháp đầu bài)
+- [x] T013 Từ khó cho ja; Dự báo bản mới nếu chạy được
 
 ## Hoàn thiện
 - [ ] T014 `node tests/core.test.js` qua hết; mở file:// ở ja (SC-006) và zh (SC-007, so với ảnh T000); gửi ảnh cho chủ dự án

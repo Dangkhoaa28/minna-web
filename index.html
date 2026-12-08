@@ -58,8 +58,8 @@
 <section class="view" id="v-today">
   <!-- 1. Mục tiêu hôm nay -->
   <div class="card bg-base-100 shadow-md">
-    <div class="card-body" id="t-goal-zh" data-lang-only="zh" hidden></div>
-    <div class="card-body flex-col md:flex-row md:items-center gap-6" data-lang-only="ja">
+    <div class="card-body" id="t-goal-zh" data-lang-only="zh ja" hidden></div>
+    <div class="card-body flex-col md:flex-row md:items-center gap-6" data-lang-only="none" hidden>
       <div class="radial-progress text-primary shrink-0 self-center" id="t-ring" style="--value:0;--size:9rem;--thickness:0.8rem" role="progressbar" aria-label="Tiến độ hôm nay">
         <div class="text-center leading-tight"><div class="text-3xl font-bold" id="t-ring-n">0/0</div><div class="text-xs opacity-70">từ hôm nay</div></div>
       </div>
@@ -110,8 +110,8 @@
   <!-- 3. Từ hay quên -->
   <div class="card bg-base-100 shadow-md mt-4">
     <div class="card-body">
-      <div id="t-hard-zh-head" data-lang-only="zh" hidden></div>
-      <div class="flex flex-wrap items-center gap-2" data-lang-only="ja">
+      <div id="t-hard-zh-head" data-lang-only="zh ja" hidden></div>
+      <div class="flex flex-wrap items-center gap-2" data-lang-only="none" hidden>
         <h2 class="card-title">Từ hay quên nhất</h2>
         <span class="flex-1"></span>
         <button class="btn btn-error btn-sm" id="t-hard-go">Ôn riêng các từ này</button>
@@ -134,8 +134,8 @@
   <div class="grid gap-4 lg:grid-cols-2 mt-4">
     <div class="card bg-base-100 shadow-md min-w-0">
       <div class="card-body min-w-0">
-        <div id="t-week" data-lang-only="zh" hidden></div>
-        <div data-lang-only="ja">
+        <div id="t-week" data-lang-only="zh ja" hidden></div>
+        <div data-lang-only="none" hidden>
           <h2 class="card-title">Số từ cần ôn trong 7 ngày tới</h2>
           <div class="bars" id="t-fc"></div>
         </div>
@@ -143,8 +143,8 @@
     </div>
     <div class="card bg-base-100 shadow-md min-w-0">
       <div class="card-body min-w-0">
-        <div id="t-road" data-lang-only="zh" hidden></div>
-        <div data-lang-only="ja">
+        <div id="t-road" data-lang-only="zh ja" hidden></div>
+        <div data-lang-only="none" hidden>
           <h2 class="card-title">Bao giờ học xong?</h2>
           <p class="text-sm opacity-70" id="t-pace"></p>
           <div class="space-y-3 mt-1" id="t-eta"></div>
@@ -593,7 +593,7 @@
 <script src="js/ui/cloud-panel.js?v=20261202r"></script>
 <script src="js/ui/listen-scenes.js?v=20261202r"></script>
 <!-- Từng trang -->
-<script src="js/views/today.js?v=20261202r"></script>
+<script src="js/views/today.js?v=20261209c"></script>
 <script src="js/views/review.js?v=20261202r"></script>
 <script src="js/views/session.js?v=20261209c"></script>
 <script>if (window.Minna.core.lang.getCode() === 'zh') document.write('<script src="js/views/hardcheck.js?v=20261208a"></scr' + 'ipt>');</script>
