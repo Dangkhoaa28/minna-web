@@ -14,6 +14,28 @@
   let viewLevel = null;
   let savedTimer = null;
 
+  function renderJa() {
+    byId('l-ja-wrap').hidden = false;
+    byId('l-zh-wrap').hidden = true;
+    const cfg = progress.config;
+    byId('l-chips').innerHTML = lessonChips(cfg.learnLessons, 'new');
+    byId('l-np').value = String(cfg.newPerDay);
+
+    const pool = vocab.wordsOf(cfg.learnLessons).filter((w) => progress.statusOf(w.id) === progress.Status.NEW).length;
+    const left = progress.newLeftToday();
+    const count = Math.min(pool, left || cfg.newPerDay);
+
+    byId('l-n').textContent = count;
+    byId('l-note').textContent = !cfg.learnLessons.length
+      ? 'Chọn ít nhất một bài ở trên.'
+      : !pool
+        ? 'Các bài đã chọn không còn từ mới. Chọn bài khác nhé.'
+        : left
+          ? `Hôm nay còn ${left} từ mới theo mục tiêu. Các bài đã chọn còn ${pool} từ chưa học.`
+          : `Bạn đã đạt mục tiêu hôm nay. Bấm để học thêm ${count} từ.`;
+    byId('l-go').disabled = !count;
+  }
+
   function levelTabsHtml(curGroup) {
     const activeKey = viewLevel || (curGroup && curGroup.key) || 'hsk1';
     const cards = vocab.groups.map((g) => {
@@ -368,6 +390,45 @@
     }
     renderOptions();
     if (dlg.showModal) dlg.showModal();
+  }
+
+  function restoreHostedTools() {
+    const cInner = byId('c-inner');
+    const vCards = byId('v-cards');
+    if (cInner && vCards && cInner.parentElement !== vCards) vCards.appendChild(cInner);
+    const qInner = byId('q-inner');
+    const vQuiz = byId('v-quiz');
+    if (qInner && vQuiz && qInner.parentElement !== vQuiz) vQuiz.appendChild(qInner);
+  }
+
+  function renderListTool(lesson) {
+    const words = vocab.wordsOf([lesson]);
+    const stLabel = { known: 'Đã thuộc', learn: 'Đang học', new: 'Chưa học' };
+    const stBadge = { known: 'badge-success', learn: 'badge-warning', new: 'badge-ghost' };
+    const hanziHtml = (w) => (Minna.ui.components.clickableHanzi ? Minna.ui.components.clickableHanzi(w) : esc(w.kanji || w.reading));
+    return `
+      <div class="card bg-base-100 shadow-md">
+        <div class="card-body">
+          <h2 class="card-title">${esc(vocab.title(lesson))} · ${words.length} từ</h2>
+          <div class="overflow-x-auto">
+            <table class="table table-zebra table-sm">
+              <thead><tr><th>Từ</th><th>Pinyin</th><th>Nghĩa</th><th>Trạng thái</th><th></th></tr></thead>
+              <tbody>
+                ${words.map((w) => {
+                  const st = progress.statusOf(w.id);
+                  return `<tr>
+                    <td class="jp text-lg font-semibold">${hanziHtml(w)}</td>
+                    <td class="opacity-80">${esc(w.reading)}</td>
+                    <td>${esc(w.meaning)}</td>
+                    <td><span class="badge badge-sm ${stBadge[st]}">${stLabel[st]}</span></td>
+                    <td><button class="btn btn-ghost btn-xs" data-say-id="${esc(w.id)}" aria-label="Nghe">🔊</button></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
   }
 
   function renderZh(param = '') {
