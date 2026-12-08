@@ -16,12 +16,12 @@ Commit nhỏ tiếng Việt (feat:/style:/test:/docs:). KHÔNG push. Chỉ tiế
 - [x] T006 `typeMistakeKind()` (tone/read) + ghi lỗi và lần đúng trong `answerGuided`, `answer()` và `quiz.js` (chỉ zh, mỗi phiên 1 lần cho mỗi từ).
 
 ## Giai đoạn 3: Mục tiêu hôm nay (US1)
-- [ ] T007 Khung `#t-goal-zh`, ẩn vòng cũ và 3 nút cũ ở zh.
-- [ ] T008 Vòng SVG 2 màu với "x/2 việc", 2 dòng ôn / học bài, tiêu đề "Hôm nay có 2 việc / Còn 1 việc / Xong việc hôm nay!".
-- [ ] T009 Một nút với 5 trạng thái theo `action`, nối đúng phiên (ôn rồi tự sang bài).
+- [x] T007 Khung `#t-goal-zh`, ẩn vòng cũ và 3 nút cũ ở zh.
+- [x] T008 Vòng SVG 2 màu với "x/2 việc", 2 dòng ôn / học bài, tiêu đề "Hôm nay có 2 việc / Còn 1 việc / Xong việc hôm nay!".
+- [x] T009 Một nút với 5 trạng thái theo `action`, nối đúng phiên (ôn rồi tự sang bài).
 
 ## Giai đoạn 4: Chặng đường học theo bài (US2)
-- [ ] T010 `renderRoadZh()`:
+- [x] T010 `renderRoadZh()`:
   - Câu to và dòng nhỏ theo bài.
   - Nút cấp đang học ghi "x/y".
   - Mỗi cấp ghi "N bài".

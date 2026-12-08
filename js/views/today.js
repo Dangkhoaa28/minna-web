@@ -39,9 +39,106 @@
 
   /* ---------- 1. Mục tiêu hôm nay ---------- */
 
+  function renderGoalZh() {
+    const box = byId('t-goal-zh');
+    const { learnflow } = Minna.core;
+    if (!box || !learnflow || !learnflow.todayGoal) return;
+    const g = learnflow.todayGoal();
+    const isFirst = g.action === 'first';
+    const lbl = g.lesson.lesson ? vocab.lessonLabel(g.lesson.lesson) : { main: '' };
+    const grp = g.lesson.lesson && vocab.groupOf ? vocab.groupOf(g.lesson.lesson) : null;
+    const nextLbl = g.lesson.nextLesson ? vocab.label(g.lesson.nextLesson) : '';
+    const curLbl = g.lesson.lesson ? vocab.label(g.lesson.lesson) : '';
+
+    const dateStr = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' });
+    const HALF = 146.8; // nửa chu vi (r=48 -> 301.6) trừ khoảng hở 4px
+    const CIRC = 301.59;
+    const revLen = Math.round(HALF * Math.max(0, Math.min(1, g.review.frac)) * 10) / 10;
+    const lesLen = Math.round((isFirst ? (CIRC * Math.max(0, Math.min(1, g.lesson.frac))) : (HALF * Math.max(0, Math.min(1, g.lesson.frac)))) * 10) / 10;
+
+    const ringSvg = `
+      <div class="goal-ring${g.doneTasks === 2 ? ' is-done' : ''}" role="progressbar" aria-label="Mục tiêu hôm nay">
+        <svg viewBox="0 0 120 120" width="136" height="136" aria-hidden="true">
+          ${isFirst
+            ? `<circle cx="60" cy="60" r="48" fill="none" stroke="var(--color-base-300)" stroke-width="12"/>
+               <circle cx="60" cy="60" r="48" fill="none" class="goal-arc-les" stroke-width="12" stroke-linecap="round" stroke-dasharray="${lesLen} ${CIRC}" transform="rotate(-90 60 60)"/>`
+            : `<circle cx="60" cy="60" r="48" fill="none" class="goal-track-les" stroke-width="12" stroke-linecap="round" stroke-dasharray="${HALF} ${CIRC}" transform="rotate(-88 60 60)"/>
+               <circle cx="60" cy="60" r="48" fill="none" class="goal-track-rev" stroke-width="12" stroke-linecap="round" stroke-dasharray="${HALF} ${CIRC}" transform="rotate(92 60 60)"/>
+               ${revLen > 0 ? `<circle cx="60" cy="60" r="48" fill="none" class="goal-arc-rev" stroke-width="12" stroke-linecap="round" stroke-dasharray="${revLen} ${CIRC}" transform="rotate(92 60 60)"/>` : ''}
+               ${lesLen > 0 ? `<circle cx="60" cy="60" r="48" fill="none" class="goal-arc-les" stroke-width="12" stroke-linecap="round" stroke-dasharray="${lesLen} ${CIRC}" transform="rotate(-88 60 60)"/>` : ''}`}
+        </svg>
+        <div class="goal-ring-center">
+          <div class="text-3xl font-bold leading-none">${isFirst ? '0/1' : `${g.doneTasks}/2`}</div>
+          <div class="text-xs opacity-70 mt-1">việc</div>
+        </div>
+      </div>`;
+
+    const headline = isFirst
+      ? `Chào bạn! Bắt đầu với ${esc(curLbl)}`
+      : g.action === 'review-then-lesson'
+        ? `Hôm nay: ôn từ cũ, rồi học ${esc(curLbl)}`
+        : g.action === 'lesson'
+          ? `Ôn xong! Giờ học ${esc(curLbl)} nhé`
+          : g.action === 'review'
+            ? `Học xong rồi! Ôn ${g.review.due} từ nhé`
+            : 'Xong mục tiêu hôm nay!';
+
+    const revText = g.review.due > 0
+      ? `<b class="text-info">${g.review.due}</b> từ cần ôn`
+      : g.review.done > 0
+        ? `<b>${g.review.done}</b> từ cần ôn`
+        : 'Hôm nay không có từ cần ôn';
+
+    const lesText = g.lesson.complete
+      ? `<b class="text-warning">Đã học ${esc(lbl.main)} hôm nay</b>`
+      : `<b class="text-warning">Học tiếp ${esc(lbl.main)}</b>`;
+
+    let btnCls = 'btn-primary';
+    let btnLabel = `▶ Bắt đầu học ${esc(curLbl)}`;
+    if (g.action === 'review-then-lesson') btnLabel = `▶ Bắt đầu: ôn ${g.review.due} từ rồi học ${esc(curLbl)}`;
+    else if (g.action === 'review') btnLabel = `▶ Ôn ${g.review.due} từ`;
+    else if (g.action === 'lesson') btnLabel = `▶ Học tiếp ${esc(curLbl)}`;
+    else if (g.action === 'next-lesson') {
+      btnCls = 'btn-outline btn-success';
+      btnLabel = g.lesson.nextLesson === g.lesson.lesson
+        ? `✓ Đã xong · Học thêm ${esc(nextLbl)}`
+        : `✓ Đã xong · Học bài tiếp theo (${esc(nextLbl)})`;
+    }
+
+    box.innerHTML = `
+      <p class="text-sm opacity-70 mb-2">Mục tiêu hôm nay · ${esc(dateStr)}</p>
+      <div class="flex flex-col md:flex-row md:items-center gap-6">
+        <div class="shrink-0 self-center">${ringSvg}</div>
+        <div class="flex-1 min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold">${headline}</h1>
+          <div class="space-y-2 mt-3">
+            ${isFirst ? '' : `
+            <div class="goal-row">
+              <span class="goal-dot goal-dot-rev"></span>
+              <span class="flex-1 min-w-0">${revText}</span>
+              ${g.review.complete ? '<span class="text-success text-xs font-semibold shrink-0">✓ Xong</span>' : ''}
+            </div>`}
+            <div class="goal-row">
+              <span class="goal-dot goal-dot-les"></span>
+              <div class="flex-1 min-w-0">
+                <div>${lesText}</div>
+                ${grp ? `<div class="text-xs opacity-60">${esc(grp.name)}</div>` : ''}
+              </div>
+              ${g.lesson.complete ? '<span class="text-success text-xs font-semibold shrink-0">✓ Xong</span>' : ''}
+            </div>
+          </div>
+          <button type="button" class="btn ${btnCls} btn-lg btn-block mt-4" data-goal-act="${g.action}" data-lesson="${g.lesson.lesson || ''}" data-next-lesson="${g.lesson.nextLesson || ''}">${btnLabel}</button>
+        </div>
+      </div>`;
+  }
+
   function renderGoal() {
-    const cfg = progress.config;
     const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    if (isZh && Minna.core.learnflow && Minna.core.learnflow.todayGoal) {
+      renderGoalZh();
+      return;
+    }
+    const cfg = progress.config;
     const { learnflow } = Minna.core;
     const log = progress.logOn(todayKey());
     const plan = isZh && learnflow ? learnflow.todayPlan() : null;
@@ -249,16 +346,16 @@
     const box = byId('t-road');
     const { forecast } = Minna.core;
     if (!box || !forecast) return;
-    const dp = forecast.defaultPace();
+    const dp = forecast.defaultLessonPace ? forecast.defaultLessonPace() : forecast.defaultPace();
     if (roadPace === null) roadPace = dp.pick;
-    const r = forecast.roadmap(roadPace);
+    const r = forecast.roadmapLessons ? forecast.roadmapLessons(roadPace) : forecast.roadmap(roadPace);
 
     const headline = r.current
       ? `Xong <span class="text-primary">${esc(r.current.name)}</span> vào khoảng <span class="text-primary">${fmtDmy(r.current.finish)}</span>`
-      : 'Bạn đã học hết từ vựng HSK!';
+      : 'Bạn đã học hết các bài HSK!';
     const sub = r.current
-      ? `Đã học <b>${r.current.learned.toLocaleString('vi-VN')}</b> / ${r.current.total.toLocaleString('vi-VN')} từ · học ${r.pace} từ mới mỗi ngày thì còn <b>${r.daysLeft}</b> ngày.`
-      : 'Chúc mừng bạn đã hoàn thành toàn bộ từ vựng HSK 1–9.';
+      ? `Đã học <b>${r.current.doneLessons}</b> / ${r.current.lessons} bài · mỗi tuần học <b>${r.perWeek}</b> bài thì còn khoảng <b>${r.weeksLeft}</b> tuần.`
+      : 'Chúc mừng bạn đã hoàn thành toàn bộ các bài học HSK 1–9.';
 
     const curIdx = r.nodes.findIndex((n) => n.state === 'current');
     const fillPct = curIdx >= 0
@@ -266,7 +363,7 @@
       : (r.nodes.every((n) => n.state === 'done') ? 100 : 0);
 
     const nodesHtml = r.nodes.map((n) => {
-      const dotContent = n.state === 'done' ? ICON_CHECK : (n.state === 'current' ? `${n.pct}%` : '');
+      const dotContent = n.state === 'done' ? ICON_CHECK : (n.state === 'current' ? `${n.doneLessons}/${n.lessons}` : '');
       const bottom = n.state === 'done'
         ? 'Đã xong'
         : (n.state === 'current' && n.finish ? fmtDmy(n.finish) : (n.finish ? fmtMy(n.finish) : ''));
@@ -274,15 +371,17 @@
         <span class="road-here">${n.state === 'current' ? 'Bạn ở đây' : ''}</span>
         <span class="road-dot">${dotContent}</span>
         <span class="road-name">${esc(n.name)}</span>
+        <span class="road-count">${n.lessons} bài</span>
         <span class="road-sub">${esc(bottom)}</span>
       </div>`;
     }).join('');
 
-    const pacesHtml = forecast.PACES.map((p) => `
-      <button type="button" class="btn btn-sm min-h-11 ${p === roadPace ? 'btn-primary' : 'btn-outline'}" data-pace="${p}">${p} từ</button>`).join('');
+    const paces = forecast.LESSON_PACES || [1, 2, 3, 5];
+    const pacesHtml = paces.map((p) => `
+      <button type="button" class="btn btn-sm min-h-11 ${p === roadPace ? 'btn-primary' : 'btn-outline'}" data-pace="${p}">${p} bài</button>`).join('');
     const paceNote = dp.actual !== null
-      ? `Hiện bạn học khoảng <b>${dp.actual.toLocaleString('vi-VN')}</b> từ mỗi ngày.`
-      : `Chưa đủ dữ liệu, tạm tính theo mục tiêu ${progress.config.newPerDay} từ mỗi ngày.`;
+      ? `4 tuần qua bạn học xong khoảng <b>${dp.actual.toLocaleString('vi-VN')}</b> bài mỗi tuần.`
+      : 'Chưa đủ dữ liệu, tạm tính 3 bài mỗi tuần.';
 
     box.innerHTML = `
       <div class="text-xs font-semibold uppercase tracking-wide opacity-60">Chặng đường học</div>
@@ -295,7 +394,7 @@
         </div>
       </div>
       <div class="rounded-box bg-base-200 p-3 mt-3">
-        <div class="text-xs font-semibold opacity-80 mb-2">Kéo nhanh hơn hay chậm lại? Chọn số từ mới mỗi ngày:</div>
+        <div class="text-xs font-semibold opacity-80 mb-2">Mỗi tuần bạn học mấy bài?</div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${pacesHtml}</div>
         <p class="text-xs opacity-70 mt-2">${paceNote}</p>
       </div>`;
@@ -339,6 +438,20 @@
   function init() {
     const lang = Minna.core.lang;
     kanjiPanel = new Minna.ui.KanjiPanel(byId('t-kanji'), { title: lang && lang.t ? lang.t('kanjiOfDay') : 'Kanji của ngày' });
+    const goalZhBox = byId('t-goal-zh');
+    if (goalZhBox) {
+      goalZhBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-goal-act]');
+        if (!btn) return;
+        const act = btn.dataset.goalAct;
+        const lesson = Number(btn.dataset.lesson) || (Minna.core.learnflow && Minna.core.learnflow.currentLesson());
+        const nextLesson = Number(btn.dataset.nextLesson) || lesson;
+        if (act === 'review-then-lesson') Minna.views.session.start('review', [], { thenGuided: true });
+        else if (act === 'review') Minna.views.session.start('review');
+        else if (act === 'next-lesson') Minna.views.session.start('guided', { lesson: nextLesson, ignoreQuota: true });
+        else Minna.views.session.start('guided', { lesson });
+      });
+    }
     byId('t-start').addEventListener('click', () => {
       const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
       if (isZh && Minna.core.learnflow) {
