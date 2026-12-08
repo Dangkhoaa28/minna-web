@@ -6,7 +6,7 @@
 
 ## Giai đoạn 1: Nạp dữ liệu
 - [x] T001 Nạp `examples-zh-hsk2.js` và `examples-zh-hsk3.js` (trước `vocab.js`) vào `index.html` và `tests/core.test.js`; test SC-001, SC-003
-- [ ] T002 Nạp `dialogs-zh-hsk2.js` và `dialogs-zh-hsk3.js` vào `index.html` và `tests/core.test.js`; test SC-002 cho cả 50 bài
+- [x] T002 Nạp `dialogs-zh-hsk2.js` và `dialogs-zh-hsk3.js` vào `index.html` và `tests/core.test.js`; test SC-002 cho cả 50 bài
 
 ## Giai đoạn 2: Trang Nghe nhiều cấp
 - [ ] T003 `listen-zh.js`: thẻ cấp HSK 1/2/3, danh sách bài theo cấp, config `zhListenLevel`, bỏ dòng "sắp có"

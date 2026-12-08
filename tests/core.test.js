@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -1284,8 +1284,8 @@ test('SC-001, SC-002, SC-004, SC-007 (011): lessonGroups, levelSummary, optionsP
   const hsk1Words = vocab.wordsOf(vocab.groups[0].lessons);
   assert.strictEqual(hsk1Words.length, 300);
   assert.ok(hsk1Words.every((w) => Array.isArray(w.ex) && w.ex.length === 3), 'Mọi từ HSK 1 phải có câu ví dụ w.ex');
-  const hsk2First = vocab.wordsOf([vocab.groups[1].lessons[0]])[0];
-  assert.strictEqual(hsk2First.ex, null);
+  const hsk4First = vocab.wordsOf([vocab.groups[3].lessons[0]])[0];
+  assert.strictEqual(hsk4First.ex, null);
 
   // SC-001: lessonGroups
   const l1001 = vocab.wordsOf([1001]); // 10 từ
@@ -1382,9 +1382,15 @@ test('SC-003, SC-004 & SC-005 (012): zhseg.checkOrder, segment và dữ liệu h
   const seg2 = zhseg.segment('你是中国人吗？', dict2, []);
   assert.ok(seg2.some((x) => x.t === '中国人' && x.kind === 'word'));
 
-  // SC-004: ZH_DIALOGS đủ 1001..1015, 4-8 câu, 2 câu q (3 lựa chọn), fill đủ từng câu
+  // SC-004 (012) & SC-002 (013): ZH_DIALOGS đủ 50 bài (1001..1015, 2001..2015, 3001..3020)
   const D = ctx.ZH_DIALOGS;
-  for (let id = 1001; id <= 1015; id++) {
+  const dialogIds = [
+    ...Array.from({ length: 15 }, (_, i) => 1001 + i),
+    ...Array.from({ length: 15 }, (_, i) => 2001 + i),
+    ...Array.from({ length: 20 }, (_, i) => 3001 + i),
+  ];
+  assert.strictEqual(dialogIds.length, 50);
+  for (const id of dialogIds) {
     const d = D[id];
     assert.ok(d, `thiếu hội thoại ${id}`);
     assert.ok(d.lines.length >= 4 && d.lines.length <= 8, `số câu ${id}`);
