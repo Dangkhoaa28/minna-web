@@ -13,6 +13,6 @@
 - [x] T004 `learn.js`: ô Nghe hiện cho mọi bài có hội thoại
 
 ## Hoàn thiện
-- [ ] T005 `node tests/core.test.js` qua hết; mở file:// kiểm tra 1 từ HSK 3 ở màn Làm quen và 1 bài Nghe HSK 2 hoặc 3 (SC-005); cập nhật README
+- [x] T005 `node tests/core.test.js` qua hết; mở file:// kiểm tra 1 từ HSK 3 ở màn Làm quen và 1 bài Nghe HSK 2 hoặc 3 (SC-005); cập nhật README
 
 ## Ghi chú
