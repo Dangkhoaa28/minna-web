@@ -56,7 +56,8 @@
     current = res.name;
     currentParam = res.param;
     for (const name of VIEWS) {
-      document.getElementById(`v-${name}`).classList.toggle('on', name === current);
+      const el = document.getElementById(`v-${name}`);
+      if (el) el.classList.toggle('on', name === current);
     }
     const navTarget = current === 'session' ? Minna.views.session.origin() : current === 'quiz' ? 'learn' : current;
     document.querySelectorAll('nav a').forEach((a) => {

@@ -31,8 +31,6 @@
     const activeParam = param || (Minna.router && Minna.router.current === 'grammar' ? Minna.router.param : '');
     const gTabs = byId('g-tabs');
     const lHost = byId('g-listen-host');
-    const liInner = byId('li-inner');
-    const vListen = byId('v-listen');
     if ((isZh || !isZh) && gTabs) {
       gTabs.hidden = false;
       const onListen = activeParam === 'listen';
@@ -47,15 +45,14 @@
         lHost.hidden = false;
         if (isZh) {
           if (Minna.views.listenZh) Minna.views.listenZh.render(lHost);
-        } else if (liInner) {
-          if (liInner.parentElement !== lHost) lHost.appendChild(liInner);
-          Minna.views.listen.render();
+        } else if (Minna.views.listenJa) {
+          Minna.views.listenJa.render(lHost);
         }
         return;
       }
       if (isZh && Minna.views.listenZh) Minna.views.listenZh.stop();
+      else if (!isZh && Minna.views.listenJa) Minna.views.listenJa.stop();
       if (lHost) lHost.hidden = true;
-      if (liInner && vListen && liInner.parentElement !== vListen) vListen.appendChild(liInner);
       byId('g-browse').hidden = !!quiz;
     }
     if (quiz) return;
