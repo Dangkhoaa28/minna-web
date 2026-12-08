@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -1486,6 +1486,25 @@ test('SC-003 (015): vocab ja bài 1–25 có word.ex, bài 26 có ex === null', 
     }
   }
   assert.strictEqual(vocab.wordsOf([26])[0].ex, null);
+});
+
+test('SC-005 (015): dữ liệu JA_DIALOGS đủ 25 bài, fill hợp lệ và 2 câu hỏi 3 đáp án', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const dialogs = ctx.window.JA_DIALOGS;
+  assert.strictEqual(Object.keys(dialogs).length, 25);
+  for (let l = 1; l <= 25; l++) {
+    const d = dialogs[l];
+    assert.ok(d && Array.isArray(d.lines) && d.lines.length >= 4, `Bài ${l}`);
+    assert.strictEqual(d.q.length, 2);
+    for (const [qt, opts] of d.q) assert.ok(qt && opts.length === 3, `Câu hỏi bài ${l}`);
+    assert.strictEqual(d.fill.length, d.lines.length);
+    for (const [li, ans, dist] of d.fill) {
+      const sent = d.lines[li][1];
+      assert.strictEqual(sent.split(ans).length - 1, 1, `fill bài ${l} câu ${li}: ${ans}`);
+      assert.strictEqual(dist.length, 3);
+      assert.ok(!dist.includes(ans), `nhiễu trùng đáp án bài ${l} câu ${li}`);
+    }
+  }
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

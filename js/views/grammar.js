@@ -661,8 +661,9 @@
   }
 
   function onKey(e) {
-    if (!quiz && isZh && Minna.router && Minna.router.param === 'listen') {
-      if (Minna.views.listenZh && Minna.views.listenZh.onKey) Minna.views.listenZh.onKey(e);
+    if (!quiz && Minna.router && Minna.router.param === 'listen') {
+      if (isZh && Minna.views.listenZh && Minna.views.listenZh.onKey) Minna.views.listenZh.onKey(e);
+      else if (!isZh && Minna.views.listenJa && Minna.views.listenJa.onKey) Minna.views.listenJa.onKey(e);
       return;
     }
     if (!quiz && (!Minna.router || Minna.router.param !== 'listen')) {

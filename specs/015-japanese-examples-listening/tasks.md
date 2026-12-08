@@ -18,9 +18,9 @@
 
 ## Giai đoạn 3: Phần Nghe mới (C)
 - [x] T006 Gỡ Luyện nghe JLPT cũ: bỏ nạp và `git rm` `data/listening-n5.js`, `js/ui/listen-scenes.js`, `js/views/listen.js`; sửa mọi chỗ còn gọi tới; giữ nguyên dữ liệu cũ trong kho
-- [ ] T007 Nạp `data/dialogs-ja-n5.js`; viết `js/views/listen-ja.js`: danh sách bài 1–25, đầu bài, Bước 1 Nghe hiểu, giọng `ja-JP` đọc bản kana, nút đọc chậm
-- [ ] T008 Bước 2 Nghe và đọc (furigana, nghĩa, bấm câu để nghe, tô dòng đang đọc, Ẩn furigana / Ẩn nghĩa) và Bước 3 Nghe điền từ (4 lựa chọn, tổng kết); lưu `jad:`, ✓ trong danh sách; test SC-005
-- [ ] T009 `grammar.js`: thẻ Nghe ja gọi `listenJa`; `learn.js`: ô "Nghe · hội thoại của bài" theo `JA_DIALOGS`, lưu `jaListenLesson`; CSS `lja-*` nếu cần
+- [x] T007 Nạp `data/dialogs-ja-n5.js`; viết `js/views/listen-ja.js`: danh sách bài 1–25, đầu bài, Bước 1 Nghe hiểu, giọng `ja-JP` đọc bản kana, nút đọc chậm
+- [x] T008 Bước 2 Nghe và đọc (furigana, nghĩa, bấm câu để nghe, tô dòng đang đọc, Ẩn furigana / Ẩn nghĩa) và Bước 3 Nghe điền từ (4 lựa chọn, tổng kết); lưu `jad:`, ✓ trong danh sách; test SC-005
+- [x] T009 `grammar.js`: thẻ Nghe ja gọi `listenJa`; `learn.js`: ô "Nghe · hội thoại của bài" theo `JA_DIALOGS`, lưu `jaListenLesson`; CSS `lja-*` nếu cần
 
 ## Hoàn thiện
 - [ ] T010 `node tests/core.test.js` qua hết; mở `file://` ở ja (SC-006) và zh (SC-007, so với ảnh T000); gửi ảnh cho chủ dự án

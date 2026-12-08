@@ -106,7 +106,7 @@
       return `<span class="lz-wchip ${learned ? 'is-learned' : ''}" title="${esc(`${w.reading} — ${w.meaning}`)}">${esc(w.kanji || w.reading)}</span>`;
     }).join('');
 
-    const showListenPart = isZh ? Boolean(window.ZH_DIALOGS && window.ZH_DIALOGS[lesson]) : (lesson <= 24);
+    const showListenPart = isZh ? Boolean(window.ZH_DIALOGS && window.ZH_DIALOGS[lesson]) : Boolean(window.JA_DIALOGS && window.JA_DIALOGS[lesson]);
     const partsHtml = `
       <div class="lz-parts mt-4">
         <div class="lz-part">
@@ -117,9 +117,9 @@
           <div class="font-semibold text-sm">Ngữ pháp${isZh ? ` bài ${num}` : ''}</div>
           <div class="text-xs opacity-65">${gramList.length} mẫu câu</div>
         </button>` : ''}
-        ${showListenPart ? `<button type="button" class="lz-part is-link" data-open-listen="${isZh ? lesson : 'ja'}">
+        ${showListenPart ? `<button type="button" class="lz-part is-link" data-open-listen="${lesson}">
           <div class="font-semibold text-sm">Nghe</div>
-          <div class="text-xs opacity-65">${isZh ? 'hội thoại của bài' : 'JLPT N5'}</div>
+          <div class="text-xs opacity-65">hội thoại của bài</div>
         </button>` : ''}
       </div>`;
 
@@ -650,7 +650,9 @@
       }
       const listenBtn = e.target.closest('[data-open-listen]');
       if (listenBtn) {
-        if (isZh) progress.updateConfig({ zhListenLesson: Number(listenBtn.dataset.openListen) });
+        const lid = Number(listenBtn.dataset.openListen);
+        if (isZh) progress.updateConfig({ zhListenLesson: lid });
+        else if (lid) progress.updateConfig({ jaListenLesson: lid });
         Minna.router.go('grammar', 'listen');
         return;
       }
