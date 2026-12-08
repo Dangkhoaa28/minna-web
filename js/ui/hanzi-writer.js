@@ -36,12 +36,22 @@
     });
   }
 
-  function startQuiz(writer, ch, onDone) {
+  function startQuiz(writer, ch, onDone, onStroke) {
     if (!writer) return;
     const wrongStrokes = new Set();
     const total = (window.HANZI_WRITER_DATA[ch] && window.HANZI_WRITER_DATA[ch].strokes.length) || 0;
     writer.quiz({
       showHintAfterMisses: 3,
+      onCorrectStroke: (strokeData) => {
+        if (onStroke) {
+          onStroke({
+            strokeNum: (strokeData && typeof strokeData.strokeNum === 'number') ? strokeData.strokeNum + 1 : 1,
+            total: (strokeData && strokeData.strokesRemaining !== undefined && typeof strokeData.strokeNum === 'number')
+              ? strokeData.strokeNum + 1 + strokeData.strokesRemaining
+              : total,
+          });
+        }
+      },
       onMistake: (strokeData) => {
         if (strokeData && typeof strokeData.strokeNum === 'number') {
           wrongStrokes.add(strokeData.strokeNum);

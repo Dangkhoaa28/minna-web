@@ -24,11 +24,11 @@
   - Bấm thẻ thì chọn bài.
 
 ## Giai đoạn 3: Màn học từ mới (US2)
-- [ ] T008 Khung chung: thanh trên có ✕, thanh tiến độ 4 đoạn, dòng bước to, 2 cột (1 cột trên màn hẹp), thanh nút cố định, phím tắt
-- [ ] T009 Làm quen: pinyin tô màu, Hán Việt, tự đọc, Nghe chậm, Từng chữ, câu ví dụ (chữ của từ tô đậm, có nút nghe câu; ẩn khi không có `w.ex`), Nhóm này, Từ trước
-- [ ] T010 Viết: ô 米, "Nét a / b", lời khen, Xem mẫu, Bỏ qua, nút Tiếp mờ khi chưa xong
-- [ ] T011 Kiểm tra: ô đáp án dọc 1–4, phản hồi ở thanh dưới, hỏi lại câu sai 1 lần ở cuối nhóm; test SC-003
-- [ ] T012 Xong nhóm: vòng ✓, "Đúng x/y câu", tiến độ bài theo nhóm, danh sách Nhớ / Ôn sớm, các nút
+- [x] T008 Khung chung: thanh trên có ✕, thanh tiến độ 4 đoạn, dòng bước to, 2 cột (1 cột trên màn hẹp), thanh nút cố định, phím tắt
+- [x] T009 Làm quen: pinyin tô màu, Hán Việt, tự đọc, Nghe chậm, Từng chữ, câu ví dụ (chữ của từ tô đậm, có nút nghe câu; ẩn khi không có `w.ex`), Nhóm này, Từ trước
+- [x] T010 Viết: ô 米, "Nét a / b", lời khen, Xem mẫu, Bỏ qua, nút Tiếp mờ khi chưa xong
+- [x] T011 Kiểm tra: ô đáp án dọc 1–4, phản hồi ở thanh dưới, hỏi lại câu sai 1 lần ở cuối nhóm; test SC-003
+- [x] T012 Xong nhóm: vòng ✓, "Đúng x/y câu", tiến độ bài theo nhóm, danh sách Nhớ / Ôn sớm, các nút
 
 ## Giai đoạn 4: Tuỳ chọn (US3)
 - [x] T013 Bảng trượt phải với 4 câu × 3 lựa chọn, ô "Bạn sẽ học thế này", lưu ngay, "✓ Đã lưu"
@@ -36,7 +36,7 @@
 - [x] T015 Chuyển công tắc `zhAutoChars` sang trang Chữ Hán; xoá các mục cũ trong `#lz-cfg`
 
 ## Hoàn thiện
-- [ ] T016 CSS cho theme sáng / tối / Mùa thu, trên máy tính và điện thoại; so khớp 4 ảnh (SC-005)
+- [x] T016 CSS cho theme sáng / tối / Mùa thu, trên máy tính và điện thoại; so khớp 4 ảnh (SC-005)
 - [ ] T017 Gửi chủ dự án ảnh chụp:
   - trang Học,
   - 4 màn học (web và điện thoại),

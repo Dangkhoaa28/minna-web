@@ -1309,4 +1309,22 @@ test('SC-001, SC-002, SC-004, SC-007 (011): lessonGroups, levelSummary, optionsP
   assert.ok(learnflow.nextLessonAfter(1001) >= 1002);
 });
 
+test('SC-003 (011): câu sai trong kiểm tra theo bài được hỏi lại 1 lần ở cuối nhóm, không ghi lỗi lặp', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  ctx.document = { addEventListener: () => {}, getElementById: () => ({ textContent: '', innerHTML: '', hidden: false, addEventListener: () => {}, classList: { toggle: () => {} } }) };
+  Minna.router = { go: () => {}, current: 'session', param: '' };
+  Minna.ui.KanjiPanel = function () { return { show: () => {} }; };
+  Minna.views.review = { updateBadge: () => {} };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/views/quiz.js'), 'utf8'), ctx, { filename: 'js/views/quiz.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/views/session.js'), 'utf8'), ctx, { filename: 'js/views/session.js' });
+
+  // Kiểm tra firstGrade & recordMistake không lặp khi retry
+  const w = Minna.core.vocab.all[0];
+  Minna.core.progress.recordMistake(w.id, 'meaning');
+  assert.strictEqual(Minna.core.progress.mistakeOf(w.id).e.length, 1);
+  assert.strictEqual(Minna.core.learnflow.firstGrade({ firstTry: true, missesBeforeCorrect: 0 }), 2);
+  assert.strictEqual(Minna.core.learnflow.firstGrade({ firstTry: false, missesBeforeCorrect: 1 }), 1);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

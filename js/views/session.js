@@ -135,15 +135,43 @@
     return !!session || restore();
   }
 
-  function renderGuidedSteps(g) {
-    const hasWrite = progress.config.zhWriteStep !== false && g.chars.length > 0;
-    const steps = [
+  const { tonedPinyinHtml } = Minna.ui.components;
+  let thisGuidedWriter = null;
+
+  function renderGuidedFrame(g, { left, right, foot, countText }) {
+    const hasWrite = progress.config.zhWriteStep !== false && ((g.chars && g.chars.length > 0) || g.step === 'intro');
+    const stepOrder = hasWrite ? ['intro', 'write', 'quiz', 'done'] : ['intro', 'quiz', 'done'];
+    const curIdx = Math.max(0, stepOrder.indexOf(g.step));
+    const segsHtml = stepOrder.map((_, i) => `<i class="${i < curIdx ? 'is-done' : i === curIdx ? 'is-cur' : ''}"></i>`).join('');
+    const pills = [
       { key: 'intro', label: 'Làm quen' },
       ...(hasWrite ? [{ key: 'write', label: 'Viết' }] : []),
       { key: 'quiz', label: 'Kiểm tra' },
     ];
-    const curIdx = steps.findIndex((s) => s.key === g.step);
-    return `<ul class="steps steps-horizontal w-full mb-4 text-xs">${steps.map((s, i) => `<li class="step ${i <= curIdx ? 'step-primary' : ''}">${s.label}</li>`).join('')}</ul>`;
+    const pillsHtml = pills.map((p) => {
+      const idx = stepOrder.indexOf(p.key);
+      const cls = idx < curIdx ? 'is-done' : idx === curIdx ? 'is-cur' : '';
+      return `<span class="gs-pill ${cls}">${esc(p.label)}${idx < curIdx ? ' ✓' : ''}</span>`;
+    }).join('');
+
+    byId('s-title').textContent = vocab.title(g.lesson);
+    byId('s-count').textContent = countText || `Nhóm ${g.chunkNum}/${g.totalChunks}`;
+    byId('s-stage').innerHTML = `
+      <div class="gs-wrap">
+        <div class="gs-bar">${segsHtml}</div>
+        <div class="gs-steps">
+          <div class="flex flex-wrap gap-1.5">${pillsHtml}</div>
+          <span class="text-xs font-semibold opacity-70">Nhóm ${g.chunkNum}/${g.totalChunks}</span>
+        </div>
+        <div class="gs-cols">
+          <div class="min-w-0">${left}</div>
+          <div class="min-w-0">${right}</div>
+        </div>
+        <div class="gs-foot">${foot}</div>
+      </div>`;
+    byId('s-btns').innerHTML = '';
+    kanjiPanel.show(null);
+    byId('s-kp').hidden = true;
   }
 
   function enterGuidedWriteOrQuiz(g) {
@@ -169,7 +197,7 @@
 
   function startGuidedQuiz(g) {
     const qv = Minna.views.quiz;
-    const mode = progress.config.zhQuizMode || 'mix';
+    const mode = progress.config.zhQuizMode || 'choice';
     g.quizQueue = g.chunk.map((w, i) => {
       let qType = 'choice';
       if (mode === 'mix') qType = ['choice', 'reverse', 'type'][i % 3];
@@ -218,81 +246,223 @@
     } else if (guidedState) {
       guidedState.save(g);
     }
-    byId('s-title').textContent = hasMore ? `Xong nhóm ${g.chunkNum}` : 'Hoàn thành!';
-    byId('s-count').textContent = '';
     const lv = Math.floor(g.lesson / 1000);
     const num = g.lesson % 1000;
     const { grammar } = Minna.core;
     const hasGrammar = Boolean(grammar && grammar.byGroup && grammar.byGroup[`hsk${lv}-${num}`]);
-    byId('s-stage').innerHTML = emptyState(`
-      <div class="text-4xl mb-2">🎉</div>
-      <h2 class="card-title text-2xl">${hasMore ? `Xong nhóm ${g.chunkNum}/${g.totalChunks}!` : 'Đã hoàn thành!'}</h2>
-      <p class="opacity-80">Đã học <b>${g.totalWords}</b> từ mới${g.totalNewChars > 0 ? ` · thêm <b>${g.totalNewChars}</b> chữ Hán vào hàng ôn` : ''} · ${g.totalWrong} lượt trả lời sai.</p>
-      <div class="flex flex-wrap justify-center gap-2 mt-3">
-        ${hasMore ? `<button class="btn btn-primary" data-gfin="next-chunk">Học tiếp nhóm sau (${g.nextChunk.length} từ)</button>` : ''}
-        <button class="btn ${hasMore ? 'btn-outline' : 'btn-primary'}" data-gfin="learn">Về trang Học</button>
-        ${hasGrammar ? `<button class="btn btn-outline" data-gfin="grammar" data-lesson="${g.lesson}">Ngữ pháp bài này</button>` : ''}
-        <button class="btn btn-outline" data-gfin="cards" data-lesson="${g.lesson}">Lật thẻ bài này</button>
-      </div>`);
-    byId('s-btns').innerHTML = '';
-    kanjiPanel.show(null);
-    byId('s-kp').hidden = true;
+    const firstTryOk = g.chunk.filter((w) => !g.misses[w.id]).length;
+    const lg = learnflow.lessonGroups ? learnflow.lessonGroups(g.lesson) : { total: g.totalChunks, done: g.chunkNum };
+    const nextL = !hasMore && learnflow.nextLessonAfter ? learnflow.nextLessonAfter(g.lesson) : null;
+    const checkSvg = '<svg class="w-8 h-8 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    const left = `
+      <div class="card bg-base-100 shadow-md">
+        <div class="card-body items-center text-center py-6">
+          <div class="w-14 h-14 rounded-full bg-success/15 flex items-center justify-center mb-1">${checkSvg}</div>
+          <h2 class="text-2xl font-bold">${hasMore ? `Xong nhóm ${g.chunkNum}!` : `Xong ${esc(vocab.label(g.lesson))}!`}</h2>
+          <p class="text-sm opacity-80">Đúng <b>${firstTryOk}/${g.chunk.length}</b> câu ngay lần đầu${g.totalNewChars > 0 ? ` · thêm <b>${g.totalNewChars}</b> chữ Hán vào lịch ôn` : ''}</p>
+          <div class="w-full rounded-box bg-base-200 p-3 mt-2 text-left">
+            <div class="text-xs font-semibold mb-1.5">${esc(vocab.label(g.lesson))}: xong ${lg.done}/${lg.total} nhóm</div>
+            <div class="lz-segs">${Array.from({ length: lg.total }, (_, i) => `<i class="${i < lg.done ? 'is-done' : ''}"></i>`).join('')}</div>
+          </div>
+        </div>
+      </div>`;
+
+    const right = `
+      <div class="card bg-base-100 shadow-md">
+        <div class="card-body p-4 divide-y divide-base-300">
+          ${g.chunk.map((w) => {
+            const missed = (g.misses[w.id] || 0) > 0;
+            const pyHtml = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
+            return `<div class="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
+              <span class="jp text-xl font-bold shrink-0">${esc(w.kanji || w.reading)}</span>
+              <div class="min-w-0 flex-1">
+                <span class="text-sm font-semibold mr-1.5">${pyHtml}</span>
+                <span class="text-sm opacity-80">${esc(w.meaning)}</span>
+              </div>
+              <span class="badge badge-sm ${missed ? 'badge-warning badge-soft' : 'badge-success badge-soft'} shrink-0">${missed ? 'Ôn sớm' : 'Nhớ'}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+
+    const foot = `
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline" data-gfin="learn">Nghỉ ở đây</button>
+        <button type="button" class="btn btn-outline" data-gfin="cards" data-lesson="${g.lesson}">Lật thẻ bài này</button>
+        ${hasGrammar ? `<button type="button" class="btn btn-outline" data-gfin="grammar" data-lesson="${g.lesson}">Ngữ pháp bài này</button>` : ''}
+      </div>
+      ${hasMore
+        ? `<button type="button" class="btn btn-primary" data-gfin="next-chunk">Học tiếp nhóm ${g.chunkNum + 1} →</button>`
+        : nextL
+          ? `<button type="button" class="btn btn-primary" data-gfin="next-lesson" data-lesson="${nextL}">Học ${esc(vocab.label(nextL))} →</button>`
+          : ''}`;
+
+    const prevStep = g.step;
+    g.step = 'done';
+    renderGuidedFrame(g, { left, right, foot, countText: hasMore ? `Xong nhóm ${g.chunkNum}` : 'Hoàn thành!' });
+    g.step = prevStep;
     setSay(null);
   }
 
   function renderGuided() {
     const g = session.guided;
-    byId('s-title').textContent = vocab.title(g.lesson);
-    byId('s-count').textContent = `Nhóm ${g.chunkNum}/${g.totalChunks}`;
-    const stepsHtml = renderGuidedSteps(g);
+    const hanziMap = window.HANZI_ZH || {};
 
     if (g.step === 'intro') {
       const w = g.chunk[g.idx];
-      const wordHtml = Minna.ui.components.clickableHanzi ? Minna.ui.components.clickableHanzi(w) : esc(w.kanji || w.reading);
-      byId('s-stage').innerHTML = `<div class="guided-stage">${stepsHtml}
-        <div class="card bg-base-100 shadow-md guided-card">
-          <div class="card-body text-center">
-            <span class="badge badge-ghost">Làm quen · ${g.idx + 1}/${g.chunk.length}</span>
-            <div class="jp guided-word">${wordHtml}</div>
-            <div class="guided-pinyin">${esc(w.reading)}</div>
-            <div class="guided-meaning">${esc(w.meaning)}</div>
-            <button type="button" class="btn btn-sm btn-outline mt-1" data-g="say">🔊 Nghe</button>
+      const chars = [...(w.kanji || '')].filter((c) => hanziMap[c]);
+      const hvAll = chars.length && chars.every((c) => hanziMap[c] && hanziMap[c].hv)
+        ? chars.map((c) => hanziMap[c].hv.split('/')[0].trim()).join(' ')
+        : '';
+      const pyHtml = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
+
+      const left = `
+        <div class="card bg-base-100 shadow-md">
+          <div class="card-body items-center text-center py-8">
+            <div class="jp text-6xl font-bold leading-tight">${esc(w.kanji || w.reading)}</div>
+            <div class="text-2xl font-semibold mt-1">${pyHtml}</div>
+            ${hvAll ? `<div class="text-xs font-semibold uppercase tracking-wider opacity-65 mt-1">${esc(hvAll)}</div>` : ''}
+            <div class="text-xl mt-2">${esc(w.meaning)}</div>
+            <div class="flex flex-wrap justify-center gap-2 mt-4">
+              <button type="button" class="btn btn-sm btn-primary btn-soft gap-1.5" data-g="say">🔊 Nghe <kbd class="kbd kbd-xs hidden sm:inline-flex">Space</kbd></button>
+              <button type="button" class="btn btn-sm btn-outline" data-g="say-slow">Nghe chậm</button>
+            </div>
           </div>
-        </div></div>`;
-      byId('s-btns').innerHTML = `<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-intro">${g.idx + 1 < g.chunk.length ? 'Tiếp →' : 'Sang bước tiếp →'}</button>`;
-      kanjiPanel.show(w);
-      byId('s-kp').hidden = false;
+        </div>`;
+
+      const charsHtml = chars.length ? `
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Từng chữ (bấm để xem chi tiết)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${chars.map((c) => {
+              const d = hanziMap[c];
+              return `<button type="button" class="flex items-center gap-2.5 p-2.5 rounded-box bg-base-100 border border-base-300 hover:border-primary text-left" data-hanzi-char="${esc(c)}">
+                <span class="jp text-2xl font-bold shrink-0">${esc(c)}</span>
+                <span class="min-w-0">
+                  <span class="block text-sm font-semibold">${tonedPinyinHtml ? tonedPinyinHtml(d.py) : esc(d.py || '')}</span>
+                  <span class="block text-xs opacity-70 truncate">${esc(d.hv || '')} · ${esc(d.vi || '')}</span>
+                </span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>` : '';
+
+      const ex = w.ex;
+      let exHtml = '';
+      if (Array.isArray(ex) && ex.length >= 3) {
+        const [sent, py, vi] = ex;
+        const cleanWord = String(w.kanji || '').replace(/[（(][^）)]*[）)]/g, '').trim();
+        const sentHtml = cleanWord && sent.includes(cleanWord)
+          ? sent.split(cleanWord).map(esc).join(`<b>${esc(cleanWord)}</b>`)
+          : esc(sent);
+        exHtml = `
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Câu ví dụ</div>
+            <div class="rounded-box bg-warning/10 border border-warning/30 p-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="jp text-base font-medium">${sentHtml}</div>
+                <button type="button" class="btn btn-xs btn-circle btn-ghost shrink-0" data-g="say-ex" aria-label="Nghe câu ví dụ">🔊</button>
+              </div>
+              <div class="text-xs mt-1">${tonedPinyinHtml ? tonedPinyinHtml(py) : esc(py)}</div>
+              <div class="text-xs opacity-80 mt-0.5">${esc(vi)}</div>
+            </div>
+          </div>`;
+      }
+
+      const groupChips = g.chunk.map((item, idx) => {
+        const cls = idx === g.idx ? 'is-cur' : idx < g.idx ? 'is-seen' : '';
+        return `<button type="button" class="lz-wchip ${cls}" data-g-jump="${idx}">${esc(item.kanji || item.reading)}</button>`;
+      }).join('');
+
+      const right = `
+        <div class="space-y-4">
+          ${charsHtml}
+          ${exHtml}
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Nhóm này</div>
+            <div class="lz-words">${groupChips}</div>
+          </div>
+        </div>`;
+
+      const foot = `
+        ${g.idx > 0 ? '<button type="button" class="btn btn-outline" data-g="prev-intro">← Từ trước</button>' : '<span></span>'}
+        <button type="button" class="btn btn-primary" data-g="next-intro">${g.idx + 1 < g.chunk.length ? 'Tiếp' : (progress.config.zhWriteStep !== false ? 'Sang bước Viết' : 'Sang bước Kiểm tra')} <kbd class="kbd kbd-xs hidden sm:inline-flex ml-1">Enter</kbd></button>`;
+
+      renderGuidedFrame(g, { left, right, foot, countText: `Từ ${g.idx + 1}/${g.chunk.length}` });
       setSay(w);
+      if (g.spokenIdx !== g.idx) {
+        g.spokenIdx = g.idx;
+        speak(w);
+      }
       return;
     }
 
     if (g.step === 'write') {
       const ch = g.chars[g.charIdx];
-      const d = (window.HANZI_ZH && window.HANZI_ZH[ch]) || {};
-      byId('s-stage').innerHTML = `<div class="guided-stage">${stepsHtml}
-        <div class="card bg-base-100 shadow-md guided-card">
-          <div class="card-body text-center">
-            <span class="badge badge-ghost">Viết chữ mới · ${g.charIdx + 1}/${g.chars.length}</span>
-            <div class="text-lg font-bold">${esc(ch)} <span class="text-primary">${esc(d.py || '')}</span> · ${esc(d.hv || '')}</div>
-            <div class="text-sm opacity-75">${esc(d.vi || '')}</div>
-            <div class="hw-quiz-box" id="g-hw-box"></div>
-            <div class="text-sm" id="g-hw-msg">Viết từng nét vào ô trên (sai 3 lần sẽ gợi ý).</div>
+      const d = hanziMap[ch] || {};
+      const totalStrokes = (window.HANZI_WRITER_DATA && window.HANZI_WRITER_DATA[ch] && window.HANZI_WRITER_DATA[ch].strokes.length) || 0;
+      const parentWord = g.chunk.find((w) => (w.kanji || '').includes(ch));
+      const left = `
+        <div class="card bg-base-100 shadow-md">
+          <div class="card-body items-center">
+            <div class="hw-mi-box"><div class="hw-quiz-box" id="g-hw-box"></div></div>
+            <div class="flex items-center justify-between w-full max-w-[260px] text-sm mt-2">
+              <span class="font-semibold" id="g-hw-stroke">Nét 0 / ${totalStrokes}</span>
+              <span class="text-success font-semibold" id="g-hw-msg"></span>
+            </div>
           </div>
-        </div></div>`;
-      byId('s-btns').innerHTML = '<button type="button" class="btn btn-ghost btn-block mt-3" data-g="skip-write">Bỏ qua bước viết →</button>';
-      kanjiPanel.show(null);
-      byId('s-kp').hidden = true;
+        </div>`;
+
+      const charChips = g.chars.map((c, idx) => `<span class="lz-wchip ${idx === g.charIdx ? 'is-cur' : idx < g.charIdx ? 'is-seen' : ''}">${esc(c)}</span>`).join('');
+      const right = `
+        <div class="space-y-3">
+          <div>
+            <div class="flex items-baseline gap-2">
+              <span class="jp text-4xl font-bold">${esc(ch)}</span>
+              <span class="text-xl font-semibold">${tonedPinyinHtml ? tonedPinyinHtml(d.py) : esc(d.py || '')}</span>
+              <span class="text-xs font-semibold uppercase opacity-65">${esc(d.hv || '')}</span>
+            </div>
+            <div class="text-sm opacity-80 mt-0.5">${esc(d.vi || '')}${parentWord ? ` · có trong <span class="jp font-semibold">${esc(parentWord.kanji)}</span>` : ''}</div>
+          </div>
+          <div class="rounded-box bg-base-200 p-3 text-sm">
+            <div class="font-bold mb-1">Cách viết</div>
+            <p class="opacity-80">Viết theo chữ mờ, từng nét theo thứ tự. Sai 3 lần app sẽ chỉ nét đúng. Dùng chuột hoặc bút cảm ứng.</p>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Chữ mới trong nhóm</div>
+            <div class="lz-words">${charChips}</div>
+          </div>
+        </div>`;
+
+      const foot = `
+        <button type="button" class="btn btn-ghost" data-g="skip-write">Bỏ qua bước viết</button>
+        <div class="flex gap-2">
+          <button type="button" class="btn btn-outline" data-g="show-write">Xem mẫu</button>
+          <button type="button" class="btn btn-primary" id="g-write-next" data-g="next-write" disabled>Tiếp</button>
+        </div>`;
+
+      renderGuidedFrame(g, { left, right, foot, countText: `Chữ ${g.charIdx + 1}/${g.chars.length}` });
       setSay(null);
       const hw = Minna.ui.hanziWriter;
-      const writer = hw && hw.create(byId('g-hw-box'), ch, 200);
-      if (writer) {
+      const runQuiz = () => {
+        const writer = hw && hw.create(byId('g-hw-box'), ch, 240);
+        if (!writer) return;
+        thisGuidedWriter = writer;
         hw.startQuiz(writer, ch, (res) => {
           if (Minna.core.progress.recordWriting) Minna.core.progress.recordWriting(ch, res.correct, res.total);
           const msg = byId('g-hw-msg');
-          if (msg) msg.innerHTML = `<span class="text-success font-semibold">Xong! Đúng ${res.correct}/${res.total} nét</span>`;
-          byId('s-btns').innerHTML = '<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-write">Tiếp →</button>';
+          if (msg) msg.textContent = `Xong! ${res.correct}/${res.total} nét`;
+          const nxt = byId('g-write-next');
+          if (nxt) nxt.disabled = false;
+        }, (st) => {
+          const stEl = byId('g-hw-stroke');
+          if (stEl) stEl.textContent = `Nét ${st.strokeNum} / ${st.total}`;
+          const msg = byId('g-hw-msg');
+          if (msg) msg.textContent = 'Đúng rồi!';
         });
-      }
+      };
+      runQuiz();
       return;
     }
 
@@ -301,43 +471,56 @@
     const q = g.quizQueue[0];
     const w = q.word;
     const ans = g.answered;
-    const promptHtml = q.qType === 'choice'
-      ? `<div class="jp guided-word">${esc(w.kanji || w.reading)}</div>${w.kanji ? `<div class="guided-pinyin">${esc(w.reading)}</div>` : ''}<span class="badge badge-ghost">Chọn nghĩa đúng</span>`
+    const qPrompt = q.qType === 'choice'
+      ? 'Từ này nghĩa là gì?'
       : q.qType === 'reverse'
-        ? `<div class="guided-meaning font-bold">${esc(w.meaning)}</div><span class="badge badge-ghost">Chọn từ tiếng Trung đúng</span>`
-        : `<div class="jp guided-word">${esc(w.kanji)}</div><div class="guided-meaning">${esc(w.meaning)}</div><span class="badge badge-ghost">Gõ pinyin</span>`;
+        ? 'Chọn chữ đúng'
+        : 'Gõ pinyin';
+    const left = `
+      <div class="card bg-base-100 shadow-md">
+        <div class="card-body items-center text-center py-8">
+          <p class="text-sm font-semibold opacity-70">${qPrompt}</p>
+          ${q.qType === 'reverse'
+            ? `<div class="text-2xl font-bold mt-2">${esc(w.meaning)}</div>`
+            : `<div class="jp text-6xl font-bold mt-2">${esc(w.kanji || w.reading)}</div>`}
+          ${q.qType !== 'type'
+            ? `<button type="button" class="btn btn-sm btn-outline mt-4" data-g="say" ${ans ? '' : 'disabled'}>🔊 Nghe</button>`
+            : ''}
+        </div>
+      </div>`;
 
-    let bodyHtml = '';
+    let right = '';
     if (q.qType === 'type') {
-      bodyHtml = `
-        <form class="mt-4 flex gap-2" data-g="type-form" autocomplete="off">
+      right = `
+        <form class="flex flex-col gap-2" data-g="type-form" autocomplete="off">
           <input class="input input-lg w-full" id="g-type-in" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Gõ pinyin, ví dụ: nihao" ${ans ? 'disabled' : ''}>
           <button class="btn btn-lg btn-primary" type="submit" ${ans ? 'disabled' : ''}>Trả lời</button>
         </form>`;
     } else {
       const rightOpt = q.qType === 'choice' ? w.meaning : q.data.answer;
-      bodyHtml = `<div class="qopts mt-4">${q.data.options.map((opt, i) => {
-        let cls = 'btn-outline';
+      right = `<div class="space-y-2">${q.data.options.map((opt, i) => {
+        let cls = '';
         if (ans) {
-          if (opt === rightOpt) cls = 'btn-success';
-          else if (opt === ans.picked) cls = 'btn-error';
+          if (opt === rightOpt) cls = ' is-ok';
+          else if (opt === ans.picked) cls = ' is-bad';
         }
-        return `<button type="button" class="btn ${cls}" data-gopt="${i}" ${ans ? 'disabled' : ''}><kbd class="kbd kbd-sm">${i + 1}</kbd><span class="${q.qType === 'reverse' ? 'jp text-lg' : ''}">${esc(opt)}</span></button>`;
-      }).join('')}</div>`;
+        return `<button type="button" class="gs-opt${cls}" data-gopt="${i}" ${ans ? 'disabled' : ''}>
+          <kbd class="kbd kbd-sm shrink-0">${i + 1}</kbd>
+          <span class="${q.qType === 'reverse' ? 'jp text-xl font-bold' : 'font-semibold'}">${esc(opt)}</span>
+        </button>`;
+      }).join('')}
+      <p class="text-xs opacity-65 pt-1">Bấm phím 1–4 để chọn. Câu sai sẽ được hỏi lại ở cuối nhóm.</p></div>`;
     }
 
-    const fbHtml = ans ? `<div class="alert ${ans.ok ? 'alert-success' : 'alert-error'} mt-3"><span>${ans.ok ? 'Chính xác!' : `Chưa đúng. Đáp án: ${esc(q.qType === 'choice' ? w.meaning : `${w.kanji} (${w.reading})`)}`}</span></div>` : '';
+    const pyAns = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
+    const foot = ans
+      ? `<div class="gs-fb ${ans.ok ? 'gs-fb-ok' : 'gs-fb-bad'}">
+          <div><b>${ans.ok ? 'Chính xác!' : 'Chưa đúng'}</b> <span class="jp font-semibold ml-1">${esc(w.kanji || '')}</span> <span class="font-semibold">${pyAns}</span> = ${esc(w.meaning)}</div>
+          <button type="button" class="btn ${ans.ok ? 'btn-success' : 'btn-error'}" data-g="next-quiz">Tiếp <kbd class="kbd kbd-xs hidden sm:inline-flex ml-1">Enter</kbd></button>
+        </div>`
+      : '<span></span><span></span>';
 
-    byId('s-stage').innerHTML = `<div class="guided-stage">${stepsHtml}
-      <div class="card bg-base-100 shadow-md guided-card">
-        <div class="card-body text-center">${promptHtml}</div>
-      </div>
-      ${bodyHtml}
-      ${fbHtml}</div>`;
-    byId('s-btns').innerHTML = ans ? '<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-quiz">Tiếp (Enter) →</button>' : '';
-    kanjiPanel.show(null);
-    byId('s-kp').hidden = true; // ẩn ô kanji để không còn nội dung học cũ dưới câu hỏi
-    // Chỉ cho nghe từ đang hỏi sau khi đã trả lời, để loa không đọc từ khác hay lộ đáp án.
+    renderGuidedFrame(g, { left, right, foot, countText: `Câu ${g.chunk.length - g.quizQueue.length + 1}/${g.chunk.length}` });
     setSay(ans ? w : null);
     if (q.qType === 'type' && !ans) {
       const inp = byId('g-type-in');
@@ -460,17 +643,23 @@
       return;
     }
     if (session.kind === 'guided') {
+      if (e.target && e.target.tagName === 'INPUT') return;
       const g = session.guided;
       if (g.step === 'intro') {
-        if (isSpeakKey(e)) { if (sayWord) speak(sayWord); }
-        else if (e.key === ' ' || e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) {
+        if (isSpeakKey(e) || e.key === ' ') { e.preventDefault(); if (sayWord) speak(sayWord); }
+        else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) {
           e.preventDefault();
           advanceGuidedIntro();
+        } else if (e.key === 'ArrowLeft' && g.idx > 0) {
+          e.preventDefault();
+          g.idx -= 1;
+          if (guidedState) guidedState.save(g);
+          renderGuided();
         }
       } else if (g.step === 'quiz') {
         const q = g.quizQueue[0];
         if (!q) return;
-        if (isSpeakKey(e)) { if (sayWord) speak(sayWord); }
+        if (isSpeakKey(e) || (e.key === ' ' && g.answered)) { e.preventDefault(); if (sayWord) speak(sayWord); }
         else if (g.answered && e.key === 'Enter') { e.preventDefault(); advanceGuidedQuiz(); }
         else if (!g.answered && q.qType !== 'type' && ['1', '2', '3', '4'].includes(e.key)) {
           answerGuidedQuiz(q.data.options[Number(e.key) - 1]);
@@ -510,17 +699,19 @@
         ? picked === q.data.answer
         : Minna.views.quiz.checkTypeAnswer(w, picked);
     if (!ok) {
-      g.misses[w.id] = (g.misses[w.id] || 0) + 1;
-      g.totalWrong += 1;
-      const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-      if (isZh && g.misses[w.id] === 1 && progress.recordMistake) {
-        const kind = q.qType === 'choice'
-          ? 'meaning'
-          : q.qType === 'reverse'
-            ? 'char'
-            : (Minna.core.pinyin && Minna.core.pinyin.typeMistakeKind ? Minna.core.pinyin.typeMistakeKind(w, picked) : 'read');
-        const extra = q.qType === 'reverse' ? picked : '';
-        progress.recordMistake(w.id, kind, extra);
+      if (!q.retry) {
+        g.misses[w.id] = (g.misses[w.id] || 0) + 1;
+        g.totalWrong += 1;
+        const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+        if (isZh && g.misses[w.id] === 1 && progress.recordMistake) {
+          const kind = q.qType === 'choice'
+            ? 'meaning'
+            : q.qType === 'reverse'
+              ? 'char'
+              : (Minna.core.pinyin && Minna.core.pinyin.typeMistakeKind ? Minna.core.pinyin.typeMistakeKind(w, picked) : 'read');
+          const extra = q.qType === 'reverse' ? picked : '';
+          progress.recordMistake(w.id, kind, extra);
+        }
       }
     }
     g.answered = { ok, picked };
@@ -532,7 +723,7 @@
     const g = session.guided;
     if (!g.answered) return;
     const q = g.quizQueue.shift();
-    if (!g.answered.ok) g.quizQueue.push(q);
+    if (!g.answered.ok && !q.retry) g.quizQueue.push({ ...q, retry: true });
     g.answered = null;
     if (guidedState) guidedState.save(g);
     renderGuided();
@@ -625,6 +816,13 @@
           renderGuided();
           return;
         }
+        if (dest === 'next-lesson') {
+          const nextL = Number(gfin.dataset.lesson) || learnflow.currentLesson();
+          session = null;
+          if (guidedState) guidedState.clear();
+          startGuided({ lesson: nextL, ignoreQuota: false });
+          return;
+        }
         session = null;
         if (guidedState) guidedState.clear();
         const lessonParam = gfin.dataset.lesson || '';
@@ -642,7 +840,37 @@
       }
       if (session && session.kind === 'guided') {
         const g = session.guided;
-        if (e.target.closest('[data-g="say"]')) speak(g.chunk[g.idx]);
+        const jumpBtn = e.target.closest('[data-g-jump]');
+        if (jumpBtn) {
+          g.idx = Number(jumpBtn.dataset.gJump);
+          if (guidedState) guidedState.save(g);
+          renderGuided();
+          return;
+        }
+        const gBtn = e.target.closest('[data-g]');
+        if (gBtn) {
+          const act = gBtn.dataset.g;
+          if (act === 'say') { if (sayWord) speak(sayWord); }
+          else if (act === 'say-slow') { if (sayWord) speak(sayWord, { slow: true }); }
+          else if (act === 'say-ex') {
+            const w = g.chunk[g.idx];
+            if (w && w.ex && w.ex[0]) speak({ kanji: w.ex[0], reading: w.ex[0] });
+          } else if (act === 'prev-intro' && g.idx > 0) {
+            g.idx -= 1;
+            if (guidedState) guidedState.save(g);
+            renderGuided();
+          } else if (act === 'next-intro') advanceGuidedIntro();
+          else if (act === 'show-write' && thisGuidedWriter) {
+            thisGuidedWriter.animateCharacter({ onComplete: () => { renderGuided(); } });
+          } else if (act === 'skip-write' || act === 'next-write') {
+            if (act === 'next-write' && g.charIdx + 1 < g.chars.length) {
+              g.charIdx += 1;
+              if (guidedState) guidedState.save(g);
+              renderGuided();
+            } else startGuidedQuiz(g);
+          } else if (act === 'next-quiz') advanceGuidedQuiz();
+          return;
+        }
         const optBtn = e.target.closest('[data-gopt]');
         if (optBtn) answerGuidedQuiz(g.quizQueue[0].data.options[Number(optBtn.dataset.gopt)]);
         return;
