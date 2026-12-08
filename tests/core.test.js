@@ -1429,4 +1429,25 @@ test('SC-001 & SC-002 (014): KANA_JA và kana.makeQuiz', () => {
   }
 });
 
+test('SC-003 & SC-008 (014): learnflow.currentLesson, nextChunk và optionsPreview cho ja', () => {
+  const sJa = loadApp({
+    'mnn-lang': JSON.stringify('ja'),
+    'mnn-app': JSON.stringify({ v: 7, config: { learnLessons: [2, 3], jaCurrent: 3 } }),
+  });
+  assert.strictEqual(sJa.Minna.core.learnflow.currentLesson(), 3);
+  const chunk = sJa.Minna.core.learnflow.nextChunk(5);
+  assert.strictEqual(chunk.length, 5);
+  assert.strictEqual(chunk[0].lesson, 3);
+  const prev = sJa.Minna.core.learnflow.optionsPreview({ newPerDay: 10, zhChunk: 5, zhQuizMode: 'choice', zhWriteStep: true });
+  assert.ok(prev.finishText.includes('Minna'));
+  assert.ok(prev.sample.word && prev.sample.word.lesson === 3);
+
+  // zh vẫn dùng zhCurrent / zhLessons
+  const sZh = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, config: { zhLessons: [1002], zhCurrent: 1002 } }),
+  });
+  assert.strictEqual(sZh.Minna.core.learnflow.currentLesson(), 1002);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

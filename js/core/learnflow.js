@@ -5,9 +5,11 @@
 (function (Minna) {
   'use strict';
 
-  const { vocab, progress, srs } = Minna.core;
+  const { vocab, progress, srs, lang } = Minna.core;
   const { Status } = progress;
   const { Grade } = srs;
+  const isJa = Boolean(lang && lang.getCode() === 'ja');
+  const K = isJa ? { cur: 'jaCurrent', lessons: 'learnLessons' } : { cur: 'zhCurrent', lessons: 'zhLessons' };
 
   const DAY_PACE = { 5: 0.5, 10: 1, 20: 2 };
   const CHUNKS = [3, 5, 8];
@@ -28,11 +30,11 @@
 
   const isPending = (lesson) => Boolean(vocab.lessonLabel && vocab.lessonLabel(lesson).pending);
 
-  /** Bài đang học: lấy zhCurrent nếu hợp lệ, hoặc bài đầu tiên chưa xong trong zhLessons. */
+  /** Bài đang học: lấy khoá hiện tại nếu hợp lệ, hoặc bài đầu tiên chưa xong trong danh sách bài. */
   function currentLesson() {
     const cfg = progress.config;
-    if (cfg.zhCurrent && vocab.byLesson[cfg.zhCurrent] && !isPending(cfg.zhCurrent)) return cfg.zhCurrent;
-    const pool = (Array.isArray(cfg.zhLessons) && cfg.zhLessons.length ? cfg.zhLessons : vocab.lessons)
+    if (cfg[K.cur] && vocab.byLesson[cfg[K.cur]] && !isPending(cfg[K.cur])) return cfg[K.cur];
+    const pool = (Array.isArray(cfg[K.lessons]) && cfg[K.lessons].length ? cfg[K.lessons] : vocab.lessons)
       .filter((l) => vocab.byLesson[l] && !isPending(l))
       .sort((a, b) => a - b);
     const unfinished = pool.find((l) => lessonProgress(l).remaining > 0);
@@ -47,9 +49,9 @@
     const idx = all.indexOf(cur);
     const next = all.slice(idx + 1).find((l) => lessonProgress(l).remaining > 0) || all[idx + 1] || cur;
     if (next !== cur) {
-      const list = new Set(progress.config.zhLessons || []);
+      const list = new Set(progress.config[K.lessons] || []);
       list.add(next);
-      progress.updateConfig({ zhCurrent: next, zhLessons: [...list].sort((a, b) => a - b) });
+      progress.updateConfig({ [K.cur]: next, [K.lessons]: [...list].sort((a, b) => a - b) });
     }
     return next;
   }
@@ -87,7 +89,7 @@
 
   /** Tạo thẻ ôn k: cho các chữ mới trong từ đã học khi zhAutoChars bật; trả về danh sách chữ vừa thêm. */
   function addCharCards(word) {
-    if (!progress.config.zhAutoChars) return [];
+    if (isJa || !progress.config.zhAutoChars) return [];
     if (!word || progress.statusOf(word.id) === Status.NEW) return [];
     const added = [];
     for (const ch of newCharsOf(word)) {
@@ -102,7 +104,7 @@
 
   /** Bổ sung thẻ ôn chữ Hán cho các từ đã học trước đó (khi người dùng bật zhAutoChars). */
   function backfillLearnedChars() {
-    if (!progress.config.zhAutoChars) return [];
+    if (isJa || !progress.config.zhAutoChars) return [];
     const added = [];
     for (const w of vocab.all) {
       if (progress.statusOf(w.id) !== Status.NEW) {
