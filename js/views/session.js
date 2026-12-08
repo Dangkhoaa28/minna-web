@@ -74,6 +74,12 @@
 
   function start(kind, ids = [], opts = {}) {
     if (kind === 'guided') return startGuided(ids && typeof ids === 'object' ? ids : {});
+    if (kind === 'hardcheck' && Minna.views.hardcheck) {
+      if (!Minna.views.hardcheck.start(ids)) return;
+      session = { kind: 'hardcheck', from: 'today' };
+      Minna.router.go('session');
+      return;
+    }
     const queue = buildQueue(kind, ids);
     if (!queue.length) return;
     const newIds = new Set(queue.filter((id) => !progress.cardOf(id)));
@@ -340,6 +346,7 @@
   }
 
   function render() {
+    if (session && session.kind === 'hardcheck' && Minna.views.hardcheck) return Minna.views.hardcheck.render();
     if (session && session.kind === 'guided') return renderGuided();
     const word = currentWord();
     if (!word) return finish();
@@ -448,6 +455,10 @@
 
   function onKey(e, onButton) {
     if (!session) return;
+    if (session.kind === 'hardcheck' && Minna.views.hardcheck) {
+      Minna.views.hardcheck.onKey(e);
+      return;
+    }
     if (session.kind === 'guided') {
       const g = session.guided;
       if (g.step === 'intro') {
@@ -530,6 +541,7 @@
   function exitSession() {
     const back = origin();
     lastFrom = back;
+    if (session && session.kind === 'hardcheck' && Minna.views.hardcheck) Minna.views.hardcheck.clear();
     session = null;
     if (guidedState) guidedState.clear();
     Minna.router.go(back);
@@ -565,6 +577,13 @@
     byId('s-btns').addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
+      if (session && session.kind === 'hardcheck' && Minna.views.hardcheck) {
+        if (e.target.closest('[data-hc-say]')) Minna.views.hardcheck.onKey({ key: 'a' });
+        const hcOpt = e.target.closest('[data-hc-opt]');
+        if (hcOpt) Minna.views.hardcheck.answer(Number(hcOpt.dataset.hcOpt));
+        else if (e.target.closest('[data-hc-next]')) Minna.views.hardcheck.next();
+        return;
+      }
       if (session && session.kind === 'guided') {
         const gAct = btn.dataset.g;
         if (gAct === 'next-intro') advanceGuidedIntro();
@@ -612,6 +631,13 @@
         if (dest === 'grammar') Minna.router.go('grammar', lessonParam);
         else if (dest === 'cards') Minna.router.go('learn', lessonParam ? `cards/${lessonParam}` : 'cards');
         else Minna.router.go('learn');
+        return;
+      }
+      if (session && session.kind === 'hardcheck' && Minna.views.hardcheck) {
+        if (e.target.closest('[data-hc-say]')) Minna.views.hardcheck.onKey({ key: 'a' });
+        const hcOpt = e.target.closest('[data-hc-opt]');
+        if (hcOpt) Minna.views.hardcheck.answer(Number(hcOpt.dataset.hcOpt));
+        else if (e.target.closest('[data-hc-next]')) Minna.views.hardcheck.next();
         return;
       }
       if (session && session.kind === 'guided') {

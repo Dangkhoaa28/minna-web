@@ -7,7 +7,7 @@
 
   const { byId, todayKey, addDays, shortDate, escapeHtml: esc } = Minna.core.utils;
   const { progress, vocab, srs } = Minna.core;
-  const { barChart, speak } = Minna.ui.components;
+  const { barChart, speak, tonedPinyinHtml } = Minna.ui.components;
 
   const FORECAST_DAYS = 7;
   const PRACTICE_SIZE = 20;
@@ -24,6 +24,12 @@
   let kanjiPanel = null;
   let kanjiShown = null;
   let roadPace = null;
+  let hardExpanded = false;
+  let hardResult = null;
+
+  function setHardResult(res) {
+    hardResult = res;
+  }
 
   /** Số thứ tự của ngày (để chọn "ngữ pháp / kanji của ngày" cố định trong cả ngày). */
   const dayNumber = () => Math.floor(Minna.core.utils.dayStart(todayKey()) / 86400000);
@@ -223,7 +229,89 @@
 
   /* ---------- 3. Từ hay quên nhất ---------- */
 
+  function hardChipHtml(item) {
+    const map = {
+      char: `Nhầm với ${esc(item.x || '?')}`,
+      tone: 'Sai thanh',
+      read: 'Quên cách đọc',
+      meaning: 'Quên nghĩa',
+      forgot: 'Quên khi ôn',
+    };
+    const label = map[item.kind] || 'Hay sai';
+    return `<span class="hard-chip hard-chip-${esc(item.kind || 'forgot')}">${label}</span>`;
+  }
+
+  function renderHardZh() {
+    const head = byId('t-hard-zh-head');
+    const box = byId('t-hard');
+    if (!box) return;
+    const list = progress.hardList ? progress.hardList() : [];
+    const today = todayKey();
+    if (hardResult && hardResult.day !== today) hardResult = null;
+
+    if (head) {
+      head.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="card-title">Từ khó</h2>
+          ${list.length ? `<span class="badge badge-warning badge-soft font-bold">${list.length}</span>` : ''}
+        </div>
+        <p class="text-xs opacity-70 mt-0.5 mb-3">Sai nhiều trong 30 ngày qua · đúng 3 lần liền (●●●) là ra khỏi danh sách</p>`;
+    }
+
+    const resHtml = hardResult ? `
+      <div class="hard-result mb-3">
+        <div class="font-bold">Kết quả: đúng ${hardResult.right} / ${hardResult.total}</div>
+        ${hardResult.fixed && hardResult.fixed.length
+          ? `<div class="text-xs mt-0.5">${hardResult.fixed.length} từ được khắc phục: <b>${hardResult.fixed.map((id) => esc(vocab.byId[id]?.kanji || vocab.byId[id]?.reading || id)).join(', ')}</b> → đã ra khỏi danh sách</div>`
+          : ''}
+      </div>` : '';
+
+    if (!list.length) {
+      box.innerHTML = `${resHtml}<div class="rounded-box bg-base-200 p-4 text-sm opacity-75">Chưa có từ nào khó. Từ nào bạn sai 2 lần trở lên sẽ hiện ở đây để luyện riêng.</div>`;
+      return;
+    }
+
+    const maxShow = progress.HARD_SHOW || 8;
+    const limit = hardExpanded ? list.length : maxShow;
+    const shown = list.slice(0, limit);
+    const tilesHtml = shown.map((item) => {
+      const w = vocab.byId[item.id];
+      if (!w) return '';
+      const dots = [0, 1, 2].map((i) => `<i class="hard-dot${i < item.ok ? ' is-on' : ''}"></i>`).join('');
+      const pyHtml = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
+      return `<button type="button" class="hard-tile" data-hard-say="${esc(item.id)}" title="Bấm để nghe">
+        <span class="jp text-2xl font-bold shrink-0">${esc(w.kanji || w.reading)}</span>
+        <span class="min-w-0 flex-1 text-left">
+          <span class="block text-sm truncate"><span class="font-semibold">${pyHtml}</span> <span class="opacity-80">${esc(w.meaning)}</span></span>
+          <span class="block mt-1">${hardChipHtml(item)}</span>
+        </span>
+        <span class="hard-dots shrink-0" title="Đúng ${item.ok}/3 lần liên tiếp">${dots}</span>
+      </button>`;
+    }).join('');
+
+    const moreCount = Math.max(0, list.length - maxShow);
+    const moreHtml = moreCount > 0 ? `
+      <div class="hard-more mt-3">
+        <span class="text-xs opacity-80">${hardExpanded ? `Đang hiện tất cả <b>${list.length}</b> từ khó` : `Đang hiện ${maxShow} từ khó nhất · <b>+${moreCount} từ khác</b> đang chờ`}</span>
+        <button type="button" class="link link-primary text-xs font-semibold" data-hard-toggle>${hardExpanded ? 'Thu gọn' : `Xem tất cả ${list.length} từ ›`}</button>
+      </div>` : '';
+
+    const btnHtml = hardResult
+      ? `<button type="button" class="btn btn-outline btn-block mt-3" data-hard-check>↻ Kiểm tra lại (chấm chỉ tăng 1 lần mỗi ngày)</button>`
+      : `<button type="button" class="btn btn-warning btn-block mt-3" data-hard-check>▶ ${list.length > maxShow ? `Kiểm tra ${maxShow} từ khó nhất` : `Kiểm tra ${list.length} từ khó`}</button>`;
+    const footHtml = list.length > maxShow && !hardResult
+      ? `<p class="text-xs opacity-60 text-center mt-2">Mỗi lượt ${maxShow} từ. Từ nào ra khỏi danh sách thì từ đang chờ được đẩy lên.</p>`
+      : '';
+
+    box.innerHTML = `${resHtml}<div class="grid gap-2 sm:grid-cols-2">${tilesHtml}</div>${moreHtml}${btnHtml}${footHtml}`;
+  }
+
   function renderHard() {
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    if (isZh && progress.hardList) {
+      renderHardZh();
+      return;
+    }
     const ids = progress.hardestWords(8);
     byId('t-hard-go').hidden = !ids.length;
     byId('t-hard').innerHTML = ids.length
@@ -468,6 +556,23 @@
     });
     byId('t-learn').addEventListener('click', () => Minna.router.go('learn'));
     byId('t-hard-go').addEventListener('click', () => Minna.views.session.start('hard', progress.hardestWords(8)));
+    byId('t-hard').addEventListener('click', (e) => {
+      const sayBtn = e.target.closest('[data-hard-say]');
+      if (sayBtn) {
+        const w = vocab.byId[sayBtn.dataset.hardSay];
+        if (w) speak(w);
+        return;
+      }
+      if (e.target.closest('[data-hard-toggle]')) {
+        hardExpanded = !hardExpanded;
+        renderHardZh();
+        return;
+      }
+      if (e.target.closest('[data-hard-check]') && progress.hardList) {
+        const list = progress.hardList().slice(0, progress.HARD_SHOW || 8);
+        if (list.length) Minna.views.session.start('hardcheck', list);
+      }
+    });
     const weekBox = byId('t-week');
     if (weekBox) {
       weekBox.addEventListener('click', (e) => {
@@ -500,5 +605,5 @@
     setInterval(() => { if (Minna.router.current === 'today' && !document.hidden) render(); }, REFRESH_MS);
   }
 
-  Minna.views.today = { init, render };
+  Minna.views.today = { init, render, setHardResult };
 })(window.Minna);

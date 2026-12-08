@@ -28,17 +28,17 @@ Commit nhỏ tiếng Việt (feat:/style:/test:/docs:). KHÔNG push. Chỉ tiế
   - Nút 1/2/3/5 bài mỗi tuần (xem thử, giữ lựa chọn khi tự vẽ lại mỗi phút).
 
 ## Giai đoạn 5: Từ khó (US3)
-- [ ] T011 `renderHardZh()`:
+- [x] T011 `renderHardZh()`:
   - Tiêu đề "Từ khó" kèm tổng số.
   - Lưới ô gồm chữ, pinyin tô màu, nghĩa, chip lý do và 3 chấm.
   - Bấm ô để nghe.
   - Trạng thái trống.
-- [ ] T012 Tràn trên 8 từ: dòng "+N từ khác đang chờ · Xem tất cả T từ ›" / "Thu gọn"; nút "Kiểm tra N từ khó" / "Kiểm tra 8 từ khó nhất".
-- [ ] T013 Phiên `hardcheck`: 4 dạng câu, hỏi lại câu sai, chỉ tính lần đầu, không đổi lịch ôn. Test SC-006.
-- [ ] T014 Hộp kết quả sau khi kiểm tra ("đúng a / b", "k từ được khắc phục: …") và nút xám "Kiểm tra lại".
+- [x] T012 Tràn trên 8 từ: dòng "+N từ khác đang chờ · Xem tất cả T từ ›" / "Thu gọn"; nút "Kiểm tra N từ khó" / "Kiểm tra 8 từ khó nhất".
+- [x] T013 Phiên `hardcheck`: 4 dạng câu, hỏi lại câu sai, chỉ tính lần đầu, không đổi lịch ôn. Test SC-006.
+- [x] T014 Hộp kết quả sau khi kiểm tra ("đúng a / b", "k từ được khắc phục: …") và nút xám "Kiểm tra lại".
 
 ## Hoàn thiện
-- [ ] T015 CSS theme sáng/tối, máy tính/điện thoại; so khớp 3 bản vẽ (SC-007).
+- [x] T015 CSS theme sáng/tối, máy tính/điện thoại; so khớp 3 bản vẽ (SC-007).
 - [ ] T016 Gửi chủ dự án ảnh chụp 3 khối (máy tính + điện thoại, sáng + tối). **DỪNG, đợi đồng ý**
 - [ ] T017 README.md, phần trang Hôm nay (tiếng Trung).
 - [ ] T018 `node tests/core.test.js` qua hết; kiểm tra tiếng Nhật không đổi; mở bằng `file://` với một bản tiến độ v6 cũ để chắc không mất dữ liệu.

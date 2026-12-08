@@ -1236,4 +1236,32 @@ test('SC-004 & SC-005 (010): mistakes vào/ra danh sách, chuyển đổi v6 →
   assert.ok(!progress.hardList({ now: t0 + 2 * 86400000 }).some((x) => x.id === id2));
 });
 
+test('SC-006 (010): kiểm tra từ khó (hardcheck) không đổi lịch ôn FSRS và sinh đủ 4 biến thể thanh', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  ctx.document = { addEventListener: () => {}, getElementById: () => ({ textContent: '', innerHTML: '', hidden: false }) };
+  Minna.router = { go: () => {} };
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/views/hardcheck.js'), 'utf8'), ctx, { filename: 'js/views/hardcheck.js' });
+
+  const { progress, vocab, utils } = Minna.core;
+  const w = vocab.all[0];
+  progress.grade(w.id, 2);
+  const dueBefore = progress.cardOf(w.id).due;
+  const logBefore = progress.logOn(utils.todayKey());
+
+  progress.recordMistake(w.id, 'tone');
+  progress.recordMistake(w.id, 'tone');
+  const hc = Minna.views.hardcheck;
+  const toneOpts = hc.makeToneOptions('mǎ');
+  assert.strictEqual(new Set(toneOpts).size, 4);
+  assert.ok(toneOpts.includes('mǎ'));
+
+  hc.start(progress.hardList());
+  hc.answer(0);
+  assert.strictEqual(progress.cardOf(w.id).due, dueBefore, 'Lịch ôn không được đổi');
+  const logAfter = progress.logOn(utils.todayKey());
+  assert.strictEqual(logAfter.r, logBefore.r);
+  assert.strictEqual(logAfter.q, logBefore.q);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
