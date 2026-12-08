@@ -132,15 +132,21 @@
   <div class="grid gap-4 lg:grid-cols-2 mt-4">
     <div class="card bg-base-100 shadow-md">
       <div class="card-body">
-        <h2 class="card-title">Số từ cần ôn trong 7 ngày tới</h2>
-        <div class="bars" id="t-fc"></div>
+        <div id="t-week" data-lang-only="zh" hidden></div>
+        <div data-lang-only="ja">
+          <h2 class="card-title">Số từ cần ôn trong 7 ngày tới</h2>
+          <div class="bars" id="t-fc"></div>
+        </div>
       </div>
     </div>
     <div class="card bg-base-100 shadow-md">
       <div class="card-body">
-        <h2 class="card-title">Bao giờ học xong?</h2>
-        <p class="text-sm opacity-70" id="t-pace"></p>
-        <div class="space-y-3 mt-1" id="t-eta"></div>
+        <div id="t-road" data-lang-only="zh" hidden></div>
+        <div data-lang-only="ja">
+          <h2 class="card-title">Bao giờ học xong?</h2>
+          <p class="text-sm opacity-70" id="t-pace"></p>
+          <div class="space-y-3 mt-1" id="t-eta"></div>
+        </div>
       </div>
     </div>
   </div>
