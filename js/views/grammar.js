@@ -135,8 +135,8 @@
       return `<button type="button" class="gz-form-row" data-gz-say="${esc(f[0])}">
         <span class="gz-form-lbl">${labels[i]}</span>
         <span class="gz-form-body">
-          <span class="jp font-medium">${markKw(f[0], d.kw)}</span>
-          <small class="opacity-70 block">${esc(f[1])}</small>
+          <span class="jp text-base sm:text-lg font-medium">${markKw(f[0], d.kw)}</span>
+          <small class="text-sm opacity-75 block">${esc(f[1])}</small>
         </span>
         <span class="gz-form-play" aria-hidden="true">🔊</span>
       </button>`;
@@ -160,7 +160,7 @@
               <span class="gz-err-bad jp">✗ ${esc(wrong)}</span>
               <span class="gz-err-ok jp">✓ ${esc(right)}</span>
             </div>
-            <p class="text-xs opacity-75 mt-1">${esc(reason)}</p>
+            <p class="text-sm opacity-80 mt-1.5">${esc(reason)}</p>
           </div>`).join('')}
       </div>
     </div>`;
@@ -240,7 +240,7 @@
           ${formsHtml(item)}
           ${item.note ? `<div class="gz-box">
             <div class="gz-box-hd">GIẢI THÍCH</div>
-            <p class="text-sm leading-relaxed">${esc(item.note)}</p>
+            <p class="text-base leading-relaxed">${esc(item.note)}</p>
           </div>` : ''}
         </div>
 
@@ -255,9 +255,9 @@
                     <button type="button" class="btn btn-circle btn-xs btn-ghost min-w-8 min-h-8" data-gz-say="${esc(ex[0])}" data-slow="1" aria-label="Nghe chậm" title="Nghe chậm">🐢</button>
                   </div>
                   <button type="button" class="text-left flex-1 min-w-0 cursor-pointer" data-gz-say="${esc(ex[0])}">
-                    <div class="jp text-base font-medium">${markKw(ex[0], d && d.kw)}</div>
-                    ${ex[1] ? `<div class="text-xs text-primary/85 mt-0.5">${esc(ex[1])}</div>` : ''}
-                    ${ex[2] ? `<div class="text-xs opacity-70">${esc(ex[2])}</div>` : ''}
+                    <div class="jp text-lg font-medium">${markKw(ex[0], d && d.kw)}</div>
+                    ${ex[1] ? `<div class="text-sm text-primary/85 mt-0.5">${esc(ex[1])}</div>` : ''}
+                    ${ex[2] ? `<div class="text-sm opacity-75">${esc(ex[2])}</div>` : ''}
                   </button>
                 </div>`).join('')}
             </div>
@@ -313,8 +313,8 @@
           const kCount = knownCount(g.items);
           return `<div class="gz-lesson ${isOpen ? 'is-open' : ''}">
             <button type="button" class="gz-lesson-btn" data-gz-lesson="${esc(g.key)}" aria-expanded="${isOpen}">
-              <span class="font-semibold text-sm block jp">${esc(lessonMainLabel(g))}</span>
-              <span class="text-xs opacity-65">${g.items.length} mẫu · đã thuộc ${kCount}</span>
+              <span class="font-semibold text-base block jp">${esc(lessonMainLabel(g))}</span>
+              <span class="text-sm opacity-70">${g.items.length} mẫu · đã thuộc ${kCount}</span>
             </button>
             ${isOpen ? `<div class="gz-items">
               ${g.items.map((it) => {

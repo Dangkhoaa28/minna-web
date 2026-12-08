@@ -1175,6 +1175,11 @@ button.lz-part.is-link:hover {
 
 /* ---------- Trang Ngữ pháp tiếng Trung (spec 012) ---------- */
 
+main:has(#v-grammar.on #gz:not([hidden])),
+main:has(#v-grammar.on #g-listen-host:not([hidden])) {
+  max-width: 100%;
+}
+
 .gz-levels {
   display: flex;
   flex-wrap: wrap;
@@ -1208,7 +1213,8 @@ button.lz-part.is-link:hover {
 
 @media (min-width: 900px) {
   .gz-wrap {
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 1.25rem;
   }
 }
 
@@ -1225,11 +1231,11 @@ button.lz-part.is-link:hover {
 }
 
 .gz-side-hd {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  opacity: 0.65;
-  padding: 0.25rem 0.4rem 0.5rem;
+  opacity: 0.7;
+  padding: 0.25rem 0.4rem 0.55rem;
 }
 
 .gz-lessons {
@@ -1292,13 +1298,13 @@ button.lz-part.is-link:hover {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   text-align: left;
-  padding: 0.45rem 0.6rem;
+  padding: 0.55rem 0.7rem;
   border-radius: 0.5rem;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   cursor: pointer;
-  min-height: 40px;
+  min-height: 42px;
 }
 
 .gz-item:hover {
@@ -1325,11 +1331,11 @@ button.lz-part.is-link:hover {
 }
 
 .gz-box-hd {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  opacity: 0.65;
-  margin-bottom: 0.5rem;
+  opacity: 0.7;
+  margin-bottom: 0.55rem;
 }
 
 .gz-box {
@@ -1357,13 +1363,13 @@ button.lz-part.is-link:hover {
 }
 
 .gz-part-lbl {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 
 .gz-part small {
-  font-size: 0.72rem;
-  opacity: 0.8;
+  font-size: 0.82rem;
+  opacity: 0.85;
 }
 
 .gz-part.s {
@@ -1426,9 +1432,9 @@ button.lz-part.is-link:hover {
 }
 
 .gz-form-lbl {
-  font-size: 0.75rem;
-  opacity: 0.65;
-  width: 5.5rem;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  width: 6.2rem;
   shrink: 0;
 }
 
@@ -1471,9 +1477,9 @@ button.lz-part.is-link:hover {
 
 .gz-err-bad,
 .gz-err-ok {
-  padding: 0.4rem 0.6rem;
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.55rem;
+  font-size: 0.98rem;
 }
 
 .gz-err-bad {
@@ -1523,14 +1529,14 @@ button.lz-part.is-link:hover {
 }
 
 .gz-tile {
-  padding: 0.4rem 0.75rem;
+  padding: 0.5rem 0.85rem;
   border-radius: 0.55rem;
   border: 1px solid var(--color-base-300);
   background: var(--color-base-100);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 600;
   cursor: pointer;
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .gz-tile.is-picked {
