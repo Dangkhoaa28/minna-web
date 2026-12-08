@@ -8,8 +8,8 @@
 ## Giai đoạn 1: Nạp dữ liệu và lõi
 - [x] T001 Nạp 2 file dữ liệu mới vào `index.html` và `tests/core.test.js`; tăng `?v=`
 - [x] T002 `grammar.js`: `item.detail`, `examplesOf`, `neighbors`; test SC-001, SC-002
-- [ ] T003 `js/core/zhseg.js`: `segment`, `buildDict`, `checkOrder`, `stripPunct`; nạp vào `index.html` và test; test SC-003, SC-005
-- [ ] T004 Test dữ liệu hội thoại SC-004
+- [x] T003 `js/core/zhseg.js`: `segment`, `buildDict`, `checkOrder`, `stripPunct`; nạp vào `index.html` và test; test SC-003, SC-005
+- [x] T004 Test dữ liệu hội thoại SC-004
 
 ## Giai đoạn 2: Trang Ngữ pháp (US1)
 - [ ] T005 Khung zh: thẻ cấp có số mẫu, lưới 2 cột, ẩn các điều khiển cũ ở zh (ja không đổi)

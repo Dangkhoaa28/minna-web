@@ -17,7 +17,7 @@ function loadApp(initialStorage = {}) {
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
   for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
-    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
+    'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return { Minna: ctx.Minna, store, ctx };
@@ -1342,6 +1342,51 @@ test('SC-001 & SC-002 (012): mọi mẫu ngữ pháp zh đều có detail và >=
   const nb = g.neighbors('g:hsk1-1:1');
   assert.strictEqual(nb.prev.id, 'g:hsk1-1:0');
   assert.strictEqual(nb.next.id, 'g:hsk1-2:0');
+});
+
+test('SC-003, SC-004 & SC-005 (012): zhseg.checkOrder, segment và dữ liệu hội thoại ZH_DIALOGS', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { zhseg, grammar } = Minna.core;
+
+  // SC-003: mọi ord trong GRAMMAR_ZH_DETAIL có tiles.join('') khớp câu đúng bỏ dấu câu
+  for (const item of grammar.all) {
+    for (const ord of item.detail.ord) {
+      assert.strictEqual(zhseg.stripPunct(ord[2].join('')), zhseg.stripPunct(ord[1]), `sai ord ở ${item.id}`);
+      assert.strictEqual(zhseg.checkOrder(ord[2], ord), true, `checkOrder fail ở ${item.id}`);
+    }
+  }
+  assert.strictEqual(zhseg.checkOrder(['我', '不', '去'], ['...', '我不去。', ['我', '不', '去'], ['我没去。']]), true);
+  assert.strictEqual(zhseg.checkOrder(['我', '没', '去'], ['...', '我不去。', ['我', '不', '去'], ['我没去。']]), true);
+  assert.strictEqual(zhseg.checkOrder(['去', '我', '不'], ['...', '我不去。', ['我', '不', '去']]), false);
+
+  // SC-005: segment ưu tiên tên riêng và từ dài nhất
+  const dict = new Set(['我', '叫', '你', '是', '中国', '人', '吗']);
+  const seg1 = zhseg.segment('我叫李月。你是中国人吗？', dict, ['李月']);
+  assert.deepEqual(
+    seg1.map((x) => `${x.t}:${x.kind}`),
+    ['我:word', '叫:word', '李月:name', '。:punct', '你:word', '是:word', '中国:word', '人:word', '吗:word', '？:punct']
+  );
+  const dict2 = new Set([...dict, '中国人']);
+  const seg2 = zhseg.segment('你是中国人吗？', dict2, []);
+  assert.ok(seg2.some((x) => x.t === '中国人' && x.kind === 'word'));
+
+  // SC-004: ZH_DIALOGS đủ 1001..1015, 4-8 câu, 2 câu q (3 lựa chọn), fill đủ từng câu
+  const D = ctx.ZH_DIALOGS;
+  for (let id = 1001; id <= 1015; id++) {
+    const d = D[id];
+    assert.ok(d, `thiếu hội thoại ${id}`);
+    assert.ok(d.lines.length >= 4 && d.lines.length <= 8, `số câu ${id}`);
+    assert.strictEqual(d.q.length, 2, `số câu hỏi ${id}`);
+    for (const q of d.q) assert.strictEqual(q[1].length, 3, `số lựa chọn q ở ${id}`);
+    assert.strictEqual(d.fill.length, d.lines.length, `số fill ${id}`);
+    for (const [idx, ans, dist] of d.fill) {
+      const lineText = d.lines[idx][1];
+      const count = lineText.split(ans).length - 1;
+      assert.strictEqual(count, 1, `đáp án "${ans}" ở ${id}#${idx} phải xuất hiện đúng 1 lần`);
+      assert.strictEqual(dist.length, 3, `số nhiễu ở ${id}#${idx}`);
+      assert.ok(!dist.includes(ans), `nhiễu trùng đáp án ở ${id}#${idx}`);
+    }
+  }
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
