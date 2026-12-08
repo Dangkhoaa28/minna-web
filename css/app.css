@@ -758,6 +758,14 @@ button.week-tile:hover {
 
 .goal-dot-rev { background: var(--color-info); }
 .goal-dot-les { background: var(--color-warning); }
+.goal-rev-text { color: #1d4ed8; }
+.goal-les-text { color: #c2410c; }
+[data-theme="dark"] .goal-rev-text,
+[data-theme="night"] .goal-rev-text,
+[data-theme="dim"] .goal-rev-text { color: #60a5fa; }
+[data-theme="dark"] .goal-les-text,
+[data-theme="night"] .goal-les-text,
+[data-theme="dim"] .goal-les-text { color: #fb923c; }
 
 /* ---------- Từ khó (spec 010) ---------- */
 

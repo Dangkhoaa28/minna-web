@@ -90,14 +90,14 @@
             : 'Xong mục tiêu hôm nay!';
 
     const revText = g.review.due > 0
-      ? `<b class="text-info">${g.review.due}</b> từ cần ôn`
+      ? `<b class="goal-rev-text">${g.review.due}</b> từ cần ôn`
       : g.review.done > 0
         ? `<b>${g.review.done}</b> từ cần ôn`
         : 'Hôm nay không có từ cần ôn';
 
     const lesText = g.lesson.complete
-      ? `<b class="text-warning">Đã học ${esc(lbl.main)} hôm nay</b>`
-      : `<b class="text-warning">Học tiếp ${esc(lbl.main)}</b>`;
+      ? `<b class="goal-les-text">Đã học ${esc(lbl.main)} hôm nay</b>`
+      : `<b class="goal-les-text">Học tiếp ${esc(lbl.main)}</b>`;
 
     let btnCls = 'btn-primary';
     let btnLabel = `▶ Bắt đầu học ${esc(curLbl)}`;
