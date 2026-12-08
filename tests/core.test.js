@@ -17,7 +17,7 @@ function loadApp(initialStorage = {}) {
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
   for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
-    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
+    'js/core/vocab.js', 'js/core/grammar.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return { Minna: ctx.Minna, store, ctx };
@@ -1010,6 +1010,105 @@ test('SC-005 (008): mọi câu bài tập Bài 0 đều có file âm thanh trong
   for (const q of quiz) {
     assert.ok(resolveAudioSrc({ kanji: q.zh, reading: q.py }), `${q.zh} (${q.py}) thiếu file âm thanh`);
   }
+});
+
+test('SC-001 (009): forecast.weekLoad() tính đúng quá hạn, số phút và 4 mức rest/light/medium/heavy', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { vocab, utils } = Minna.core;
+  const today = utils.todayKey();
+  const d1 = utils.addDays(today, 1);
+  const d2 = utils.addDays(today, 2);
+  const d3 = utils.addDays(today, 3);
+  const d4 = utils.addDays(today, 4);
+  const allWords = vocab.all;
+  const cards = {};
+  let idx = 0;
+  // 6 quá hạn + 18 hôm nay = 24
+  for (let i = 0; i < 6; i++) cards[allWords[idx++].id] = { iv: 1, due: '2020-01-01', t: 10 };
+  for (let i = 0; i < 18; i++) cards[allWords[idx++].id] = { iv: 1, due: today, t: 10 };
+  // d1 = 42 (heavy), d2 = 0 (rest), d3 = 12 (light), d4 = 20 (medium)
+  for (let i = 0; i < 42; i++) cards[allWords[idx++].id] = { iv: 1, due: d1, t: 10 };
+  for (let i = 0; i < 12; i++) cards[allWords[idx++].id] = { iv: 1, due: d3, t: 10 };
+  for (let i = 0; i < 20; i++) cards[allWords[idx++].id] = { iv: 1, due: d4, t: 10 };
+
+  const app = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 6, cards, log: {}, grammar: {}, listen: {}, writing: {}, config: { updatedAt: 1 } }),
+  });
+  const wk = app.Minna.core.forecast.weekLoad(7);
+  assert.strictEqual(wk[0].n, 24);
+  assert.strictEqual(wk[0].overdue, 6);
+  assert.strictEqual(wk[0].minutes, 4);
+  assert.strictEqual(wk[0].level, 'medium');
+  assert.strictEqual(wk[1].level, 'heavy');
+  assert.strictEqual(wk[2].level, 'rest');
+  assert.strictEqual(wk[3].level, 'light');
+  assert.strictEqual(wk[4].level, 'medium');
+});
+
+test('SC-002 (009): forecast.roadmap() tính đúng done/current/next, pct, daysLeft và thứ tự ngày', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const { vocab } = Minna.core;
+  const cards = {};
+  for (const w of vocab.wordsOf(vocab.groups[0].lessons)) cards[w.id] = { iv: 5, due: '2099-01-01', t: 10 };
+  // HSK 2 có 200 từ; đánh dấu 40 từ đã học → còn 160 từ (pct = 20%)
+  const hsk2Words = vocab.wordsOf(vocab.groups[1].lessons);
+  for (let i = 0; i < 40; i++) cards[hsk2Words[i].id] = { iv: 1, due: '2099-01-01', t: 10 };
+
+  const app = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({
+      v: 6,
+      cards,
+      log: {}, grammar: {}, listen: {}, writing: {},
+      config: { zhCurrent: vocab.groups[1].lessons[0], zhLessons: vocab.groups[1].lessons, updatedAt: 1 },
+    }),
+  });
+  const now = new Date(2026, 11, 8).getTime();
+  const r10 = app.Minna.core.forecast.roadmap(10, now);
+  assert.strictEqual(r10.nodes[0].state, 'done');
+  assert.strictEqual(r10.nodes[1].state, 'current');
+  assert.strictEqual(r10.nodes[1].pct, 20);
+  assert.strictEqual(r10.daysLeft, 16);
+  const r20 = app.Minna.core.forecast.roadmap(20, now);
+  assert.strictEqual(r20.daysLeft, 8);
+  for (let i = 2; i < r10.nodes.length; i++) {
+    assert.ok(r10.nodes[i].finish >= r10.nodes[i - 1].finish, 'Ngày cấp sau phải >= cấp trước');
+  }
+});
+
+test('SC-003 (009): forecast.defaultPace() chọn nút gần tốc độ thật nhất', () => {
+  const base = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  const today = base.Minna.core.utils.todayKey();
+  const d1 = base.Minna.core.utils.addDays(today, -1);
+
+  // 14 ngày: tổng 96 từ trong 10 ngày → averageNewPerDay(14) = 9.6 → pick 10
+  const log1 = {};
+  for (let i = 0; i < 10; i++) {
+    const k = base.Minna.core.utils.addDays(today, -i);
+    log1[k] = { n: i < 6 ? 10 : 9, r: 0, q: 0, w: [] }; // 60 + 36 = 96 / 10 = 9.6
+  }
+  const a1 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 6, cards: {}, log: log1, grammar: {}, listen: {}, writing: {}, config: { updatedAt: 1 } }),
+  });
+  assert.strictEqual(a1.Minna.core.forecast.defaultPace().actual, 9.6);
+  assert.strictEqual(a1.Minna.core.forecast.defaultPace().pick, 10);
+
+  // actual = 3 → pick 5
+  const a2 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 6, cards: {}, log: { [d1]: { n: 3, r: 0, q: 0, w: [] } }, grammar: {}, listen: {}, writing: {}, config: { updatedAt: 1 } }),
+  });
+  assert.strictEqual(a2.Minna.core.forecast.defaultPace().pick, 5);
+
+  // actual = null, newPerDay = 15 → pick 15
+  const a3 = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 6, cards: {}, log: {}, grammar: {}, listen: {}, writing: {}, config: { newPerDay: 15, updatedAt: 1 } }),
+  });
+  assert.strictEqual(a3.Minna.core.forecast.defaultPace().actual, null);
+  assert.strictEqual(a3.Minna.core.forecast.defaultPace().pick, 15);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

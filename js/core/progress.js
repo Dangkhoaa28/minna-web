@@ -228,6 +228,17 @@
     return n;
   }
 
+  /** Số từ ôn được đang quá hạn (hạn < hôm nay). */
+  function overdueCount() {
+    const today = utils.todayKey();
+    let n = 0;
+    for (const id in state.cards) {
+      if (!isReviewableId(id)) continue;
+      if (state.cards[id].due < today) n += 1;
+    }
+    return n;
+  }
+
   /** Các từ vựng (id) đã học hoặc ôn trong ngày `dateKey` mà hiện không còn đến hạn. Mỗi từ tính một lần. */
   function wordsDoneOn(dateKey) {
     const start = utils.dayStart(dateKey);
@@ -551,7 +562,7 @@
     Status,
     STORAGE_KEY,
     get config() { return state.config; },
-    statusOf, cardOf, countByStatus, dueIds, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
+    statusOf, cardOf, countByStatus, dueIds, overdueCount, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
     logOn, bestStreak, hardestWords, averageNewPerDay,
     grade, markKnown, recordQuizAnswer, updateConfig, toggleLesson,
     grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen, writingOf, recordWriting, pinyinResult,
