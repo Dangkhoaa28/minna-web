@@ -13,7 +13,7 @@
 - [x] T003 `session.js`: bật `recordMistake` / `recordCorrect` cho ja; test SC-004
 
 ## Giai đoạn 2: Thanh menu (US3)
-- [ ] T004 `lang.js` nav và nhãn ja ("Chữ", "Ngữ pháp & Nghe"); `router.js` `JA_REDIRECTS`; dock điện thoại
+- [x] T004 `lang.js` nav và nhãn ja ("Chữ", "Ngữ pháp & Nghe"); `router.js` `JA_REDIRECTS`; dock điện thoại
 
 ## Giai đoạn 3: Trang Chữ (US1)
 - [ ] T005 `kanji.js`: 3 thẻ cho ja (Hiragana · Katakana / Kanji / Bộ thủ), dời Bộ thủ như zh

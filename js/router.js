@@ -10,6 +10,10 @@
     radicals: 'kanji:radicals',
     listen: 'grammar:listen',
   };
+  const JA_REDIRECTS = {
+    radicals: 'kanji:radicals',
+    listen: 'grammar:listen',
+  };
   let current = DEFAULT_VIEW;
   let currentParam = '';
 
@@ -18,9 +22,10 @@
     const parts = raw.split('/');
     let name = parts[0] || DEFAULT_VIEW;
     let param = parts.slice(1).join('/');
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    if (isZh && ZH_REDIRECTS[name]) {
-      const [to, defParam] = ZH_REDIRECTS[name].split(':');
+    const code = Minna.core.lang ? Minna.core.lang.getCode() : 'ja';
+    const redir = code === 'zh' ? ZH_REDIRECTS : JA_REDIRECTS;
+    if (redir[name]) {
+      const [to, defParam] = redir[name].split(':');
       name = to;
       if (!param) param = defParam;
     }

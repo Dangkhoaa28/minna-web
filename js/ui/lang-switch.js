@@ -9,7 +9,7 @@
     if (!box || !lang) return;
     const current = lang.getCode();
     document.querySelectorAll('[data-lang-only]').forEach((el) => {
-      el.hidden = el.dataset.langOnly !== current;
+      el.hidden = !el.dataset.langOnly.split(/\s+/).includes(current);
     });
     if (current === 'zh') {
       const { vocab, learnflow } = Minna.core;
@@ -41,6 +41,17 @@
       if (rDesc) rDesc.textContent = lang.t('radicalsDesc');
       const sDesc = document.querySelector('#v-stats .card p.text-sm.opacity-70');
       if (sDesc) sDesc.textContent = lang.t('statsChartDesc');
+    } else {
+      document.querySelectorAll('nav a[data-view="kanji"]').forEach((a) => {
+        const lbl = a.querySelector('.dock-label');
+        if (lbl) lbl.textContent = lang.t('kanjiNav');
+        else a.textContent = lang.t('kanjiNav');
+      });
+      document.querySelectorAll('nav a[data-view="grammar"]').forEach((a) => {
+        const lbl = a.querySelector('.dock-label');
+        if (lbl) lbl.textContent = lang.t('navGrammar');
+        else a.textContent = lang.t('navGrammar');
+      });
     }
     box.innerHTML = ['ja', 'zh'].map((code) => {
       const pkg = lang.PACKAGES[code];
