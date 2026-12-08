@@ -971,4 +971,17 @@ test('SC-001 & SC-002 (008): learnflow.todayPlan() khớp Bài đang học và s
   assert.strictEqual(p3.newCount, 0);
 });
 
+test('SC-003 (008): tổng số chữ 7 cấp (lv 1..7) bằng HANZI_ZH và lang.t(kanjiDesc) khớp số thật', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('zh') });
+  for (const f of ['data/hanzi-zh.js', 'data/hanzi-zh-hsk4-6.js', 'data/hanzi-zh-hsk7-9.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), ctx, { filename: f });
+  }
+  const byLv = [1, 2, 3, 4, 5, 6, 7].reduce(
+    (sum, lv) => sum + Object.values(ctx.HANZI_ZH).filter((d) => d.lv === lv).length,
+    0
+  );
+  assert.strictEqual(byLv, Object.keys(ctx.HANZI_ZH).length);
+  assert.ok(Minna.core.lang.t('kanjiDesc').includes('3.088'));
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

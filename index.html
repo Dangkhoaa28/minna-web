@@ -310,7 +310,7 @@
   <div id="k-browse">
     <h1 class="text-2xl font-bold mb-1">Kanji theo cấp độ</h1>
     <p class="opacity-70 mb-3">Các chữ Hán cần thuộc cho từng cấp JLPT N5–N2. Bấm vào chữ để xem nét viết, thành phần và cách nhớ; học chữ mới mỗi ngày rồi ôn theo lịch.</p>
-    <div role="tablist" class="tabs tabs-box w-fit mb-3" id="k-level" aria-label="Chọn cấp độ"></div>
+    <div role="tablist" class="tabs tabs-box w-fit max-w-full overflow-x-auto flex-nowrap mb-3" id="k-level" aria-label="Chọn cấp độ"></div>
     <div class="layout-with-panel">
       <div>
         <div class="card bg-base-100 shadow-sm mb-3">
@@ -498,7 +498,8 @@
   </div>
 
   <p class="text-xs opacity-70 mt-6">Tiến độ luôn được lưu trong trình duyệt của máy này; khi đã đăng nhập Supabase, nó được đồng bộ thêm lên tài khoản của bạn.</p>
-  <p class="text-xs opacity-70 mt-2">Từ vựng soạn theo Minna no Nihongo Sơ cấp II (bản 2). Ô kanji: thứ tự nét từ <a class="link" href="https://kanjivg.tagaini.net">KanjiVG</a> (CC BY-SA 3.0), âm on/kun từ KANJIDIC2 của <a class="link" href="https://www.edrdg.org">EDRDG</a> (CC BY-SA 4.0). Giao diện: <a class="link" href="https://daisyui.com">daisyUI</a> (MIT). Âm Hán Việt, nghĩa và mẹo nhớ do Claude soạn.</p>
+  <p class="text-xs opacity-70 mt-2" data-lang-only="ja">Từ vựng soạn theo Minna no Nihongo Sơ cấp II (bản 2). Ô kanji: thứ tự nét từ <a class="link" href="https://kanjivg.tagaini.net">KanjiVG</a> (CC BY-SA 3.0), âm on/kun từ KANJIDIC2 của <a class="link" href="https://www.edrdg.org">EDRDG</a> (CC BY-SA 4.0). Giao diện: <a class="link" href="https://daisyui.com">daisyUI</a> (MIT). Âm Hán Việt, nghĩa và mẹo nhớ do Claude soạn.</p>
+  <p class="text-xs opacity-70 mt-2" data-lang-only="zh" hidden>Từ vựng theo đại cương HSK 3.0. Chữ Hán &amp; nét viết: <a class="link" href="https://github.com/skishore/makemeahanzi">MakeMeAHanzi</a> (LGPL), <a class="link" href="https://github.com/chanind/hanzi-writer">Hanzi Writer</a> (MIT / Arphic PL). Nghĩa tiếng Việt: <a class="link" href="https://www.mdbg.net/chinese/dictionary?page=cc-dict">CC-CEDICT</a> (CC BY-SA 4.0). Pinyin: <a class="link" href="https://github.com/zh-lx/pinyin-pro">pinyin-pro</a> (MIT). Âm Hán Việt: Unicode Unihan. Giao diện: <a class="link" href="https://daisyui.com">daisyUI</a> (MIT).</p>
 </section>
 </main>
 

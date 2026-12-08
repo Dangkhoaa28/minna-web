@@ -12,10 +12,10 @@ Commit nhỏ tiếng Việt (fix:/feat:/test:/docs:). KHÔNG push. Chỉ tiếng
 - [x] T005 `session.finish()`: nút "Học tiếp <bài> (n từ mới)" mở guided; test SC-001
 
 ## Giai đoạn 2: Sửa logic nhỏ (US2, US3, US4)
-- [ ] T006 Trang Học: nút "Ôn lại bài này" luôn hiện khi bài có từ đã học (FR-003)
-- [ ] T007 Trang Chữ Hán: tab HSK 4, 5, 6, 7–9; test SC-003 (FR-004)
-- [ ] T008 Màn Xong nhóm: ẩn "Ngữ pháp bài này" khi bài không có ngữ pháp (FR-005)
-- [ ] T009 Sửa chữ: tên app theo cấp, tiêu đề/mô tả trang Chữ Hán, câu ở Hôm nay, chân trang nguồn zh (FR-006)
+- [x] T006 Trang Học: nút "Ôn lại bài này" luôn hiện khi bài có từ đã học (FR-003)
+- [x] T007 Trang Chữ Hán: tab HSK 4, 5, 6, 7–9; test SC-003 (FR-004)
+- [x] T008 Màn Xong nhóm: ẩn "Ngữ pháp bài này" khi bài không có ngữ pháp (FR-005)
+- [x] T009 Sửa chữ: tên app theo cấp, tiêu đề/mô tả trang Chữ Hán, câu ở Hôm nay, chân trang nguồn zh (FR-006)
 
 ## Giai đoạn 3: Bài 0 pinyin (US5, P1)
 - [ ] T010 `data/pinyin-zh.js`: 6 màn nội dung + 10–15 câu bài tập theo bảng trong spec; nạp khi zh; test SC-005

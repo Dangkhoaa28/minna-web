@@ -71,8 +71,8 @@
     byId('t-plan').textContent = left
       ? `Hôm nay: ${parts.join(' + ')}. Đã xong ${log.n} từ mới và ${log.r} lượt ôn.`
       : total
-        ? `Bạn đã học ${log.n} từ mới và ôn ${log.r} lượt hôm nay. Muốn học thêm thì bấm "Chỉ học từ mới".`
-        : 'Chọn bài ở trang Học mới rồi bấm "Bắt đầu hôm nay".';
+        ? `Bạn đã học ${log.n} từ mới và ôn ${log.r} lượt hôm nay. Muốn học thêm thì bấm "Học thêm từ mới".`
+        : 'Chọn bài ở trang Học rồi bấm "Bắt đầu hôm nay".';
 
     const start = byId('t-start');
     start.disabled = !left;

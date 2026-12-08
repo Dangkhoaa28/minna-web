@@ -181,7 +181,7 @@
           <div class="flex flex-wrap gap-2 mt-4">
             ${canContinue ? `<button type="button" id="lz-start" class="btn btn-primary btn-lg flex-1 min-w-[200px]">▶ Học tiếp (${nextBatch} từ)</button>` : ''}
             ${canOverQuota ? `<button type="button" id="lz-start-extra" class="btn btn-primary btn-lg flex-1 min-w-[200px]">▶ Học thêm (${nextBatch} từ, vượt chỉ tiêu)</button>` : ''}
-            ${canOverQuota && learnedInLesson.length ? `<button type="button" id="lz-practice" class="btn btn-outline btn-lg">Ôn trước</button>` : ''}
+            ${learnedInLesson.length ? `<button type="button" id="lz-practice" class="btn btn-outline btn-lg">Ôn lại bài này</button>` : ''}
             ${prog.remaining === 0 ? `<button type="button" id="lz-next-lesson" class="btn btn-primary btn-lg flex-1">Chuyển sang bài tiếp theo →</button>` : ''}
           </div>
         </div>

@@ -18,6 +18,10 @@
       { key: 'hsk1', lv: 1, name: 'HSK 1' },
       { key: 'hsk2', lv: 2, name: 'HSK 2' },
       { key: 'hsk3', lv: 3, name: 'HSK 3' },
+      { key: 'hsk4', lv: 4, name: 'HSK 4' },
+      { key: 'hsk5', lv: 5, name: 'HSK 5' },
+      { key: 'hsk6', lv: 6, name: 'HSK 6' },
+      { key: 'hsk7-9', lv: 7, name: 'HSK 7–9' },
     ]
     : [
       { key: 'n5', lv: 5, name: 'N5' },

@@ -210,6 +210,10 @@
     }
     byId('s-title').textContent = hasMore ? `Xong nhóm ${g.chunkNum}` : 'Hoàn thành!';
     byId('s-count').textContent = '';
+    const lv = Math.floor(g.lesson / 1000);
+    const num = g.lesson % 1000;
+    const { grammar } = Minna.core;
+    const hasGrammar = Boolean(grammar && grammar.byGroup && grammar.byGroup[`hsk${lv}-${num}`]);
     byId('s-stage').innerHTML = emptyState(`
       <div class="text-4xl mb-2">🎉</div>
       <h2 class="card-title text-2xl">${hasMore ? `Xong nhóm ${g.chunkNum}/${g.totalChunks}!` : 'Đã hoàn thành!'}</h2>
@@ -217,7 +221,7 @@
       <div class="flex flex-wrap justify-center gap-2 mt-3">
         ${hasMore ? `<button class="btn btn-primary" data-gfin="next-chunk">Học tiếp nhóm sau (${g.nextChunk.length} từ)</button>` : ''}
         <button class="btn ${hasMore ? 'btn-outline' : 'btn-primary'}" data-gfin="learn">Về trang Học</button>
-        <button class="btn btn-outline" data-gfin="grammar" data-lesson="${g.lesson}">Ngữ pháp bài này</button>
+        ${hasGrammar ? `<button class="btn btn-outline" data-gfin="grammar" data-lesson="${g.lesson}">Ngữ pháp bài này</button>` : ''}
         <button class="btn btn-outline" data-gfin="cards" data-lesson="${g.lesson}">Lật thẻ bài này</button>
       </div>`);
     byId('s-btns').innerHTML = '';

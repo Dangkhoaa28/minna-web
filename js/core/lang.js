@@ -56,8 +56,8 @@
         navLearn: 'Học',
         navGrammar: 'Ngữ pháp & Nghe',
         kanjiNav: 'Chữ Hán',
-        kanjiHeading: 'Chữ Hán HSK 1–3',
-        kanjiDesc: '655 chữ Hán giản thể trong từ vựng HSK 1–3. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.',
+        kanjiHeading: 'Chữ Hán HSK 1–9',
+        kanjiDesc: () => `${Object.keys(window.HANZI_ZH || {}).length.toLocaleString('vi-VN')} chữ Hán giản thể trong từ vựng HSK 1–9. Bấm vào chữ để xem pinyin, bộ thủ, thứ tự nét và các từ chứa chữ đó.`,
         kanjiPanelInWord: 'Chữ Hán trong từ này',
         kanjiPanelTitle: 'Chữ Hán',
         noKanjiInWord: 'Từ này không có chữ Hán.',
@@ -96,9 +96,10 @@
 
   function t(key) {
     const pkg = current();
-    if (pkg.ui && Object.prototype.hasOwnProperty.call(pkg.ui, key)) return pkg.ui[key];
-    const fallback = PACKAGES[DEFAULT_LANG].ui;
-    return (fallback && fallback[key]) || key;
+    const val = (pkg.ui && Object.prototype.hasOwnProperty.call(pkg.ui, key))
+      ? pkg.ui[key]
+      : ((PACKAGES[DEFAULT_LANG].ui && PACKAGES[DEFAULT_LANG].ui[key]) || key);
+    return typeof val === 'function' ? val() : val;
   }
 
   Minna.core.lang = {

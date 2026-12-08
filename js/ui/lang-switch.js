@@ -8,10 +8,16 @@
     const box = document.getElementById('lang-switch');
     if (!box || !lang) return;
     const current = lang.getCode();
+    document.querySelectorAll('[data-lang-only]').forEach((el) => {
+      el.hidden = el.dataset.langOnly !== current;
+    });
     if (current === 'zh') {
-      document.title = 'Học tiếng Trung HSK · HSK 1';
+      const { vocab, learnflow } = Minna.core;
+      const grp = (vocab && learnflow && vocab.groupOf) ? vocab.groupOf(learnflow.currentLesson()) : null;
+      const lvName = (grp && grp.name) || 'HSK';
+      document.title = `Hán ngữ · ${lvName}`;
       const brand = document.querySelector('header a[href="#today"]');
-      if (brand) brand.innerHTML = 'Hán ngữ <span class="text-primary">HSK 1</span>';
+      if (brand) brand.innerHTML = `Hán ngữ <span class="text-primary">${lvName}</span>`;
       document.querySelectorAll('nav a[data-view="kanji"]').forEach((a) => {
         const lbl = a.querySelector('.dock-label');
         if (lbl) lbl.textContent = lang.t('kanjiNav');
