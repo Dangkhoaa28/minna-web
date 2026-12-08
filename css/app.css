@@ -1201,7 +1201,7 @@ button.lz-part.is-link:hover {
 
 .gz-wrap {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
@@ -1210,6 +1210,11 @@ button.lz-part.is-link:hover {
   .gz-wrap {
     grid-template-columns: 300px minmax(0, 1fr);
   }
+}
+
+.gz-side,
+.gz-main {
+  min-width: 0;
 }
 
 .gz-side {
@@ -1229,6 +1234,7 @@ button.lz-part.is-link:hover {
 
 .gz-lessons {
   display: flex;
+  align-items: flex-start;
   gap: 0.5rem;
   overflow-x: auto;
   padding-bottom: 0.25rem;
@@ -1237,6 +1243,7 @@ button.lz-part.is-link:hover {
 @media (min-width: 900px) {
   .gz-lessons {
     flex-direction: column;
+    align-items: stretch;
     overflow-x: visible;
     padding-bottom: 0;
   }
