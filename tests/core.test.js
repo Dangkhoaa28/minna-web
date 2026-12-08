@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -1404,6 +1404,28 @@ test('SC-003, SC-004 & SC-005 (012): zhseg.checkOrder, segment và dữ liệu h
       assert.strictEqual(dist.length, 3, `số nhiễu ở ${id}#${idx}`);
       assert.ok(!dist.includes(ans), `nhiễu trùng đáp án ở ${id}#${idx}`);
     }
+  }
+});
+
+test('SC-001 & SC-002 (014): KANA_JA và kana.makeQuiz', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { kana } = Minna.core;
+  const basic = kana.cellsOf('basic');
+  const voiced = kana.cellsOf('voiced');
+  const yoon = kana.cellsOf('yoon');
+  assert.strictEqual(basic.length, 46);
+  assert.strictEqual(voiced.length, 25);
+  assert.strictEqual(yoon.length, 33);
+  assert.strictEqual(new Set(basic.map((c) => c.r)).size, 46);
+  for (const c of [...basic, ...voiced, ...yoon]) {
+    assert.ok(c.h && c.k && c.r);
+  }
+  const q = kana.makeQuiz('voiced', 'hira', 10);
+  assert.strictEqual(q.length, 10);
+  for (const item of q) {
+    assert.strictEqual(item.options.length, 4);
+    assert.strictEqual(new Set(item.options.map((o) => o.r)).size, 4);
+    assert.strictEqual(item.options.filter((o) => o.h === item.answer.h).length, 1);
   }
 });
 

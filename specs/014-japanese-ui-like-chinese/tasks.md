@@ -8,7 +8,7 @@
 - [x] T000 Chụp ảnh chế độ zh (Hôm nay, Học, Chữ Hán, Ngữ pháp, Nghe) và ja (các trang hiện tại) làm mốc so sánh
 
 ## Giai đoạn 1: Lõi
-- [ ] T001 Nạp `data/kana-ja.js`; viết `js/core/kana.js` (`cellsOf`, `distractors`, `makeQuiz`); test SC-001, SC-002
+- [x] T001 Nạp `data/kana-ja.js`; viết `js/core/kana.js` (`cellsOf`, `distractors`, `makeQuiz`); test SC-001, SC-002
 - [ ] T002 `learnflow.js`: khoá config theo thứ tiếng (ja: `jaCurrent` / `learnLessons`); test SC-003 (gồm cả trường hợp zh không đổi)
 - [ ] T003 `session.js`: bật `recordMistake` / `recordCorrect` cho ja; test SC-004
 
