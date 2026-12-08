@@ -1439,7 +1439,8 @@ test('SC-003 & SC-008 (014): learnflow.currentLesson, nextChunk và optionsPrevi
   assert.strictEqual(chunk.length, 5);
   assert.strictEqual(chunk[0].lesson, 3);
   const prev = sJa.Minna.core.learnflow.optionsPreview({ newPerDay: 10, zhChunk: 5, zhQuizMode: 'choice', zhWriteStep: true });
-  assert.ok(prev.finishText.includes('Minna'));
+  const grpName = sJa.Minna.core.vocab.groupOf(3).name;
+  assert.ok(prev.finishText.includes(grpName), prev.finishText);
   assert.ok(prev.sample.word && prev.sample.word.lesson === 3);
 
   // zh vẫn dùng zhCurrent / zhLessons
@@ -1448,6 +1449,16 @@ test('SC-003 & SC-008 (014): learnflow.currentLesson, nextChunk và optionsPrevi
     'mnn-app-zh': JSON.stringify({ v: 7, config: { zhLessons: [1002], zhCurrent: 1002 } }),
   });
   assert.strictEqual(sZh.Minna.core.learnflow.currentLesson(), 1002);
+});
+
+test('SC-004 (014): Từ khó (recordMistake/recordCorrect) hoạt động cho tiếng Nhật', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { vocab, progress } = Minna.core;
+  const w = vocab.wordsOf([1])[0];
+  progress.grade(w.id, 3); // đã học
+  progress.recordMistake(w.id, 'forgot');
+  progress.recordMistake(w.id, 'forgot');
+  assert.ok(progress.hardList().some((m) => m.id === w.id));
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

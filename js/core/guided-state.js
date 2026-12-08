@@ -5,7 +5,7 @@
 (function (Minna) {
   'use strict';
 
-  const KEY = 'mnn-guided-zh';
+  const KEY = (Minna.core.lang && Minna.core.lang.getCode() === 'ja') ? 'mnn-guided-ja' : 'mnn-guided-zh';
 
   function storageObj() {
     try {
