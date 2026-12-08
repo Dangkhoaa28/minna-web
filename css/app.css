@@ -503,6 +503,7 @@ body {
 #v-session.on { overscroll-behavior: contain; }
 @media (min-width: 1024px) {
   #v-session .layout-with-panel { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  #v-session .layout-with-panel:has(> aside[hidden]) { grid-template-columns: minmax(0, 1fr); }
 }
 .guided-stage { max-width: 720px; margin-inline: auto; }
 .guided-card { min-height: 320px; }

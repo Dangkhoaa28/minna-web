@@ -22,6 +22,13 @@
   /** Trang đã mở phiên học (để quay về đúng chỗ). */
   const origin = () => (session ? session.from : lastFrom) || 'today';
   let kanjiPanel = null;
+  /** Từ mà nút loa "Nghe phát âm" (và phím A) sẽ đọc; null = ẩn nút (ví dụ lúc đang kiểm tra, để không lộ đáp án). */
+  let sayWord = null;
+  function setSay(word) {
+    sayWord = word || null;
+    const btn = byId('s-say');
+    if (btn && btn.parentElement) btn.parentElement.hidden = !sayWord;
+  }
 
   function itemOf(id) {
     if (vocab.byId[id]) return vocab.byId[id];
@@ -208,6 +215,8 @@
       </div>`);
     byId('s-btns').innerHTML = '';
     kanjiPanel.show(null);
+    byId('s-kp').hidden = true;
+    setSay(null);
   }
 
   function renderGuided() {
@@ -231,6 +240,8 @@
         </div></div>`;
       byId('s-btns').innerHTML = `<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-intro">${g.idx + 1 < g.chunk.length ? 'Tiếp →' : 'Sang bước tiếp →'}</button>`;
       kanjiPanel.show(w);
+      byId('s-kp').hidden = false;
+      setSay(w);
       return;
     }
 
@@ -249,6 +260,8 @@
         </div></div>`;
       byId('s-btns').innerHTML = '<button type="button" class="btn btn-ghost btn-block mt-3" data-g="skip-write">Bỏ qua bước viết →</button>';
       kanjiPanel.show(null);
+      byId('s-kp').hidden = true;
+      setSay(null);
       const hw = Minna.ui.hanziWriter;
       const writer = hw && hw.create(byId('g-hw-box'), ch, 200);
       if (writer) {
@@ -302,6 +315,9 @@
       ${fbHtml}</div>`;
     byId('s-btns').innerHTML = ans ? '<button type="button" class="btn btn-primary btn-block btn-lg mt-3" data-g="next-quiz">Tiếp (Enter) →</button>' : '';
     kanjiPanel.show(null);
+    byId('s-kp').hidden = true; // ẩn ô kanji để không còn nội dung học cũ dưới câu hỏi
+    // Chỉ cho nghe từ đang hỏi sau khi đã trả lời, để loa không đọc từ khác hay lộ đáp án.
+    setSay(ans ? w : null);
     if (q.qType === 'type' && !ans) {
       const inp = byId('g-type-in');
       if (inp) inp.focus();
@@ -335,6 +351,8 @@
     byId('s-card').addEventListener('click', flip);
     renderButtons();
     kanjiPanel.show(word);
+    byId('s-kp').hidden = false;
+    setSay(word);
   }
 
   function renderButtons() {
@@ -399,6 +417,8 @@
     byId('s-btns').innerHTML = '';
     byId('s-count').textContent = '';
     kanjiPanel.show(null);
+    byId('s-kp').hidden = true;
+    setSay(null);
   }
 
   function onKey(e, onButton) {
@@ -406,7 +426,7 @@
     if (session.kind === 'guided') {
       const g = session.guided;
       if (g.step === 'intro') {
-        if (isSpeakKey(e)) speak(g.chunk[g.idx]);
+        if (isSpeakKey(e)) { if (sayWord) speak(sayWord); }
         else if (e.key === ' ' || e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) {
           e.preventDefault();
           advanceGuidedIntro();
@@ -414,7 +434,8 @@
       } else if (g.step === 'quiz') {
         const q = g.quizQueue[0];
         if (!q) return;
-        if (g.answered && e.key === 'Enter') { e.preventDefault(); advanceGuidedQuiz(); }
+        if (isSpeakKey(e)) { if (sayWord) speak(sayWord); }
+        else if (g.answered && e.key === 'Enter') { e.preventDefault(); advanceGuidedQuiz(); }
         else if (!g.answered && q.qType !== 'type' && ['1', '2', '3', '4'].includes(e.key)) {
           answerGuidedQuiz(q.data.options[Number(e.key) - 1]);
         }
@@ -422,7 +443,7 @@
       return;
     }
     if (isSpeakKey(e)) {
-      speak(currentWord());
+      if (sayWord) speak(sayWord);
     } else if (e.key === ' ' || (e.key === 'Enter' && !onButton)) {
       e.preventDefault();
       flip();
@@ -570,7 +591,7 @@
     });
     const closeBtn = byId('s-close');
     if (closeBtn) closeBtn.addEventListener('click', confirmExit);
-    byId('s-say').addEventListener('click', () => speak(session && session.kind === 'guided' ? session.guided.chunk[session.guided.idx] : currentWord()));
+    byId('s-say').addEventListener('click', () => { if (sayWord) speak(sayWord); });
   }
 
   Minna.views.session = { init, render, start, isActive, restore, onKey, dailyCount, origin };
