@@ -5,7 +5,7 @@
 
 ## Giai đoạn 0: Commit phần có sẵn
 - [x] T000 Commit `js/views/session.js` đã sửa sẵn (`fix: nút nghe câu ví dụ và ẩn nút nghe dưới cùng ở màn học từ mới`)
-- [ ] T001 Commit file âm thanh + manifest + script có sẵn (`chore: thêm file MP3 câu ví dụ`)
+- [x] T001 Commit file âm thanh + manifest + script có sẵn (`chore: thêm file MP3 câu ví dụ`)
 
 ## Giai đoạn 1: MP3 câu ví dụ
 - [ ] T002 `index.html` nạp `data/audio-examples.js`
