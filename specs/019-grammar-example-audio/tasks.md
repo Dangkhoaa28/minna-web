@@ -14,7 +14,7 @@
 - [x] T004 `grammar.js`: nút 🔊 danh sách, `speakGrammarSentence` (▶, 🐢, 3 dạng câu), xếp chữ đúng, bài kiểm tra → `speakGrammar`
 
 ## Hoàn thiện
-- [ ] T005 Kiểm tra tay SC-004, SC-005, SC-006 (máy tính + khổ điện thoại)
-- [ ] T006 `node tests/core.test.js` qua hết; cập nhật README; đánh dấu xong spec
+- [x] T005 Kiểm tra tay SC-004, SC-005, SC-006 (máy tính + khổ điện thoại)
+- [x] T006 `node tests/core.test.js` qua hết; cập nhật README; đánh dấu xong spec
 
 ## Ghi chú

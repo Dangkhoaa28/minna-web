@@ -135,7 +135,7 @@ dựa trên danh sách JLPT của Jonathan Waller ([tanos.co.uk](https://www.tan
 
 ## Ngữ pháp & Nghe
 
-Trang **Ngữ pháp & Nghe** (`#grammar`) có 2 tab: **Ngữ pháp** (Minna 1–25, Minna 26–50, N3, N2 — danh sách bài ở cột trái, bật/tắt furigana, công thức, ghi chú, ví dụ nghe `ja-JP`, đánh dấu đã thuộc và kiểm tra 10 câu) và **Nghe** (hội thoại 3 bước cho 123 bài N5–N2).
+Trang **Ngữ pháp & Nghe** (`#grammar`) có 2 tab: **Ngữ pháp** (Minna 1–25, Minna 26–50, N3, N2 — danh sách bài ở cột trái, bật/tắt furigana, công thức, ghi chú, ví dụ nghe MP3 giọng Microsoft `audio/gram/` — thiếu file thì dùng giọng trình duyệt, đánh dấu đã thuộc và kiểm tra 10 câu; sửa câu ngữ pháp thì chạy lại `python tools/tts_grammar.py`) và **Nghe** (hội thoại 3 bước cho 123 bài N5–N2).
 Đánh dấu được lưu cùng tiến độ (trường `grammar`) và đồng bộ qua Supabase.
 
 Để sửa hoặc thêm mẫu, mở `data/grammar.js`. Mỗi mục có dạng
