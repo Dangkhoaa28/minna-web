@@ -12,7 +12,7 @@
 
   const { byId, shuffle, escapeHtml: esc, rubyMarked, kanaOf } = Minna.core.utils;
   const { progress, vocab, srs, learnflow, guidedState, lang } = Minna.core;
-  const { flashcard, japaneseFace, answerFace, emptyState, speak, isSpeakKey } = Minna.ui.components;
+  const { flashcard, japaneseFace, answerFace, emptyState, speak, speakExample, isSpeakKey } = Minna.ui.components;
   const { Grade } = srs;
 
   const REQUEUE_GAP = 3;
@@ -975,11 +975,7 @@
           else if (act === 'say-slow') { if (sayWord) speak(sayWord, { slow: true }); }
           else if (act === 'say-ex') {
             const w = g.chunk[g.idx];
-            if (w && w.ex) {
-              const isZh = lang && lang.getCode() === 'zh';
-              const text = isZh ? w.ex[0] : (kanaOf && w.ex[1] ? kanaOf(w.ex[1]) : w.ex[0]);
-              if (text) speak({ kanji: text, reading: text });
-            }
+            if (w && w.ex && speakExample) speakExample(lang ? lang.getCode() : 'ja', w.ex);
           } else if (act === 'prev-intro' && g.idx > 0) {
             g.idx -= 1;
             if (guidedState) guidedState.save(g);

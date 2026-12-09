@@ -10,7 +10,7 @@
 ## Giai đoạn 1: MP3 câu ví dụ
 - [x] T002 `index.html` nạp `data/audio-examples.js`
 - [x] T003 `fnv1a`, `exampleAudioUrl`, `speakExample` trong `js/ui/components.js`; test SC-001, SC-002, SC-003
-- [ ] T004 Nút 🔊 câu ví dụ (session.js và chỗ khác nếu có) dùng `speakExample`
+- [x] T004 Nút 🔊 câu ví dụ (session.js và chỗ khác nếu có) dùng `speakExample`
 
 ## Giai đoạn 2: Hôm nay theo bài đang học (tiếng Nhật)
 - [ ] T005 `session.js`: `newWords`, `dailyCount`, `thenGuided` dùng `learnflow.currentLesson()` / `todayPlan()` cho cả hai thứ tiếng; test SC-004
