@@ -14,9 +14,9 @@
 ## Giai đoạn 2: Phát MP3
 - [x] T004 `listen-zh.js`: phát MP3, đọc chậm, Dừng, dự phòng giọng trình duyệt
 - [x] T005 `listen-ja.js`: giống T004
-- [ ] T006 Kiểm tra tay SC-004, SC-005, SC-006 (máy tính + khổ điện thoại)
+- [x] T006 Kiểm tra tay SC-004, SC-005, SC-006 (máy tính + khổ điện thoại)
 
 ## Hoàn thiện
-- [ ] T007 `node tests/core.test.js` qua hết; cập nhật README; đánh dấu xong spec
+- [x] T007 `node tests/core.test.js` qua hết; cập nhật README; đánh dấu xong spec
 
 ## Ghi chú

@@ -115,7 +115,9 @@ Phần trong ngoặc vuông của cách đọc (ví dụ `[お]さら`) có hay 
 
 ## Nghe hội thoại N5–N2
 
-Tab **Nghe** trong **Ngữ pháp & Nghe** (`#grammar/listen`) luyện nghe hội thoại cho 123 bài từ **N5 đến N2** (`data/dialogs-ja-n5.js`, `dialogs-ja-n4.js`, `dialogs-ja-n3.js`, `dialogs-ja-n2.js`) chia theo 4 cấp (**N5 · 25 bài**, **N4 · 25 bài**, **N3 · 40 bài**, **N2 · 33 bài**), mỗi bài 3 bước: **Nghe hiểu** (nghe đoạn hội thoại và trả lời 2 câu hỏi) → **Nghe và đọc** (lời thoại có furigana, bật/tắt furigana và nghĩa, bấm từng câu để nghe) → **Nghe điền từ** (chọn 1 trong 4 từ còn thiếu). Âm thanh dùng giọng `ja-JP` của trình duyệt (đọc theo bản kana để phát âm đúng số đếm và chữ ghép). Kết quả lưu theo khoá `jad:<bài>:<bước>` và đồng bộ qua Supabase.
+Tab **Nghe** trong **Ngữ pháp & Nghe** (`#grammar/listen`) luyện nghe hội thoại cho 123 bài từ **N5 đến N2** (`data/dialogs-ja-n5.js`, `dialogs-ja-n4.js`, `dialogs-ja-n3.js`, `dialogs-ja-n2.js`) chia theo 4 cấp (**N5 · 25 bài**, **N4 · 25 bài**, **N3 · 40 bài**, **N2 · 33 bài**), mỗi bài 3 bước: **Nghe hiểu** (nghe đoạn hội thoại và trả lời 2 câu hỏi) → **Nghe và đọc** (lời thoại có furigana, bật/tắt furigana và nghĩa, bấm từng câu để nghe) → **Nghe điền từ** (chọn 1 trong 4 từ còn thiếu).
+
+Âm thanh câu hội thoại (cả tiếng Nhật và tiếng Trung) đọc bằng file MP3 giọng Microsoft (`audio/dlg/` theo danh sách `data/audio-dialogs.js`), thiếu file thì tự đọc lại bằng giọng trình duyệt; khi sửa hội thoại chạy lại `python tools/tts_dialogs.py` để sinh lại file MP3 tương ứng. Kết quả lưu theo khoá `jad:<bài>:<bước>` và đồng bộ qua Supabase.
 
 ## Từ vựng N3
 
