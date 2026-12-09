@@ -5,10 +5,10 @@
 
 ## Giai đoạn 0: Dữ liệu
 - [x] T001 Commit file âm thanh + manifest + script có sẵn (`chore: thêm file MP3 câu ví dụ ngữ pháp`)
-- [ ] T002 `index.html` nạp `data/audio-grammar.js`
+- [x] T002 `index.html` nạp `data/audio-grammar.js`
 
 ## Giai đoạn 1: Hàm dùng chung
-- [ ] T003 `components.js`: `manifestUrl`, `speakSentence` (có đọc chậm), `grammarAudioUrl`, `speakGrammar`; `speakExample` dùng lại; test SC-001, SC-002, SC-003
+- [x] T003 `components.js`: `manifestUrl`, `speakSentence` (có đọc chậm), `grammarAudioUrl`, `speakGrammar`; `speakExample` dùng lại; test SC-001, SC-002, SC-003
 
 ## Giai đoạn 2: Trang Ngữ pháp
 - [ ] T004 `grammar.js`: nút 🔊 danh sách, `speakGrammarSentence` (▶, 🐢, 3 dạng câu), xếp chữ đúng, bài kiểm tra → `speakGrammar`

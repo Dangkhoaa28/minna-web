@@ -1648,4 +1648,53 @@ test('SC-004 (018): jaCurrent = 26 dù learnLessons còn [1, 25, 26] vẫn học
   assert.strictEqual(vocab.byId[chunk[0].id].lesson, 26);
 });
 
+test('SC-001, SC-002, SC-003 (019): GRAMMAR_AUDIO khớp câu ngữ pháp, file MP3 tồn tại > 1KB và grammarAudioUrl', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-examples.js'), 'utf8'), ctx, { filename: 'data/audio-examples.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-grammar.js'), 'utf8'), ctx, { filename: 'data/audio-grammar.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const { fnv1a, grammarAudioUrl, exampleAudioUrl } = Minna.ui.components;
+  const manifest = ctx.window.GRAMMAR_AUDIO;
+  const jaSet = new Set(manifest.ja);
+  const zhSet = new Set(manifest.zh);
+
+  for (const h of manifest.ja) {
+    const fp = path.join(root, manifest.base, 'ja', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 gram ja: ${fp}`);
+  }
+  for (const h of manifest.zh) {
+    const fp = path.join(root, manifest.base, 'zh', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 gram zh: ${fp}`);
+  }
+
+  for (const arr of [ctx.window.GRAMMAR_MINNA1, ctx.window.GRAMMAR_MINNA, ctx.window.GRAMMAR_N3, ctx.window.GRAMMAR_N2]) {
+    for (const item of arr || []) {
+      for (const ex of item.ex || []) {
+        if (ex && ex[0]) assert.ok(jaSet.has(fnv1a(ex[0])), `Thiếu hash gram ja: ${ex[0]}`);
+      }
+    }
+  }
+  for (const arr of [ctx.window.GRAMMAR_ZH_HSK1, ctx.window.GRAMMAR_ZH_HSK2, ctx.window.GRAMMAR_ZH_HSK3]) {
+    for (const item of arr || []) {
+      for (const ex of item.ex || []) {
+        if (ex && ex[0]) assert.ok(zhSet.has(fnv1a(ex[0])), `Thiếu hash gram zh ex: ${ex[0]}`);
+      }
+    }
+  }
+  for (const d of Object.values(ctx.window.GRAMMAR_ZH_DETAIL || {})) {
+    for (const f of d.forms || []) if (f && f[0]) assert.ok(zhSet.has(fnv1a(f[0])), `Thiếu hash form: ${f[0]}`);
+    for (const x of d.x || []) if (x && x[0]) assert.ok(zhSet.has(fnv1a(x[0])), `Thiếu hash x: ${x[0]}`);
+    if (d.fix && d.fix[1] && d.fix[1][0]) assert.ok(zhSet.has(fnv1a(d.fix[1][0])), `Thiếu hash fix: ${d.fix[1][0]}`);
+    for (const o of d.ord || []) if (o && o[1]) assert.ok(zhSet.has(fnv1a(o[1])), `Thiếu hash ord: ${o[1]}`);
+  }
+
+  const firstJa = ctx.window.GRAMMAR_MINNA1[0].ex[0][0];
+  assert.strictEqual(grammarAudioUrl('ja', firstJa), `audio/gram/ja/${fnv1a(firstJa)}.mp3`);
+  assert.strictEqual(grammarAudioUrl('ja', 'câu ngữ pháp lạ xyz'), null);
+  const sampleEx = ctx.window.JA_EXAMPLES['1:0:わたし'][0];
+  assert.strictEqual(exampleAudioUrl('ja', sampleEx), `audio/ex/ja/${fnv1a(sampleEx)}.mp3`);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
