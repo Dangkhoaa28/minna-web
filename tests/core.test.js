@@ -1634,4 +1634,18 @@ test('SC-001, SC-002, SC-003 (018): EXAMPLE_AUDIO khớp câu ví dụ, file MP3
   assert.strictEqual(exampleAudioUrl('ja', 'câu không tồn tại xyz 123'), null);
 });
 
+test('SC-004 (018): jaCurrent = 26 dù learnLessons còn [1, 25, 26] vẫn học bài 26', () => {
+  const { Minna } = loadApp({
+    'mnn-lang': JSON.stringify('ja'),
+    'mnn-app': JSON.stringify({ v: 7, config: { jaCurrent: 26, learnLessons: [1, 25, 26] } }),
+  });
+  const { learnflow, vocab, progress } = Minna.core;
+  assert.strictEqual(learnflow.currentLesson(), 26);
+  const plan = learnflow.todayPlan();
+  assert.strictEqual(plan.lesson, 26);
+  const chunk = learnflow.nextChunk(progress.newLeftToday());
+  assert.ok(chunk.length > 0);
+  assert.strictEqual(vocab.byId[chunk[0].id].lesson, 26);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

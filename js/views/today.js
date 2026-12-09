@@ -153,7 +153,7 @@
     const cfg = progress.config;
     const { learnflow } = Minna.core;
     const log = progress.logOn(todayKey());
-    const plan = isZh && learnflow ? learnflow.todayPlan() : null;
+    const plan = learnflow ? learnflow.todayPlan() : null;
     const due = plan ? plan.due : progress.dueIds().length;
     const left = plan ? (plan.due + plan.newCount) : Minna.views.session.dailyCount();
     const newLeft = plan ? plan.newCount : (left - due);
@@ -542,26 +542,20 @@
         const lesson = Number(btn.dataset.lesson) || (Minna.core.learnflow && Minna.core.learnflow.currentLesson());
         const nextLesson = Number(btn.dataset.nextLesson) || lesson;
         const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-        if (!isZh) {
-          if (act === 'review-then-lesson') Minna.views.session.start('daily');
-          else if (act === 'review') Minna.views.session.start('review');
-          else if (act === 'next-lesson') {
+        if (act === 'review-then-lesson') Minna.views.session.start('review', [], { thenGuided: true });
+        else if (act === 'review') Minna.views.session.start('review');
+        else if (act === 'next-lesson') {
+          if (!isZh) {
             const list = new Set(progress.config.learnLessons || []);
             if (nextLesson) list.add(nextLesson);
             progress.updateConfig({ jaCurrent: nextLesson, learnLessons: [...list].sort((a, b) => a - b) });
-            Minna.views.session.start('learn');
-          } else Minna.views.session.start('learn');
-          return;
-        }
-        if (act === 'review-then-lesson') Minna.views.session.start('review', [], { thenGuided: true });
-        else if (act === 'review') Minna.views.session.start('review');
-        else if (act === 'next-lesson') Minna.views.session.start('guided', { lesson: nextLesson, ignoreQuota: true });
-        else Minna.views.session.start('guided', { lesson });
+          }
+          Minna.views.session.start('guided', { lesson: nextLesson, ignoreQuota: true });
+        } else Minna.views.session.start('guided', { lesson });
       });
     }
     byId('t-start').addEventListener('click', () => {
-      const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-      if (isZh && Minna.core.learnflow) {
+      if (Minna.core.learnflow) {
         const plan = Minna.core.learnflow.todayPlan();
         if (plan.due) Minna.views.session.start('review', [], { thenGuided: true });
         else if (plan.newCount && plan.lesson) Minna.views.session.start('guided', { lesson: plan.lesson });

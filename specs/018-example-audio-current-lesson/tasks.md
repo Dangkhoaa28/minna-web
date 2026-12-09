@@ -13,8 +13,8 @@
 - [x] T004 Nút 🔊 câu ví dụ (session.js và chỗ khác nếu có) dùng `speakExample`
 
 ## Giai đoạn 2: Hôm nay theo bài đang học (tiếng Nhật)
-- [ ] T005 `session.js`: `newWords`, `dailyCount`, `thenGuided` dùng `learnflow.currentLesson()` / `todayPlan()` cho cả hai thứ tiếng; test SC-004
-- [ ] T006 `today.js`: nút Mục tiêu, `#t-start`, `#t-learn`, chữ kế hoạch dùng chung nhánh tiếng Trung
+- [x] T005 `session.js`: `newWords`, `dailyCount`, `thenGuided` dùng `learnflow.currentLesson()` / `todayPlan()` cho cả hai thứ tiếng; test SC-004
+- [x] T006 `today.js`: nút Mục tiêu, `#t-start`, `#t-learn`, chữ kế hoạch dùng chung nhánh tiếng Trung
 
 ## Hoàn thiện
 - [ ] T007 Kiểm tra tay SC-005, SC-006, SC-007 (máy tính + khổ điện thoại)

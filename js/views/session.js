@@ -46,11 +46,10 @@
 
   const TITLES = { daily: 'Học hôm nay', review: 'Ôn tập hôm nay', learn: 'Học từ mới', hard: 'Ôn từ hay quên', practice: 'Ôn thêm (không đổi lịch)' };
 
-  /** Từ mới của các bài đã chọn. `onlyQuota`: chỉ lấy đủ chỉ tiêu còn lại hôm nay. */
+  /** Từ mới của bài đang học. `onlyQuota`: chỉ lấy đủ chỉ tiêu còn lại hôm nay. */
   function newWords(onlyQuota) {
     const limit = onlyQuota ? progress.newLeftToday() : (progress.newLeftToday() || progress.config.newPerDay);
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    const lessons = (isZh && learnflow) ? [learnflow.currentLesson()].filter(Boolean) : progress.config.learnLessons;
+    const lessons = learnflow ? [learnflow.currentLesson()].filter(Boolean) : progress.config.learnLessons;
     return vocab.wordsOf(lessons)
       .filter((w) => progress.statusOf(w.id) === progress.Status.NEW)
       .slice(0, limit)
@@ -66,8 +65,7 @@
 
   /** Số thẻ của phiên "Bắt đầu hôm nay" nếu bấm bây giờ. */
   function dailyCount() {
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    if (isZh && learnflow) {
+    if (learnflow) {
       const plan = learnflow.todayPlan();
       return plan.due + plan.newCount;
     }
@@ -737,8 +735,7 @@
       : finished.kind === 'practice'
         ? `Bạn vừa ôn thêm ${finished.done} thẻ. Lịch ôn không thay đổi.`
         : `Bạn vừa hoàn thành ${finished.done} thẻ. Các từ sẽ quay lại đúng ngày cần ôn.`;
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    const plan = (finished && finished.thenGuided && isZh && learnflow) ? learnflow.todayPlan() : null;
+    const plan = (finished && finished.thenGuided && learnflow) ? learnflow.todayPlan() : null;
     const nextGuidedBtn = (plan && plan.newCount > 0 && plan.lesson)
       ? `<button class="btn btn-primary" data-action="continue-guided" data-lesson="${plan.lesson}">Học tiếp ${esc(vocab.title(plan.lesson))} (${plan.newCount} từ mới)</button>`
       : '';
