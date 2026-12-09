@@ -1552,4 +1552,44 @@ test('SC-003 (016): listenJa.levelOf phân cấp đúng N5, N4, N3, N2', () => {
   assert.strictEqual(levelOf(233), 2);
 });
 
+test('SC-001, SC-002, SC-003 (017): DIALOG_AUDIO khớp dữ liệu hội thoại, file MP3 tồn tại > 1KB và dialogAudioUrl', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-dialogs.js'), 'utf8'), ctx, { filename: 'data/audio-dialogs.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const manifest = ctx.window.DIALOG_AUDIO;
+  const zhDialogs = ctx.window.ZH_DIALOGS;
+  const jaDialogs = ctx.window.JA_DIALOGS;
+
+  assert.deepStrictEqual(Object.keys(manifest.zh).sort(), Object.keys(zhDialogs).sort());
+  assert.deepStrictEqual(Object.keys(manifest.ja).sort(), Object.keys(jaDialogs).sort());
+
+  for (const [lid, d] of Object.entries(zhDialogs)) {
+    const arr = manifest.zh[lid];
+    assert.strictEqual(arr.length, d.lines.length, `zh ${lid}`);
+    arr.forEach((v, idx) => {
+      if (v === 1) {
+        const fp = path.join(root, manifest.base, 'zh', `${lid}-${String(idx).padStart(2, '0')}.mp3`);
+        assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3: ${fp}`);
+      }
+    });
+  }
+  for (const [lid, d] of Object.entries(jaDialogs)) {
+    const arr = manifest.ja[lid];
+    assert.strictEqual(arr.length, d.lines.length, `ja ${lid}`);
+    arr.forEach((v, idx) => {
+      if (v === 1) {
+        const fp = path.join(root, manifest.base, 'ja', `${lid}-${String(idx).padStart(2, '0')}.mp3`);
+        assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3: ${fp}`);
+      }
+    });
+  }
+
+  assert.strictEqual(Minna.ui.dialogAudioUrl('zh', 1001, 0), 'audio/dlg/zh/1001-00.mp3');
+  assert.strictEqual(Minna.ui.dialogAudioUrl('ja', 5, 2), 'audio/dlg/ja/5-02.mp3');
+  assert.strictEqual(Minna.ui.dialogAudioUrl('ja', 9999, 0), null);
+  assert.strictEqual(Minna.ui.dialogAudioUrl('zh', 1001, 99), null);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

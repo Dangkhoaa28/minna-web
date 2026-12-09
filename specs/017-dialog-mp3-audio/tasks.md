@@ -8,8 +8,8 @@
 
 ## Giai đoạn 1: Dữ liệu
 - [x] T001 Commit các file âm thanh + manifest + script có sẵn (`chore: thêm file MP3 hội thoại`)
-- [ ] T002 `index.html` nạp `data/audio-dialogs.js`
-- [ ] T003 `dialogAudioUrl` trong `js/ui/components.js`; test SC-001, SC-002, SC-003
+- [x] T002 `index.html` nạp `data/audio-dialogs.js`
+- [x] T003 `dialogAudioUrl` trong `js/ui/components.js`; test SC-001, SC-002, SC-003
 
 ## Giai đoạn 2: Phát MP3
 - [ ] T004 `listen-zh.js`: phát MP3, đọc chậm, Dừng, dự phòng giọng trình duyệt

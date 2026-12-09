@@ -318,5 +318,16 @@
     speakTts(word, slow);
   }
 
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, isSpeakKey };
+  /** Trả về đường dẫn MP3 cho 1 câu hội thoại nếu có trong DIALOG_AUDIO, ngược lại trả null. */
+  function dialogAudioUrl(langCode, lessonId, lineIdx) {
+    const manifest = window.DIALOG_AUDIO;
+    if (!manifest || !langCode || lessonId == null || lineIdx == null) return null;
+    const byLang = manifest[langCode];
+    const arr = byLang && byLang[String(lessonId)];
+    if (!Array.isArray(arr) || arr[lineIdx] !== 1) return null;
+    return `${manifest.base || ''}${langCode}/${lessonId}-${String(lineIdx).padStart(2, '0')}.mp3`;
+  }
+
+  Minna.ui.dialogAudioUrl = dialogAudioUrl;
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, dialogAudioUrl, isSpeakKey };
 })(window.Minna);
