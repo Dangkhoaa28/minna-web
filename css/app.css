@@ -433,7 +433,7 @@ body {
 .dock .dock-label { font-size: .62rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* ---------- Furigana (câu ví dụ) ---------- */
-.furi { line-height: 2.1; }
+.furi { line-height: 2.1; overflow-wrap: anywhere; }
 .furi rt { font-size: 0.55em; opacity: 0.75; letter-spacing: 0; }
 .furi-off .furi rt { display: none; }
 

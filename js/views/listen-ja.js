@@ -1,4 +1,4 @@
-/** Trang Nghe hội thoại tiếng Nhật (Minna N5 bài 1–25, 3 bước: Nghe hiểu -> Nghe và đọc -> Nghe điền từ). */
+/** Trang Nghe hội thoại tiếng Nhật (N5–N2, 3 bước: Nghe hiểu -> Nghe và đọc -> Nghe điền từ). */
 (function (Minna) {
   'use strict';
 
@@ -15,6 +15,7 @@
   let cachedVoices = [];
 
   const state = {
+    level: null,
     lesson: null,
     step: 1,
     playing: false,
@@ -22,6 +23,23 @@
     s1: { plays: 0, answers: [null, null], shuffledQ: null },
     s3: { i: 0, picked: null, checked: false, results: [], shuffledOpts: null },
   };
+
+  function levelOf(lesson) {
+    const n = Number(lesson || 1);
+    if (n <= 25) return 5;
+    if (n <= 50) return 4;
+    if (n < 200) return 3;
+    return 2;
+  }
+
+  const lessonsOfLevel = (lv) => LESSON_IDS.filter((id) => levelOf(id) === lv);
+
+  function lessonLabel(id) {
+    const n = Number(id);
+    if (n <= 50) return `Bài ${n}`;
+    if (n < 200) return `N3-${n - 100}`;
+    return `N2-${n - 200}`;
+  }
 
   function loadVoices() {
     if (!hasTts || !window.speechSynthesis.getVoices) return [];
@@ -53,9 +71,11 @@
     }
   }
 
-  window.addEventListener('hashchange', () => {
-    if (!location.hash.startsWith('#grammar/listen') && !location.hash.startsWith('#listen')) stop();
-  });
+  if (window.addEventListener) {
+    window.addEventListener('hashchange', () => {
+      if (!location.hash.startsWith('#grammar/listen') && !location.hash.startsWith('#listen')) stop();
+    });
+  }
 
   function sayLine(markedOrText, role, opts = {}) {
     if (!hasTts) return Promise.resolve();
@@ -125,6 +145,8 @@
     if (cfgL && DIALOGS[cfgL]) return cfgL;
     const cur = learnflow && learnflow.currentLesson ? learnflow.currentLesson() : 1;
     if (cur && DIALOGS[cur]) return cur;
+    const lv = progress.config.jaListenLevel;
+    if (lv && lessonsOfLevel(lv).length) return lessonsOfLevel(lv)[0];
     return LESSON_IDS[0] || 1;
   }
 
@@ -132,10 +154,24 @@
     if (!DIALOGS[id]) return;
     stop();
     state.lesson = id;
+    state.level = levelOf(id);
     state.step = 1;
     state.s1 = { plays: 0, answers: [null, null], shuffledQ: null };
     state.s3 = { i: 0, picked: null, checked: false, results: [], shuffledOpts: null };
-    progress.updateConfig({ jaListenLesson: id }, { sync: false });
+    progress.updateConfig({ jaListenLesson: id, jaListenLevel: state.level }, { sync: false });
+    renderCurrent();
+  }
+
+  function selectLevel(lv) {
+    const list = lessonsOfLevel(lv);
+    if (!list.length) return;
+    stop();
+    state.level = lv;
+    progress.updateConfig({ jaListenLevel: lv }, { sync: false });
+    if (!state.lesson || levelOf(state.lesson) !== lv) {
+      selectLesson(list[0]);
+      return;
+    }
     renderCurrent();
   }
 
@@ -179,16 +215,22 @@
   }
 
   function sideHtml(curId) {
+    const lv = state.level || levelOf(curId);
+    const list = lessonsOfLevel(lv);
+    const lvCounts = [5, 4, 3, 2].map((n) => [n, lessonsOfLevel(n).length]).filter(([, cnt]) => cnt > 0);
     return `<aside class="lzh-side" id="lja-side">
-      <div class="gz-side-hd">HỘI THOẠI N5</div>
+      <div class="flex flex-wrap gap-1.5 mb-2.5" role="tablist" aria-label="Chọn cấp độ JLPT">
+        ${lvCounts.map(([n, cnt]) => `<button type="button" role="tab" class="gz-lv !min-h-9 !px-3 !py-1.5 !text-xs ${n === lv ? 'is-on' : ''}" data-lja-level="${n}" aria-selected="${n === lv}">N${n} · ${cnt} bài</button>`).join('')}
+      </div>
+      <div class="gz-side-hd">HỘI THOẠI N${lv}</div>
       <div class="lzh-lessons">
-        ${LESSON_IDS.map((id) => {
+        ${list.map((id) => {
           const d = DIALOGS[id];
           const active = id === curId;
           const done = isLessonDone(id);
           return `<button type="button" class="lzh-lesson ${active ? 'is-on' : ''}" data-lja-lesson="${id}">
             <span class="flex items-center justify-between gap-2 w-full">
-              <span class="font-semibold text-sm truncate">Bài ${id} · ${esc(d.t)}</span>
+              <span class="font-semibold text-sm truncate">${lessonLabel(id)} · ${esc(d.t)}</span>
               ${done ? '<span class="badge badge-success badge-xs">✓</span>' : `<span class="text-xs opacity-60 shrink-0">${d.lines.length} câu</span>`}
             </span>
           </button>`;
@@ -205,7 +247,7 @@
     ];
     return `<div class="mb-4">
       <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 class="text-2xl font-bold">Bài ${state.lesson} · ${esc(d.t)}</h2>
+        <h2 class="text-2xl font-bold">${lessonLabel(state.lesson)} · ${esc(d.t)}</h2>
         <span class="text-sm opacity-75">Hội thoại giữa ${esc(roleLabel(d.r, 'A'))} và ${esc(roleLabel(d.r, 'B'))}</span>
       </div>
       <p class="text-sm opacity-75 mt-1">${esc(d.s)}</p>
@@ -333,7 +375,7 @@
 
     if (finished) {
       const okCount = state.s3.results.filter(Boolean).length;
-      const nextId = LESSON_IDS.find((id) => id > state.lesson);
+      const nextId = lessonsOfLevel(state.level || levelOf(state.lesson)).find((id) => id > state.lesson);
       return `<div class="lzh-s3-grid">
         <div>${transcriptHtml}</div>
         <div class="card bg-base-200 border border-base-300">
@@ -406,6 +448,7 @@
   function renderCurrent() {
     if (!hostEl) return;
     if (!state.lesson || !DIALOGS[state.lesson]) state.lesson = defaultLesson();
+    if (!state.level) state.level = progress.config.jaListenLevel || levelOf(state.lesson);
     const d = DIALOGS[state.lesson];
     if (!d) { hostEl.innerHTML = ''; return; }
     const body = state.step === 1 ? step1Html(d) : state.step === 2 ? step2Html(d) : step3Html(d);
@@ -424,6 +467,9 @@
     if (el.dataset.ljaBound) return;
     el.dataset.ljaBound = '1';
     el.addEventListener('click', (e) => {
+      const lvBtn = e.target.closest('[data-lja-level]');
+      if (lvBtn) { selectLevel(Number(lvBtn.dataset.ljaLevel)); return; }
+
       const lesBtn = e.target.closest('[data-lja-lesson]');
       if (lesBtn) { selectLesson(Number(lesBtn.dataset.ljaLesson)); return; }
 
@@ -614,6 +660,7 @@
     bindEvents(el);
     if (progress.config.jaListenLesson && DIALOGS[progress.config.jaListenLesson] && state.lesson !== progress.config.jaListenLesson) {
       state.lesson = progress.config.jaListenLesson;
+      state.level = levelOf(state.lesson);
       state.step = 1;
       state.s1 = { plays: 0, answers: [null, null], shuffledQ: null };
       state.s3 = { i: 0, picked: null, checked: false, results: [], shuffledOpts: null };
@@ -621,5 +668,5 @@
     renderCurrent();
   }
 
-  Minna.views.listenJa = { render, stop, onKey };
+  Minna.views.listenJa = { render, stop, onKey, levelOf };
 })(window.Minna);

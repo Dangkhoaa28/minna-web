@@ -10,11 +10,11 @@
 ## Giai đoạn 1: Nạp dữ liệu (A, B)
 - [x] T001 `index.html` nạp 6 file mới (câu ví dụ trước `vocab.js`); commit cả file data ja còn chưa commit
 - [x] T002 Test SC-001, SC-002 trong `tests/core.test.js`
-- [ ] T003 Kiểm tra ô Câu ví dụ ở bài 30, 115, 220 (máy tính và điện thoại); sửa CSS xuống dòng nếu câu N3/N2 tràn (SC-005)
+- [x] T003 Kiểm tra ô Câu ví dụ ở bài 30, 115, 220 (máy tính và điện thoại); sửa CSS xuống dòng nếu câu N3/N2 tràn (SC-005)
 
 ## Giai đoạn 2: Nghe theo cấp (C)
-- [ ] T004 `listen-ja.js`: `levelOf`, hàng nút N5/N4/N3/N2, tiêu đề theo cấp, "Bài sau" trong cùng cấp, lưu `jaListenLevel`; test SC-003
-- [ ] T005 Kiểm tra ô Nghe ở trang Học bài N4/N3/N2 mở đúng bài và đúng cấp; kiểm tra tay SC-004
+- [x] T004 `listen-ja.js`: `levelOf`, hàng nút N5/N4/N3/N2, tiêu đề theo cấp, "Bài sau" trong cùng cấp, lưu `jaListenLevel`; test SC-003
+- [x] T005 Kiểm tra ô Nghe ở trang Học bài N4/N3/N2 mở đúng bài và đúng cấp; kiểm tra tay SC-004
 
 ## Hoàn thiện
 - [ ] T006 `node tests/core.test.js` qua hết; so zh với ảnh T000 (SC-006); gửi ảnh cho chủ dự án

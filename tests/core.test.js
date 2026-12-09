@@ -1537,4 +1537,19 @@ test('SC-002 (016): JA_DIALOGS đủ 123 bài N5–N2, N4–N2 mỗi bài 6 câu
   }
 });
 
+test('SC-003 (016): listenJa.levelOf phân cấp đúng N5, N4, N3, N2', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  Minna.views = {};
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/views/listen-ja.js'), 'utf8'), ctx, { filename: 'js/views/listen-ja.js' });
+  const { levelOf } = Minna.views.listenJa;
+  assert.strictEqual(levelOf(1), 5);
+  assert.strictEqual(levelOf(25), 5);
+  assert.strictEqual(levelOf(26), 4);
+  assert.strictEqual(levelOf(50), 4);
+  assert.strictEqual(levelOf(101), 3);
+  assert.strictEqual(levelOf(140), 3);
+  assert.strictEqual(levelOf(201), 2);
+  assert.strictEqual(levelOf(233), 2);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);
