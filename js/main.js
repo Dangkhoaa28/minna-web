@@ -2,7 +2,7 @@
 (function (Minna) {
   'use strict';
 
-  const views = ['today', 'review', 'session', 'learn', 'quiz', 'cards', 'kanji', 'radicals', 'grammar', 'listen', 'stats'];
+  const views = ['today', 'review', 'session', 'learn', 'quiz', 'cards', 'kanji', 'radicals', 'grammar', 'stats'];
   views.forEach((name) => Minna.views[name].init && Minna.views[name].init());
   Minna.ui.theme.init();
   Minna.ui.langSwitch.init();

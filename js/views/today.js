@@ -56,6 +56,11 @@
     const nextLbl = g.lesson.nextLesson ? vocab.label(g.lesson.nextLesson) : '';
     const curLbl = g.lesson.lesson ? vocab.label(g.lesson.lesson) : '';
 
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
+    const jaGramGrp = !isZh && g.lesson.lesson && Minna.core.grammar && Minna.core.grammar.byGroup
+      ? Minna.core.grammar.byGroup[g.lesson.lesson <= 50 ? `m${g.lesson.lesson}` : g.lesson.lesson < 200 ? `n3-${g.lesson.lesson - 100}` : `n2-${g.lesson.lesson - 200}`]
+      : null;
+    const jaPat = jaGramGrp && jaGramGrp.items && jaGramGrp.items[0] ? ` · ${jaGramGrp.items[0].pattern}` : '';
     const dateStr = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' });
     const HALF = 146.8; // nửa chu vi (r=48 -> 301.6) trừ khoảng hở 4px
     const CIRC = 301.59;
@@ -128,7 +133,7 @@
               <span class="goal-dot goal-dot-les"></span>
               <div class="flex-1 min-w-0">
                 <div>${lesText}</div>
-                ${grp ? `<div class="text-xs opacity-60">${esc(grp.name)}</div>` : ''}
+                ${grp ? `<div class="text-xs opacity-60">${esc(grp.name)}<span class="jp">${esc(jaPat)}</span></div>` : ''}
               </div>
               ${g.lesson.complete ? '<span class="text-success text-xs font-semibold shrink-0">Xong</span>' : ''}
             </div>
@@ -139,15 +144,16 @@
   }
 
   function renderGoal() {
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    if (isZh && Minna.core.learnflow && Minna.core.learnflow.todayGoal) {
+    const code = Minna.core.lang && Minna.core.lang.getCode();
+    const isZh = code === 'zh';
+    if ((isZh || code === 'ja') && Minna.core.learnflow && Minna.core.learnflow.todayGoal) {
       renderGoalZh();
       return;
     }
     const cfg = progress.config;
     const { learnflow } = Minna.core;
     const log = progress.logOn(todayKey());
-    const plan = isZh && learnflow ? learnflow.todayPlan() : null;
+    const plan = learnflow ? learnflow.todayPlan() : null;
     const due = plan ? plan.due : progress.dueIds().length;
     const left = plan ? (plan.due + plan.newCount) : Minna.views.session.dailyCount();
     const newLeft = plan ? plan.newCount : (left - due);
@@ -307,8 +313,8 @@
   }
 
   function renderHard() {
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    if (isZh && progress.hardList) {
+    const code = Minna.core.lang && Minna.core.lang.getCode();
+    if ((code === 'zh' || code === 'ja') && progress.hardList) {
       renderHardZh();
       return;
     }
@@ -367,7 +373,7 @@
     const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
     const KANJI = (isZh ? window.HANZI_ZH : window.KANJI) || {};
     // Ưu tiên kanji trong các bài đang học.
-    const curLessons = isZh && Minna.core.learnflow
+    const curLessons = Minna.core.learnflow
       ? [Minna.core.learnflow.currentLesson()].filter(Boolean)
       : progress.config.learnLessons;
     const lessonChars = new Set(vocab.wordsOf(curLessons).flatMap((w) => [...(w.kanji || '')]).filter((c) => KANJI[c]));
@@ -438,12 +444,13 @@
     if (roadPace === null) roadPace = dp.pick;
     const r = forecast.roadmapLessons ? forecast.roadmapLessons(roadPace) : forecast.roadmap(roadPace);
 
+    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
     const headline = r.current
       ? `Xong <span class="text-primary">${esc(r.current.name)}</span> vào khoảng <span class="text-primary">${fmtDmy(r.current.finish)}</span>`
-      : 'Bạn đã học hết các bài HSK!';
+      : (isZh ? 'Bạn đã học hết các bài HSK!' : 'Bạn đã học hết các bài tiếng Nhật!');
     const sub = r.current
       ? `Đã học <b>${r.current.doneLessons}</b> / ${r.current.lessons} bài · mỗi tuần học <b>${r.perWeek}</b> bài thì còn khoảng <b>${r.weeksLeft}</b> tuần.`
-      : 'Chúc mừng bạn đã hoàn thành toàn bộ các bài học HSK 1–9.';
+      : (isZh ? 'Chúc mừng bạn đã hoàn thành toàn bộ các bài học HSK 1–9.' : 'Chúc mừng bạn đã hoàn thành toàn bộ các bài học tiếng Nhật.');
 
     const curIdx = r.nodes.findIndex((n) => n.state === 'current');
     const fillPct = curIdx >= 0
@@ -489,8 +496,8 @@
   }
 
   function renderForecast() {
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    if (isZh && Minna.core.forecast) {
+    const code = Minna.core.lang && Minna.core.lang.getCode();
+    if ((code === 'zh' || code === 'ja') && Minna.core.forecast) {
       renderWeekZh();
       renderRoadZh();
       return;
@@ -534,15 +541,21 @@
         const act = btn.dataset.goalAct;
         const lesson = Number(btn.dataset.lesson) || (Minna.core.learnflow && Minna.core.learnflow.currentLesson());
         const nextLesson = Number(btn.dataset.nextLesson) || lesson;
+        const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
         if (act === 'review-then-lesson') Minna.views.session.start('review', [], { thenGuided: true });
         else if (act === 'review') Minna.views.session.start('review');
-        else if (act === 'next-lesson') Minna.views.session.start('guided', { lesson: nextLesson, ignoreQuota: true });
-        else Minna.views.session.start('guided', { lesson });
+        else if (act === 'next-lesson') {
+          if (!isZh) {
+            const list = new Set(progress.config.learnLessons || []);
+            if (nextLesson) list.add(nextLesson);
+            progress.updateConfig({ jaCurrent: nextLesson, learnLessons: [...list].sort((a, b) => a - b) });
+          }
+          Minna.views.session.start('guided', { lesson: nextLesson, ignoreQuota: true });
+        } else Minna.views.session.start('guided', { lesson });
       });
     }
     byId('t-start').addEventListener('click', () => {
-      const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-      if (isZh && Minna.core.learnflow) {
+      if (Minna.core.learnflow) {
         const plan = Minna.core.learnflow.todayPlan();
         if (plan.due) Minna.views.session.start('review', [], { thenGuided: true });
         else if (plan.newCount && plan.lesson) Minna.views.session.start('guided', { lesson: plan.lesson });

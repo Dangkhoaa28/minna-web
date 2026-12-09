@@ -318,5 +318,116 @@
     speakTts(word, slow);
   }
 
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, isSpeakKey };
+  /** Trả về đường dẫn MP3 cho 1 câu hội thoại nếu có trong DIALOG_AUDIO, ngược lại trả null. */
+  function dialogAudioUrl(langCode, lessonId, lineIdx) {
+    const manifest = window.DIALOG_AUDIO;
+    if (!manifest || !langCode || lessonId == null || lineIdx == null) return null;
+    const byLang = manifest[langCode];
+    const arr = byLang && byLang[String(lessonId)];
+    if (!Array.isArray(arr) || arr[lineIdx] !== 1) return null;
+    return `${manifest.base || ''}${langCode}/${lessonId}-${String(lineIdx).padStart(2, '0')}.mp3`;
+  }
+
+  const exSets = {};
+  const gramSets = {};
+
+  /** Băm FNV-1a 32 bit trên mã UTF-16, trả về 8 chữ hex thường. */
+  function fnv1a(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  /** Tra đường dẫn MP3 theo manifest (`EXAMPLE_AUDIO` / `GRAMMAR_AUDIO`) bằng `Set` dựng lười. */
+  function manifestUrl(manifest, cache, langCode, sentence) {
+    if (!manifest || !langCode || !sentence) return null;
+    if (!cache[langCode]) {
+      const list = manifest[langCode];
+      cache[langCode] = Array.isArray(list) ? new Set(list) : new Set();
+    }
+    const hash = fnv1a(String(sentence));
+    if (!cache[langCode].has(hash)) return null;
+    return `${manifest.base || ''}${langCode}/${hash}.mp3`;
+  }
+
+  /** Trả về đường dẫn MP3 cho câu ví dụ từ vựng nếu có trong EXAMPLE_AUDIO, ngược lại trả null. */
+  function exampleAudioUrl(langCode, sentence) {
+    return manifestUrl(window.EXAMPLE_AUDIO, exSets, langCode, sentence);
+  }
+
+  /** Trả về đường dẫn MP3 cho câu ví dụ ngữ pháp nếu có trong GRAMMAR_AUDIO, ngược lại trả null. */
+  function grammarAudioUrl(langCode, sentence) {
+    return manifestUrl(window.GRAMMAR_AUDIO, gramSets, langCode, sentence);
+  }
+
+  /** Phát MP3 theo `url` (hỗ trợ `opts.slow`); thiếu file hoặc lỗi thì gọi `fallback()` đúng một lần. */
+  function speakSentence(url, fallback, opts = {}) {
+    const slow = Boolean(opts && opts.slow);
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.currentTime = 0; } catch {}
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { speechSynthesis.cancel(); } catch {}
+    }
+    let fell = false;
+    const onceFallback = () => {
+      if (fell) return;
+      fell = true;
+      if (fallback) fallback();
+    };
+    if (url && typeof Audio !== 'undefined') {
+      try {
+        const audio = new Audio(url);
+        currentAudio = audio;
+        if (slow) {
+          audio.playbackRate = 0.75;
+          if ('preservesPitch' in audio) audio.preservesPitch = true;
+        }
+        audio.onerror = () => {
+          if (currentAudio === audio) currentAudio = null;
+          onceFallback();
+        };
+        const p = audio.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            if (currentAudio === audio) currentAudio = null;
+            onceFallback();
+          });
+        }
+        return;
+      } catch {}
+    }
+    onceFallback();
+  }
+
+  /** Đọc câu ví dụ từ vựng: ưu tiên MP3 giọng Microsoft, thiếu file hoặc lỗi thì dùng giọng trình duyệt. */
+  function speakExample(langCode, ex) {
+    if (!Array.isArray(ex) || !ex[0]) return;
+    const kanaOf = Minna.core && Minna.core.utils && Minna.core.utils.kanaOf;
+    const url = exampleAudioUrl(langCode, ex[0]);
+    speakSentence(url, () => {
+      const text = langCode === 'zh' ? ex[0] : (kanaOf && ex[1] ? kanaOf(ex[1]) : ex[0]);
+      if (text) speakTts({ kanji: text, reading: text }, false);
+    });
+  }
+
+  /** Đọc câu ví dụ ngữ pháp: ưu tiên MP3 giọng Microsoft, thiếu file hoặc lỗi thì dùng giọng trình duyệt. */
+  function speakGrammar(langCode, sentence, opts = {}) {
+    if (!sentence) return;
+    const slow = Boolean(opts && opts.slow);
+    const url = grammarAudioUrl(langCode, sentence);
+    speakSentence(url, () => {
+      const clean = langCode === 'zh' ? sentence : String(sentence).replace(/\{[^}]+\}/g, '');
+      if (clean) speakTts({ kanji: clean, reading: clean }, slow);
+    }, { slow });
+  }
+
+  Minna.ui.dialogAudioUrl = dialogAudioUrl;
+  Minna.ui.exampleAudioUrl = exampleAudioUrl;
+  Minna.ui.grammarAudioUrl = grammarAudioUrl;
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, grammarAudioUrl, speakGrammar, isSpeakKey };
 })(window.Minna);

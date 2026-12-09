@@ -10,6 +10,12 @@
     radicals: 'kanji:radicals',
     listen: 'grammar:listen',
   };
+  const JA_REDIRECTS = {
+    quiz: 'learn:quiz',
+    cards: 'learn:cards',
+    radicals: 'kanji:radicals',
+    listen: 'grammar:listen',
+  };
   let current = DEFAULT_VIEW;
   let currentParam = '';
 
@@ -18,9 +24,10 @@
     const parts = raw.split('/');
     let name = parts[0] || DEFAULT_VIEW;
     let param = parts.slice(1).join('/');
-    const isZh = Minna.core.lang && Minna.core.lang.getCode() === 'zh';
-    if (isZh && ZH_REDIRECTS[name]) {
-      const [to, defParam] = ZH_REDIRECTS[name].split(':');
+    const code = Minna.core.lang ? Minna.core.lang.getCode() : 'ja';
+    const redir = code === 'zh' ? ZH_REDIRECTS : JA_REDIRECTS;
+    if (redir[name]) {
+      const [to, defParam] = redir[name].split(':');
       name = to;
       if (!param) param = defParam;
     }
@@ -49,7 +56,8 @@
     current = res.name;
     currentParam = res.param;
     for (const name of VIEWS) {
-      document.getElementById(`v-${name}`).classList.toggle('on', name === current);
+      const el = document.getElementById(`v-${name}`);
+      if (el) el.classList.toggle('on', name === current);
     }
     const navTarget = current === 'session' ? Minna.views.session.origin() : current === 'quiz' ? 'learn' : current;
     document.querySelectorAll('nav a').forEach((a) => {

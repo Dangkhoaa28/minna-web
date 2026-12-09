@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/examples-ja-n4.js', 'data/examples-ja-n3.js', 'data/examples-ja-n2.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/dialogs-ja-n4.js', 'data/dialogs-ja-n3.js', 'data/dialogs-ja-n2.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -658,14 +658,15 @@ test('router: zh có 6 mục menu và đổi hướng đường dẫn cũ; ja gi
   assert.deepStrictEqual({ ...zhMinna.router.resolve('#learn/list') }, { name: 'learn', param: 'list' });
 
   const { ctx: jaCtx, Minna: jaMinna } = loadApp();
-  assert.strictEqual(jaMinna.core.lang.current().nav.length, 9);
+  assert.deepStrictEqual([...jaMinna.core.lang.current().nav], ['today', 'learn', 'review', 'kanji', 'grammar', 'stats']);
+  assert.strictEqual(jaMinna.core.lang.t('navLearn'), 'Học');
   jaCtx.location = { hash: '' };
   jaMinna.views = {};
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/router.js'), 'utf8'), jaCtx, { filename: 'js/router.js' });
-  assert.deepStrictEqual({ ...jaMinna.router.resolve('#quiz') }, { name: 'quiz', param: '' });
-  assert.deepStrictEqual({ ...jaMinna.router.resolve('#cards') }, { name: 'cards', param: '' });
-  assert.deepStrictEqual({ ...jaMinna.router.resolve('#radicals') }, { name: 'radicals', param: '' });
-  assert.deepStrictEqual({ ...jaMinna.router.resolve('#listen') }, { name: 'listen', param: '' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#quiz') }, { name: 'learn', param: 'quiz' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#cards') }, { name: 'learn', param: 'cards' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#radicals') }, { name: 'kanji', param: 'radicals' });
+  assert.deepStrictEqual({ ...jaMinna.router.resolve('#listen') }, { name: 'grammar', param: 'listen' });
 });
 
 test('progress.dueIds/schedule ở zh gộp từ + k:, lọc bỏ r: nhưng vẫn giữ dữ liệu r:', () => {
@@ -1405,6 +1406,295 @@ test('SC-003, SC-004 & SC-005 (012): zhseg.checkOrder, segment và dữ liệu h
       assert.ok(!dist.includes(ans), `nhiễu trùng đáp án ở ${id}#${idx}`);
     }
   }
+});
+
+test('SC-001 & SC-002 (014): KANA_JA và kana.makeQuiz', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { kana } = Minna.core;
+  const basic = kana.cellsOf('basic');
+  const voiced = kana.cellsOf('voiced');
+  const yoon = kana.cellsOf('yoon');
+  assert.strictEqual(basic.length, 46);
+  assert.strictEqual(voiced.length, 25);
+  assert.strictEqual(yoon.length, 33);
+  assert.strictEqual(new Set(basic.map((c) => c.r)).size, 46);
+  for (const c of [...basic, ...voiced, ...yoon]) {
+    assert.ok(c.h && c.k && c.r);
+  }
+  const q = kana.makeQuiz('voiced', 'hira', 10);
+  assert.strictEqual(q.length, 10);
+  for (const item of q) {
+    assert.strictEqual(item.options.length, 4);
+    assert.strictEqual(new Set(item.options.map((o) => o.r)).size, 4);
+    assert.strictEqual(item.options.filter((o) => o.h === item.answer.h).length, 1);
+  }
+});
+
+test('SC-003 & SC-008 (014): learnflow.currentLesson, nextChunk và optionsPreview cho ja', () => {
+  const sJa = loadApp({
+    'mnn-lang': JSON.stringify('ja'),
+    'mnn-app': JSON.stringify({ v: 7, config: { learnLessons: [2, 3], jaCurrent: 3 } }),
+  });
+  assert.strictEqual(sJa.Minna.core.learnflow.currentLesson(), 3);
+  const chunk = sJa.Minna.core.learnflow.nextChunk(5);
+  assert.strictEqual(chunk.length, 5);
+  assert.strictEqual(chunk[0].lesson, 3);
+  const prev = sJa.Minna.core.learnflow.optionsPreview({ newPerDay: 10, zhChunk: 5, zhQuizMode: 'choice', zhWriteStep: true });
+  const grpName = sJa.Minna.core.vocab.groupOf(3).name;
+  assert.ok(prev.finishText.includes(grpName), prev.finishText);
+  assert.ok(prev.sample.word && prev.sample.word.lesson === 3);
+
+  // zh vẫn dùng zhCurrent / zhLessons
+  const sZh = loadApp({
+    'mnn-lang': JSON.stringify('zh'),
+    'mnn-app-zh': JSON.stringify({ v: 7, config: { zhLessons: [1002], zhCurrent: 1002 } }),
+  });
+  assert.strictEqual(sZh.Minna.core.learnflow.currentLesson(), 1002);
+});
+
+test('SC-004 (014): Từ khó (recordMistake/recordCorrect) hoạt động cho tiếng Nhật', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { vocab, progress } = Minna.core;
+  const w = vocab.wordsOf([1])[0];
+  progress.grade(w.id, 3); // đã học
+  progress.recordMistake(w.id, 'forgot');
+  progress.recordMistake(w.id, 'forgot');
+  assert.ok(progress.hardList().some((m) => m.id === w.id));
+});
+
+test('SC-004 (015): utils.rubyMarked và utils.kanaOf', () => {
+  const { utils } = loadApp().Minna.core;
+  assert.strictEqual(
+    utils.rubyMarked('{毎朝|まいあさ} 6{時|じ}に'),
+    '<ruby>毎朝<rt>まいあさ</rt></ruby> 6<ruby>時<rt>じ</rt></ruby>に'
+  );
+  assert.strictEqual(utils.kanaOf('{毎朝|まいあさ} 6{時|じ}に'), 'まいあさ 6じに');
+  assert.ok(utils.rubyMarked('a < b {漢|かん}').includes('&lt;'));
+  assert.strictEqual(
+    utils.rubyMarked('{毎朝|まいあさ} {起|お}きます。', '起きます'),
+    '<ruby>毎朝<rt>まいあさ</rt></ruby> <b><ruby>起<rt>お</rt></ruby>きます</b>。'
+  );
+});
+
+test('SC-003 (015): vocab ja bài 1–25 có word.ex (trừ 25:16)', () => {
+  const { vocab } = loadApp({ 'mnn-lang': JSON.stringify('ja') }).Minna.core;
+  assert.strictEqual(vocab.byId['1:0:わたし'].ex[0], 'わたしは アンです。学生です。');
+  for (let l = 1; l <= 25; l++) {
+    for (const w of vocab.wordsOf([l])) {
+      if (w.id === '25:16:どうぞおげんきで') continue;
+      assert.ok(Array.isArray(w.ex) && w.ex.length === 3, `Thiếu ex ở ${w.id}`);
+    }
+  }
+  assert.strictEqual(vocab.byId['25:16:どうぞおげんきで'].ex, null);
+});
+
+test('SC-005 (015): dữ liệu JA_DIALOGS đủ 25 bài N5, fill hợp lệ và 2 câu hỏi 3 đáp án', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const dialogs = ctx.window.JA_DIALOGS;
+  assert.ok(Object.keys(dialogs).length >= 25);
+  for (let l = 1; l <= 25; l++) {
+    const d = dialogs[l];
+    assert.ok(d && Array.isArray(d.lines) && d.lines.length >= 4, `Bài ${l}`);
+    assert.strictEqual(d.q.length, 2);
+    for (const [qt, opts] of d.q) assert.ok(qt && opts.length === 3, `Câu hỏi bài ${l}`);
+    assert.strictEqual(d.fill.length, d.lines.length);
+    for (const [li, ans, dist] of d.fill) {
+      const sent = d.lines[li][1];
+      assert.strictEqual(sent.split(ans).length - 1, 1, `fill bài ${l} câu ${li}: ${ans}`);
+      assert.strictEqual(dist.length, 3);
+      assert.ok(!dist.includes(ans), `nhiễu trùng đáp án bài ${l} câu ${li}`);
+    }
+  }
+});
+
+test('SC-001 (016): mọi từ N4 (26–50), N3 (101–140), N2 (201–233) đều có word.ex hợp lệ', () => {
+  const { vocab } = loadApp({ 'mnn-lang': JSON.stringify('ja') }).Minna.core;
+  const ranges = [];
+  for (let l = 26; l <= 50; l++) ranges.push(l);
+  for (let l = 101; l <= 140; l++) ranges.push(l);
+  for (let l = 201; l <= 233; l++) ranges.push(l);
+  for (const l of ranges) {
+    for (const w of vocab.wordsOf([l])) {
+      assert.ok(Array.isArray(w.ex) && w.ex.length === 3 && w.ex[0], `Thiếu ex ở ${w.id}`);
+    }
+  }
+});
+
+test('SC-002 (016): JA_DIALOGS đủ 123 bài N5–N2, N4–N2 mỗi bài 6 câu, 2 câu hỏi, fill hợp lệ', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const dialogs = ctx.window.JA_DIALOGS;
+  const ids = Object.keys(dialogs).map(Number);
+  assert.strictEqual(ids.length, 123);
+  for (const l of ids) {
+    const d = dialogs[l];
+    if (l > 25) assert.strictEqual(d.lines.length, 6, `Số câu bài ${l}`);
+    else assert.ok(d.lines.length >= 6, `Số câu bài ${l}`);
+    assert.strictEqual(d.q.length, 2, `Số câu hỏi bài ${l}`);
+    assert.strictEqual(d.fill.length, d.lines.length, `Số fill bài ${l}`);
+    for (const [li, ans] of d.fill) {
+      assert.strictEqual(d.lines[li][1].split(ans).length - 1, 1, `fill bài ${l} câu ${li}: ${ans}`);
+    }
+  }
+});
+
+test('SC-003 (016): listenJa.levelOf phân cấp đúng N5, N4, N3, N2', () => {
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  Minna.views = {};
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/views/listen-ja.js'), 'utf8'), ctx, { filename: 'js/views/listen-ja.js' });
+  const { levelOf } = Minna.views.listenJa;
+  assert.strictEqual(levelOf(1), 5);
+  assert.strictEqual(levelOf(25), 5);
+  assert.strictEqual(levelOf(26), 4);
+  assert.strictEqual(levelOf(50), 4);
+  assert.strictEqual(levelOf(101), 3);
+  assert.strictEqual(levelOf(140), 3);
+  assert.strictEqual(levelOf(201), 2);
+  assert.strictEqual(levelOf(233), 2);
+});
+
+test('SC-001, SC-002, SC-003 (017): DIALOG_AUDIO khớp dữ liệu hội thoại, file MP3 tồn tại > 1KB và dialogAudioUrl', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-dialogs.js'), 'utf8'), ctx, { filename: 'data/audio-dialogs.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const manifest = ctx.window.DIALOG_AUDIO;
+  const zhDialogs = ctx.window.ZH_DIALOGS;
+  const jaDialogs = ctx.window.JA_DIALOGS;
+
+  assert.deepStrictEqual(Object.keys(manifest.zh).sort(), Object.keys(zhDialogs).sort());
+  assert.deepStrictEqual(Object.keys(manifest.ja).sort(), Object.keys(jaDialogs).sort());
+
+  for (const [lid, d] of Object.entries(zhDialogs)) {
+    const arr = manifest.zh[lid];
+    assert.strictEqual(arr.length, d.lines.length, `zh ${lid}`);
+    arr.forEach((v, idx) => {
+      if (v === 1) {
+        const fp = path.join(root, manifest.base, 'zh', `${lid}-${String(idx).padStart(2, '0')}.mp3`);
+        assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3: ${fp}`);
+      }
+    });
+  }
+  for (const [lid, d] of Object.entries(jaDialogs)) {
+    const arr = manifest.ja[lid];
+    assert.strictEqual(arr.length, d.lines.length, `ja ${lid}`);
+    arr.forEach((v, idx) => {
+      if (v === 1) {
+        const fp = path.join(root, manifest.base, 'ja', `${lid}-${String(idx).padStart(2, '0')}.mp3`);
+        assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3: ${fp}`);
+      }
+    });
+  }
+
+  assert.strictEqual(Minna.ui.dialogAudioUrl('zh', 1001, 0), 'audio/dlg/zh/1001-00.mp3');
+  assert.strictEqual(Minna.ui.dialogAudioUrl('ja', 5, 2), 'audio/dlg/ja/5-02.mp3');
+  assert.strictEqual(Minna.ui.dialogAudioUrl('ja', 9999, 0), null);
+  assert.strictEqual(Minna.ui.dialogAudioUrl('zh', 1001, 99), null);
+});
+
+test('SC-001, SC-002, SC-003 (018): EXAMPLE_AUDIO khớp câu ví dụ, file MP3 tồn tại > 1KB, fnv1a và exampleAudioUrl', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-examples.js'), 'utf8'), ctx, { filename: 'data/audio-examples.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const { fnv1a, exampleAudioUrl } = Minna.ui.components;
+  assert.strictEqual(fnv1a('わたしは アンです'), 'd745041c');
+
+  const manifest = ctx.window.EXAMPLE_AUDIO;
+  const jaSet = new Set(manifest.ja);
+  const zhSet = new Set(manifest.zh);
+
+  for (const h of manifest.ja) {
+    const fp = path.join(root, manifest.base, 'ja', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 ja: ${fp}`);
+  }
+  for (const h of manifest.zh) {
+    const fp = path.join(root, manifest.base, 'zh', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 zh: ${fp}`);
+  }
+
+  const jaMiss = [];
+  for (const ex of Object.values(ctx.window.JA_EXAMPLES)) {
+    const h = fnv1a(ex[0]);
+    if (!jaSet.has(h)) jaMiss.push(`${h}:${ex[0]}`);
+  }
+  const zhMiss = [];
+  for (const ex of Object.values(ctx.window.ZH_EXAMPLES)) {
+    const h = fnv1a(ex[0]);
+    if (!zhSet.has(h)) zhMiss.push(`${h}:${ex[0]}`);
+  }
+  if (jaMiss.length) console.log('  ja thiếu:', jaMiss.slice(0, 5));
+  if (zhMiss.length) console.log('  zh thiếu:', zhMiss.slice(0, 5));
+  assert.ok(jaMiss.length / Object.keys(ctx.window.JA_EXAMPLES).length <= 0.01, `ja thiếu ${jaMiss.length}`);
+  assert.ok(zhMiss.length / Object.keys(ctx.window.ZH_EXAMPLES).length <= 0.01, `zh thiếu ${zhMiss.length}`);
+
+  const sampleJa = ctx.window.JA_EXAMPLES['1:0:わたし'][0];
+  assert.strictEqual(exampleAudioUrl('ja', sampleJa), `audio/ex/ja/${fnv1a(sampleJa)}.mp3`);
+  assert.strictEqual(exampleAudioUrl('ja', 'câu không tồn tại xyz 123'), null);
+});
+
+test('SC-004 (018): jaCurrent = 26 dù learnLessons còn [1, 25, 26] vẫn học bài 26', () => {
+  const { Minna } = loadApp({
+    'mnn-lang': JSON.stringify('ja'),
+    'mnn-app': JSON.stringify({ v: 7, config: { jaCurrent: 26, learnLessons: [1, 25, 26] } }),
+  });
+  const { learnflow, vocab, progress } = Minna.core;
+  assert.strictEqual(learnflow.currentLesson(), 26);
+  const plan = learnflow.todayPlan();
+  assert.strictEqual(plan.lesson, 26);
+  const chunk = learnflow.nextChunk(progress.newLeftToday());
+  assert.ok(chunk.length > 0);
+  assert.strictEqual(vocab.byId[chunk[0].id].lesson, 26);
+});
+
+test('SC-001, SC-002, SC-003 (019): GRAMMAR_AUDIO khớp câu ngữ pháp, file MP3 tồn tại > 1KB và grammarAudioUrl', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-examples.js'), 'utf8'), ctx, { filename: 'data/audio-examples.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-grammar.js'), 'utf8'), ctx, { filename: 'data/audio-grammar.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const { fnv1a, grammarAudioUrl, exampleAudioUrl } = Minna.ui.components;
+  const manifest = ctx.window.GRAMMAR_AUDIO;
+  const jaSet = new Set(manifest.ja);
+  const zhSet = new Set(manifest.zh);
+
+  for (const h of manifest.ja) {
+    const fp = path.join(root, manifest.base, 'ja', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 gram ja: ${fp}`);
+  }
+  for (const h of manifest.zh) {
+    const fp = path.join(root, manifest.base, 'zh', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 gram zh: ${fp}`);
+  }
+
+  for (const arr of [ctx.window.GRAMMAR_MINNA1, ctx.window.GRAMMAR_MINNA, ctx.window.GRAMMAR_N3, ctx.window.GRAMMAR_N2]) {
+    for (const item of arr || []) {
+      for (const ex of item.ex || []) {
+        if (ex && ex[0]) assert.ok(jaSet.has(fnv1a(ex[0])), `Thiếu hash gram ja: ${ex[0]}`);
+      }
+    }
+  }
+  for (const arr of [ctx.window.GRAMMAR_ZH_HSK1, ctx.window.GRAMMAR_ZH_HSK2, ctx.window.GRAMMAR_ZH_HSK3]) {
+    for (const item of arr || []) {
+      for (const ex of item.ex || []) {
+        if (ex && ex[0]) assert.ok(zhSet.has(fnv1a(ex[0])), `Thiếu hash gram zh ex: ${ex[0]}`);
+      }
+    }
+  }
+  for (const d of Object.values(ctx.window.GRAMMAR_ZH_DETAIL || {})) {
+    for (const f of d.forms || []) if (f && f[0]) assert.ok(zhSet.has(fnv1a(f[0])), `Thiếu hash form: ${f[0]}`);
+    for (const x of d.x || []) if (x && x[0]) assert.ok(zhSet.has(fnv1a(x[0])), `Thiếu hash x: ${x[0]}`);
+    if (d.fix && d.fix[1] && d.fix[1][0]) assert.ok(zhSet.has(fnv1a(d.fix[1][0])), `Thiếu hash fix: ${d.fix[1][0]}`);
+    for (const o of d.ord || []) if (o && o[1]) assert.ok(zhSet.has(fnv1a(o[1])), `Thiếu hash ord: ${o[1]}`);
+  }
+
+  const firstJa = ctx.window.GRAMMAR_MINNA1[0].ex[0][0];
+  assert.strictEqual(grammarAudioUrl('ja', firstJa), `audio/gram/ja/${fnv1a(firstJa)}.mp3`);
+  assert.strictEqual(grammarAudioUrl('ja', 'câu ngữ pháp lạ xyz'), null);
+  const sampleEx = ctx.window.JA_EXAMPLES['1:0:わたし'][0];
+  assert.strictEqual(exampleAudioUrl('ja', sampleEx), `audio/ex/ja/${fnv1a(sampleEx)}.mp3`);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

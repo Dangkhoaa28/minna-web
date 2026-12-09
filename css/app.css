@@ -433,7 +433,7 @@ body {
 .dock .dock-label { font-size: .62rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 /* ---------- Furigana (câu ví dụ) ---------- */
-.furi { line-height: 2.1; }
+.furi { line-height: 2.1; overflow-wrap: anywhere; }
 .furi rt { font-size: 0.55em; opacity: 0.75; letter-spacing: 0; }
 .furi-off .furi rt { display: none; }
 
@@ -1908,4 +1908,92 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
   border-width: 2px;
   border-color: var(--color-error);
   background: color-mix(in oklab, var(--color-error) 12%, var(--color-base-100));
+}
+
+
+/* ---------- Bảng chữ Kana (spec 014) ---------- */
+
+.kn-head5,
+.kn-grid5 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.kn-head3,
+.kn-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.kn-head5 > span,
+.kn-head3 > span {
+  text-align: center;
+}
+
+.kn-cell {
+  position: relative;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  cursor: pointer;
+}
+
+.kn-cell:hover:not(.is-empty) {
+  border-color: var(--color-primary);
+}
+
+.kn-cell.is-on {
+  border-width: 2px;
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+}
+
+.kn-cell.is-empty {
+  background: color-mix(in oklab, var(--color-base-200) 60%, transparent);
+  border-style: dashed;
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kn-ch {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .kn-ch {
+    font-size: 1.35rem;
+  }
+}
+
+.kn-r {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  margin-top: 0.1rem;
+}
+
+.kn-dot {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--color-primary);
+}
+
+.kn-pop {
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 8%, var(--color-base-100));
 }
