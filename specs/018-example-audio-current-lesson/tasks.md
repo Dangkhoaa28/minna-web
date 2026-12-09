@@ -17,7 +17,7 @@
 - [x] T006 `today.js`: nút Mục tiêu, `#t-start`, `#t-learn`, chữ kế hoạch dùng chung nhánh tiếng Trung
 
 ## Hoàn thiện
-- [ ] T007 Kiểm tra tay SC-005, SC-006, SC-007 (máy tính + khổ điện thoại)
-- [ ] T008 `node tests/core.test.js` qua hết; cập nhật README; đánh dấu xong spec
+- [x] T007 Kiểm tra tay SC-005, SC-006, SC-007 (máy tính + khổ điện thoại)
+- [x] T008 `node tests/core.test.js` qua hết; cập nhật README; đánh dấu xong spec
 
 ## Ghi chú

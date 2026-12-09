@@ -66,7 +66,7 @@ Thứ tự thẻ `<script>` trong `index.html` chính là thứ tự phụ thu�
 
 ## Trang Hôm nay
 
-- **Mục tiêu hôm nay**: vòng tròn 2 màu (vòng ngoài: phần từ mới đang học theo bài; vòng trong: phần ôn tập hằng ngày) kèm nút bắt đầu học/ôn.
+- **Mục tiêu hôm nay**: vòng tròn 2 màu (vòng ngoài: phần từ mới đang học đúng theo bài đang chọn ở trang Học; vòng trong: phần ôn tập hằng ngày) kèm nút bắt đầu học/ôn.
 - **Lịch tuần & Chặng đường học**: lịch hoàn thành trong tuần, lộ trình theo cấp N5 / N4 / N3 / N2 (kèm số bài và tỉ lệ hoàn thành), chuỗi ngày học 20 tuần và từ khó cần ôn riêng.
 - **Bắt đầu hôm nay**: một phiên gộp các từ đến hạn ôn và từ mới còn lại theo chỉ tiêu. Vòng tròn hiện số thẻ đã xong / tổng hôm nay.
 - **Chuỗi ngày học**: lịch hoạt động 20 tuần (ô đậm = học nhiều, ô có viền vàng = đạt mục tiêu ngày), kỷ lục chuỗi ngày và huy hiệu 3 / 7 / 14 / 30 / 100 ngày.
@@ -78,7 +78,7 @@ Thứ tự thẻ `<script>` trong `index.html` chính là thứ tự phụ thu�
 
 - **Thanh điều hướng 6 mục**: `Hôm nay` (`#today`), `Học` (`#learn`), `Ôn tập` (`#review`), `Chữ` (`#kanji`), `Ngữ pháp & Nghe` (`#grammar`), `Thống kê` (`#stats`), kèm bộ chuyển `Nhật / Trung` và giao diện theo mùa. Flashcard (`#learn/cards`) nằm trong mục **Luyện thêm** của trang Học.
 - **Trang Chữ (`#kanji`)**: có 3 tab **Hiragana · Katakana** (4 bảng kana từ `data/kana-ja.js`, ghi chú phát âm, bài kiểm tra nhanh 10 câu), **Kanji** (625 chữ Minna 25–50) và **Bộ thủ**.
-- **Trang Học (`#learn`)**: chọn cấp **N5 / N4 / N3 / N2**, thẻ **Bài 0 · Bảng chữ Kana**, bảng **Tuỳ chọn** (4 câu hỏi về tốc độ và số từ mới mỗi ngày) và màn **học từ mới theo nhóm** (Xem thẻ + thông tin kanji/On-Kun + **Câu ví dụ** có furigana cho cả N5–N2 -> Viết theo nét KanjiVG với từ có kanji -> Gõ kiểm tra romaji/kana -> Hoàn thành).
+- **Trang Học (`#learn`)**: chọn cấp **N5 / N4 / N3 / N2**, thẻ **Bài 0 · Bảng chữ Kana**, bảng **Tuỳ chọn** (4 câu hỏi về tốc độ và số từ mới mỗi ngày) và màn **học từ mới theo nhóm** (Xem thẻ + thông tin kanji/On-Kun + **Câu ví dụ** có furigana cho cả N5–N2 -> Viết theo nét KanjiVG với từ có kanji -> Gõ kiểm tra romaji/kana -> Hoàn thành). Câu ví dụ đọc bằng file MP3 giọng Microsoft (`audio/ex/` theo danh sách `data/audio-examples.js`), thiếu file thì tự đọc lại bằng giọng trình duyệt; khi sửa câu ví dụ chạy lại `python tools/tts_examples.py`.
 
 Phím tắt: Space lật thẻ, 1–4 chấm điểm, ← → chuyển thẻ, 1–4 chọn đáp án, **A** nghe phát âm (khi học, ôn, Flashcard và Kiểm tra).
 
