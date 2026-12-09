@@ -11,7 +11,7 @@
 - [x] T003 `components.js`: `manifestUrl`, `speakSentence` (có đọc chậm), `grammarAudioUrl`, `speakGrammar`; `speakExample` dùng lại; test SC-001, SC-002, SC-003
 
 ## Giai đoạn 2: Trang Ngữ pháp
-- [ ] T004 `grammar.js`: nút 🔊 danh sách, `speakGrammarSentence` (▶, 🐢, 3 dạng câu), xếp chữ đúng, bài kiểm tra → `speakGrammar`
+- [x] T004 `grammar.js`: nút 🔊 danh sách, `speakGrammarSentence` (▶, 🐢, 3 dạng câu), xếp chữ đúng, bài kiểm tra → `speakGrammar`
 
 ## Hoàn thiện
 - [ ] T005 Kiểm tra tay SC-004, SC-005, SC-006 (máy tính + khổ điện thoại)

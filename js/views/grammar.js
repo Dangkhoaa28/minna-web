@@ -4,7 +4,7 @@
 
   const { furigana, pinyinRuby, byId, shuffle, escapeHtml: esc } = Minna.core.utils;
   const { progress, grammar, lang, zhseg, vocab } = Minna.core;
-  const { speak } = Minna.ui.components;
+  const { speakGrammar } = Minna.ui.components;
   const isZh = lang && lang.getCode() === 'zh';
 
   const OPTION_COUNT = 4;
@@ -206,8 +206,7 @@
   }
 
   function speakGrammarSentence(rawText, slow = false) {
-    const clean = isZh ? rawText : String(rawText || '').replace(/\{[^}]+\}/g, '');
-    speak({ kanji: clean, reading: clean }, { slow });
+    speakGrammar(lang ? lang.getCode() : (isZh ? 'zh' : 'ja'), rawText, { slow });
   }
 
   function patternHtml(item, group) {
@@ -553,7 +552,7 @@
       const say = e.target.closest('[data-say]');
       if (say) {
         const ex = grammar.byId[say.dataset.say].examples[Number(say.dataset.ex)];
-        if (ex) speak({ kanji: ex[0], reading: ex[0] });
+        if (ex) speakGrammar(lang ? lang.getCode() : 'ja', ex[0]);
       }
     });
     byId('g-run').addEventListener('click', (e) => {
@@ -636,7 +635,7 @@
           const ord = ords[orderState.idx];
           const ok = zhseg ? zhseg.checkOrder(orderState.picked, ord) : false;
           orderState.result = ok ? 'ok' : 'bad';
-          if (ok) speak({ kanji: ord[1], reading: ord[1] });
+          if (ok) speakGrammar(lang ? lang.getCode() : 'zh', ord[1]);
           render();
           return;
         }
@@ -680,7 +679,7 @@
     if (!quiz || quiz.finished) return;
     if (Minna.ui.components.isSpeakKey(e)) {
       const ex = grammar.byId[quiz.questions[quiz.index].id].examples[0];
-      if (ex) speak({ kanji: ex[0], reading: ex[0] });
+      if (ex) speakGrammar(lang ? lang.getCode() : 'ja', ex[0]);
       return;
     }
     if (/^[1-4]$/.test(e.key)) pick(Number(e.key) - 1);
