@@ -17,7 +17,7 @@
 - [x] T005 Kiểm tra ô Nghe ở trang Học bài N4/N3/N2 mở đúng bài và đúng cấp; kiểm tra tay SC-004
 
 ## Hoàn thiện
-- [ ] T006 `node tests/core.test.js` qua hết; so zh với ảnh T000 (SC-006); gửi ảnh cho chủ dự án
-- [ ] T007 Cập nhật README và đánh dấu xong spec
+- [x] T006 `node tests/core.test.js` qua hết; so zh với ảnh T000 (SC-006); gửi ảnh cho chủ dự án
+- [x] T007 Cập nhật README và đánh dấu xong spec
 
 ## Ghi chú
