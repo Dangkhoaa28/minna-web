@@ -13,6 +13,11 @@
 <script src="vendor/tailwind-browser.js?v=20261202r"></script>
 <link rel="stylesheet" href="css/app.css?v=20261209a">
 <link rel="stylesheet" href="css/kanji.css?v=20261202r">
+<!-- Ẩn menu và tên app cho tới khi JS áp đúng ngôn ngữ, tránh chớp chữ cũ (Flashcard, Kanji…) khi tải lại trang lúc đổi Nhật/Trung. Tự hiện sau 3 giây nếu JS lỗi. -->
+<style>
+html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-ready) header a[href="#today"] { visibility: hidden; animation: nav-fallback 0s 3s forwards; }
+@keyframes nav-fallback { to { visibility: visible; } }
+</style>
 </head>
 <body class="min-h-screen bg-base-200 text-base-content pb-24 lg:pb-8">
 
@@ -544,8 +549,14 @@
 <script src="data/dialogs-zh-hsk2.js?v=20261209b"></script>
 <script src="data/dialogs-zh-hsk3.js?v=20261209b"></script>
 <script src="data/dialogs-ja-n5.js?v=20261209d"></script>
+<script src="data/dialogs-ja-n4.js?v=20261209e"></script>
+<script src="data/dialogs-ja-n3.js?v=20261209e"></script>
+<script src="data/dialogs-ja-n2.js?v=20261209e"></script>
 <script src="data/furigana.js?v=20261202r"></script>
 <script src="data/examples-ja-n5.js?v=20261209d"></script>
+<script src="data/examples-ja-n4.js?v=20261209e"></script>
+<script src="data/examples-ja-n3.js?v=20261209e"></script>
+<script src="data/examples-ja-n2.js?v=20261209e"></script>
 <script src="data/kana-ja.js?v=20261209c"></script>
 <script src="js/config.js?v=20261202r"></script>
 <!-- Lõi: không phụ thuộc giao diện -->
@@ -603,7 +614,7 @@
 <script src="js/views/listen-zh.js?v=20261209b"></script>
 <script src="js/views/listen-ja.js?v=20261209d"></script>
 <script src="js/views/stats.js?v=20261202r"></script>
-<script src="js/router.js?v=20261209c"></script>
+<script src="js/router.js?v=20261209e"></script>
 <script src="js/main.js?v=20261202r"></script>
 </body>
 </html>

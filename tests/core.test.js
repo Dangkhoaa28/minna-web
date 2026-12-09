@@ -16,7 +16,7 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/examples-ja-n4.js', 'data/examples-ja-n3.js', 'data/examples-ja-n2.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/dialogs-ja-n4.js', 'data/dialogs-ja-n3.js', 'data/dialogs-ja-n2.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
     'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
@@ -1476,7 +1476,7 @@ test('SC-004 (015): utils.rubyMarked và utils.kanaOf', () => {
   );
 });
 
-test('SC-003 (015): vocab ja bài 1–25 có word.ex, bài 26 có ex === null', () => {
+test('SC-003 (015): vocab ja bài 1–25 có word.ex (trừ 25:16)', () => {
   const { vocab } = loadApp({ 'mnn-lang': JSON.stringify('ja') }).Minna.core;
   assert.strictEqual(vocab.byId['1:0:わたし'].ex[0], 'わたしは アンです。学生です。');
   for (let l = 1; l <= 25; l++) {
@@ -1485,13 +1485,13 @@ test('SC-003 (015): vocab ja bài 1–25 có word.ex, bài 26 có ex === null', 
       assert.ok(Array.isArray(w.ex) && w.ex.length === 3, `Thiếu ex ở ${w.id}`);
     }
   }
-  assert.strictEqual(vocab.wordsOf([26])[0].ex, null);
+  assert.strictEqual(vocab.byId['25:16:どうぞおげんきで'].ex, null);
 });
 
-test('SC-005 (015): dữ liệu JA_DIALOGS đủ 25 bài, fill hợp lệ và 2 câu hỏi 3 đáp án', () => {
+test('SC-005 (015): dữ liệu JA_DIALOGS đủ 25 bài N5, fill hợp lệ và 2 câu hỏi 3 đáp án', () => {
   const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
   const dialogs = ctx.window.JA_DIALOGS;
-  assert.strictEqual(Object.keys(dialogs).length, 25);
+  assert.ok(Object.keys(dialogs).length >= 25);
   for (let l = 1; l <= 25; l++) {
     const d = dialogs[l];
     assert.ok(d && Array.isArray(d.lines) && d.lines.length >= 4, `Bài ${l}`);
@@ -1503,6 +1503,36 @@ test('SC-005 (015): dữ liệu JA_DIALOGS đủ 25 bài, fill hợp lệ và 2 
       assert.strictEqual(sent.split(ans).length - 1, 1, `fill bài ${l} câu ${li}: ${ans}`);
       assert.strictEqual(dist.length, 3);
       assert.ok(!dist.includes(ans), `nhiễu trùng đáp án bài ${l} câu ${li}`);
+    }
+  }
+});
+
+test('SC-001 (016): mọi từ N4 (26–50), N3 (101–140), N2 (201–233) đều có word.ex hợp lệ', () => {
+  const { vocab } = loadApp({ 'mnn-lang': JSON.stringify('ja') }).Minna.core;
+  const ranges = [];
+  for (let l = 26; l <= 50; l++) ranges.push(l);
+  for (let l = 101; l <= 140; l++) ranges.push(l);
+  for (let l = 201; l <= 233; l++) ranges.push(l);
+  for (const l of ranges) {
+    for (const w of vocab.wordsOf([l])) {
+      assert.ok(Array.isArray(w.ex) && w.ex.length === 3 && w.ex[0], `Thiếu ex ở ${w.id}`);
+    }
+  }
+});
+
+test('SC-002 (016): JA_DIALOGS đủ 123 bài N5–N2, N4–N2 mỗi bài 6 câu, 2 câu hỏi, fill hợp lệ', () => {
+  const { ctx } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const dialogs = ctx.window.JA_DIALOGS;
+  const ids = Object.keys(dialogs).map(Number);
+  assert.strictEqual(ids.length, 123);
+  for (const l of ids) {
+    const d = dialogs[l];
+    if (l > 25) assert.strictEqual(d.lines.length, 6, `Số câu bài ${l}`);
+    else assert.ok(d.lines.length >= 6, `Số câu bài ${l}`);
+    assert.strictEqual(d.q.length, 2, `Số câu hỏi bài ${l}`);
+    assert.strictEqual(d.fill.length, d.lines.length, `Số fill bài ${l}`);
+    for (const [li, ans] of d.fill) {
+      assert.strictEqual(d.lines[li][1].split(ans).length - 1, 1, `fill bài ${l} câu ${li}: ${ans}`);
     }
   }
 });
