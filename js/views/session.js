@@ -27,7 +27,9 @@
   function setSay(word) {
     sayWord = word || null;
     const btn = byId('s-say');
-    if (btn && btn.parentElement) btn.parentElement.hidden = !sayWord;
+    // Phiên "Học tiếp" (guided) đã có nút Nghe ngay trong thẻ nên ẩn nút nghe ở dưới cùng.
+    const guided = session && session.kind === 'guided';
+    if (btn && btn.parentElement) btn.parentElement.hidden = !sayWord || guided;
   }
 
   function itemOf(id) {
@@ -974,6 +976,7 @@
           else if (act === 'say-ex') {
             const w = g.chunk[g.idx];
             if (w && w.ex) {
+              const isZh = lang && lang.getCode() === 'zh';
               const text = isZh ? w.ex[0] : (kanaOf && w.ex[1] ? kanaOf(w.ex[1]) : w.ex[0]);
               if (text) speak({ kanji: text, reading: text });
             }
