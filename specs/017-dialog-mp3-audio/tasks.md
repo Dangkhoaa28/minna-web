@@ -12,7 +12,7 @@
 - [x] T003 `dialogAudioUrl` trong `js/ui/components.js`; test SC-001, SC-002, SC-003
 
 ## Giai đoạn 2: Phát MP3
-- [ ] T004 `listen-zh.js`: phát MP3, đọc chậm, Dừng, dự phòng giọng trình duyệt
+- [x] T004 `listen-zh.js`: phát MP3, đọc chậm, Dừng, dự phòng giọng trình duyệt
 - [ ] T005 `listen-ja.js`: giống T004
 - [ ] T006 Kiểm tra tay SC-004, SC-005, SC-006 (máy tính + khổ điện thoại)
 

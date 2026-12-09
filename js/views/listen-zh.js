@@ -4,7 +4,7 @@
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
   const { progress, learnflow, zhseg, vocab } = Minna.core;
-  const { speak } = Minna.ui.components;
+  const { speak, dialogAudioUrl } = Minna.ui.components;
 
   const DIALOGS = window.ZH_DIALOGS || {};
   const LESSON_IDS = Object.keys(DIALOGS).map(Number).sort((a, b) => a - b);
@@ -16,6 +16,22 @@
   let cachedVoices = [];
   let vocabMap = null;
   let dictCache = null;
+  let audioEl = null;
+  let pendingResolve = null;
+
+  function getAudio() {
+    if (!audioEl && typeof Audio !== 'undefined') {
+      audioEl = new Audio();
+      audioEl.preload = 'auto';
+    }
+    return audioEl;
+  }
+
+  function clearAudioHandlers(a) {
+    if (!a) return;
+    a.onended = null;
+    a.onerror = null;
+  }
 
   const state = {
     level: null,
@@ -53,6 +69,15 @@
     state.playing = false;
     state.lineIdx = -1;
     activeUtts = [];
+    if (audioEl) {
+      clearAudioHandlers(audioEl);
+      try { audioEl.pause(); audioEl.currentTime = 0; } catch {}
+    }
+    if (pendingResolve) {
+      const r = pendingResolve;
+      pendingResolve = null;
+      r(false);
+    }
     if (hasTts && window.speechSynthesis.cancel) window.speechSynthesis.cancel();
     if (hostEl) {
       hostEl.querySelectorAll('.lzh-line.is-playing').forEach((el) => el.classList.remove('is-playing'));
@@ -65,7 +90,7 @@
     if (!location.hash.startsWith('#grammar/listen') && !location.hash.startsWith('#listen')) stop();
   });
 
-  function sayLine(text, role, opts = {}) {
+  function sayTts(text, role, opts = {}) {
     if (!hasTts) return Promise.resolve();
     const myToken = playToken;
     const vs = voicesZh();
@@ -87,6 +112,54 @@
     });
   }
 
+  function playMp3(url, opts, fallbackFn) {
+    const a = getAudio();
+    if (!a) return fallbackFn();
+    const myToken = playToken;
+    if (pendingResolve) {
+      const r = pendingResolve;
+      pendingResolve = null;
+      r(false);
+    }
+    clearAudioHandlers(a);
+    try { a.pause(); a.currentTime = 0; } catch {}
+    a.src = url;
+    a.playbackRate = opts.slow ? 0.75 : 1;
+    if ('preservesPitch' in a) a.preservesPitch = true;
+    return new Promise((resolve) => {
+      pendingResolve = resolve;
+      const finish = (ok) => {
+        if (pendingResolve === resolve) pendingResolve = null;
+        clearAudioHandlers(a);
+        resolve(ok);
+      };
+      a.onended = () => finish(myToken === playToken);
+      a.onerror = () => {
+        clearAudioHandlers(a);
+        if (myToken !== playToken) { finish(false); return; }
+        if (pendingResolve === resolve) pendingResolve = null;
+        fallbackFn().then(resolve);
+      };
+      const p = a.play();
+      if (p && p.catch) {
+        p.catch(() => {
+          clearAudioHandlers(a);
+          if (myToken !== playToken) { finish(false); return; }
+          if (pendingResolve === resolve) pendingResolve = null;
+          fallbackFn().then(resolve);
+        });
+      }
+    });
+  }
+
+  function sayLine(text, role, opts = {}) {
+    const url = (opts.lineIdx != null && dialogAudioUrl)
+      ? dialogAudioUrl('zh', state.lesson, opts.lineIdx)
+      : null;
+    if (url) return playMp3(url, opts, () => sayTts(text, role, opts));
+    return sayTts(text, role, opts);
+  }
+
   function sleep(ms) {
     return new Promise((r) => setTimeout(r, ms));
   }
@@ -100,7 +173,7 @@
       if (myToken !== playToken) return false;
       state.lineIdx = i;
       updatePlayingLine(i, d.lines.length);
-      const ok = await sayLine(d.lines[i][1], d.lines[i][0], opts);
+      const ok = await sayLine(d.lines[i][1], d.lines[i][0], { ...opts, lineIdx: i });
       if (!ok || myToken !== playToken) return false;
       if (i < d.lines.length - 1) {
         await sleep(350);
@@ -566,7 +639,7 @@
         if (line) {
           state.lineIdx = li;
           updatePlayingLine(li, d.lines.length);
-          sayLine(line[1], line[0], { slow: false }).then(() => {
+          sayLine(line[1], line[0], { slow: false, lineIdx: li }).then(() => {
             state.lineIdx = -1;
             updatePlayingLine(-1, d.lines.length);
           });
@@ -603,13 +676,13 @@
       if (e.target.closest('#lzh-s3-play')) {
         stop();
         const line = d.lines[state.s3.i];
-        if (line) sayLine(line[1], line[0], { slow: false });
+        if (line) sayLine(line[1], line[0], { slow: false, lineIdx: state.s3.i });
         return;
       }
       if (e.target.closest('#lzh-s3-slow')) {
         stop();
         const line = d.lines[state.s3.i];
-        if (line) sayLine(line[1], line[0], { slow: true });
+        if (line) sayLine(line[1], line[0], { slow: true, lineIdx: state.s3.i });
         return;
       }
       const fillBtn = e.target.closest('[data-lzh-fill]');
@@ -626,7 +699,7 @@
         state.s3.results[state.s3.i] = ok;
         if (!ok) {
           const line = d.lines[state.s3.i];
-          if (line) sayLine(line[1], line[0], { slow: false });
+          if (line) sayLine(line[1], line[0], { slow: false, lineIdx: state.s3.i });
         }
         renderCurrent();
         return;
