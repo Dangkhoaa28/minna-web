@@ -1592,4 +1592,46 @@ test('SC-001, SC-002, SC-003 (017): DIALOG_AUDIO khớp dữ liệu hội thoạ
   assert.strictEqual(Minna.ui.dialogAudioUrl('zh', 1001, 99), null);
 });
 
+test('SC-001, SC-002, SC-003 (018): EXAMPLE_AUDIO khớp câu ví dụ, file MP3 tồn tại > 1KB, fnv1a và exampleAudioUrl', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-examples.js'), 'utf8'), ctx, { filename: 'data/audio-examples.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const { fnv1a, exampleAudioUrl } = Minna.ui.components;
+  assert.strictEqual(fnv1a('わたしは アンです'), 'd745041c');
+
+  const manifest = ctx.window.EXAMPLE_AUDIO;
+  const jaSet = new Set(manifest.ja);
+  const zhSet = new Set(manifest.zh);
+
+  for (const h of manifest.ja) {
+    const fp = path.join(root, manifest.base, 'ja', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 ja: ${fp}`);
+  }
+  for (const h of manifest.zh) {
+    const fp = path.join(root, manifest.base, 'zh', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 zh: ${fp}`);
+  }
+
+  const jaMiss = [];
+  for (const ex of Object.values(ctx.window.JA_EXAMPLES)) {
+    const h = fnv1a(ex[0]);
+    if (!jaSet.has(h)) jaMiss.push(`${h}:${ex[0]}`);
+  }
+  const zhMiss = [];
+  for (const ex of Object.values(ctx.window.ZH_EXAMPLES)) {
+    const h = fnv1a(ex[0]);
+    if (!zhSet.has(h)) zhMiss.push(`${h}:${ex[0]}`);
+  }
+  if (jaMiss.length) console.log('  ja thiếu:', jaMiss.slice(0, 5));
+  if (zhMiss.length) console.log('  zh thiếu:', zhMiss.slice(0, 5));
+  assert.ok(jaMiss.length / Object.keys(ctx.window.JA_EXAMPLES).length <= 0.01, `ja thiếu ${jaMiss.length}`);
+  assert.ok(zhMiss.length / Object.keys(ctx.window.ZH_EXAMPLES).length <= 0.01, `zh thiếu ${zhMiss.length}`);
+
+  const sampleJa = ctx.window.JA_EXAMPLES['1:0:わたし'][0];
+  assert.strictEqual(exampleAudioUrl('ja', sampleJa), `audio/ex/ja/${fnv1a(sampleJa)}.mp3`);
+  assert.strictEqual(exampleAudioUrl('ja', 'câu không tồn tại xyz 123'), null);
+});
+
 console.log(`\n${passed} bài kiểm thử đã qua.`);

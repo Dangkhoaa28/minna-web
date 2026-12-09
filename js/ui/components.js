@@ -328,6 +328,72 @@
     return `${manifest.base || ''}${langCode}/${lessonId}-${String(lineIdx).padStart(2, '0')}.mp3`;
   }
 
+  const exSets = {};
+
+  /** Băm FNV-1a 32 bit trên mã UTF-16, trả về 8 chữ hex thường. */
+  function fnv1a(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  /** Trả về đường dẫn MP3 cho câu ví dụ từ vựng nếu có trong EXAMPLE_AUDIO, ngược lại trả null. */
+  function exampleAudioUrl(langCode, sentence) {
+    const manifest = window.EXAMPLE_AUDIO;
+    if (!manifest || !langCode || !sentence) return null;
+    if (!exSets[langCode]) {
+      const list = manifest[langCode];
+      exSets[langCode] = Array.isArray(list) ? new Set(list) : new Set();
+    }
+    const hash = fnv1a(String(sentence));
+    if (!exSets[langCode].has(hash)) return null;
+    return `${manifest.base || ''}${langCode}/${hash}.mp3`;
+  }
+
+  /** Đọc câu ví dụ từ vựng: ưu tiên MP3 giọng Microsoft, thiếu file hoặc lỗi thì dùng giọng trình duyệt. */
+  function speakExample(langCode, ex) {
+    if (!Array.isArray(ex) || !ex[0]) return;
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.currentTime = 0; } catch {}
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try { speechSynthesis.cancel(); } catch {}
+    }
+    const kanaOf = Minna.core && Minna.core.utils && Minna.core.utils.kanaOf;
+    let fell = false;
+    const fallback = () => {
+      if (fell) return;
+      fell = true;
+      const text = langCode === 'zh' ? ex[0] : (kanaOf && ex[1] ? kanaOf(ex[1]) : ex[0]);
+      if (text) speakTts({ kanji: text, reading: text }, false);
+    };
+    const url = exampleAudioUrl(langCode, ex[0]);
+    if (url && typeof Audio !== 'undefined') {
+      try {
+        const audio = new Audio(url);
+        currentAudio = audio;
+        audio.onerror = () => {
+          if (currentAudio === audio) currentAudio = null;
+          fallback();
+        };
+        const p = audio.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            if (currentAudio === audio) currentAudio = null;
+            fallback();
+          });
+        }
+        return;
+      } catch {}
+    }
+    fallback();
+  }
+
   Minna.ui.dialogAudioUrl = dialogAudioUrl;
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, dialogAudioUrl, isSpeakKey };
+  Minna.ui.exampleAudioUrl = exampleAudioUrl;
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, isSpeakKey };
 })(window.Minna);

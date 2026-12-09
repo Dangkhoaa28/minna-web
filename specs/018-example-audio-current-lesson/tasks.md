@@ -8,8 +8,8 @@
 - [x] T001 Commit file âm thanh + manifest + script có sẵn (`chore: thêm file MP3 câu ví dụ`)
 
 ## Giai đoạn 1: MP3 câu ví dụ
-- [ ] T002 `index.html` nạp `data/audio-examples.js`
-- [ ] T003 `fnv1a`, `exampleAudioUrl`, `speakExample` trong `js/ui/components.js`; test SC-001, SC-002, SC-003
+- [x] T002 `index.html` nạp `data/audio-examples.js`
+- [x] T003 `fnv1a`, `exampleAudioUrl`, `speakExample` trong `js/ui/components.js`; test SC-001, SC-002, SC-003
 - [ ] T004 Nút 🔊 câu ví dụ (session.js và chỗ khác nếu có) dùng `speakExample`
 
 ## Giai đoạn 2: Hôm nay theo bài đang học (tiếng Nhật)
