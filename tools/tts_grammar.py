@@ -8,7 +8,7 @@ Chạy (cần mạng tới speech.platform.bing.com, cần node + ffmpeg):
 Tên file = mã băm FNV-1a 32 bit (8 chữ số hex, chữ thường) của câu đúng như trong dữ liệu (chuỗi UTF-16 như JS),
 giống tools/tts_examples.py. Câu trùng nhau dùng chung 1 file.
 Câu lấy từ: ex[0] của GRAMMAR_MINNA1/MINNA/N3/N2 (ja) và GRAMMAR_ZH_HSK1-3 (zh); thêm phần chi tiết
-GRAMMAR_ZH_DETAIL: forms[i][0], x[i][0], fix[1][0], ord[i][1].
+GRAMMAR_ZH_DETAIL: forms[i][0], x[i][0], fix[1][0], ord[i][1]; GRAMMAR_JA_DETAIL: forms[i][0], x[i][0].
 
 Kết quả:
     audio/gram/ja/<hash>.mp3, audio/gram/zh/<hash>.mp3
@@ -27,12 +27,14 @@ MANIFEST = os.path.join(ROOT, "data", "audio-grammar.js")
 PROXY = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
 
 FILES = {
-    "ja": ["grammar.js", "furigana.js"],
+    "ja": ["grammar.js", "grammar-ja-detail.js", "furigana.js"],
     "zh": ["grammar-zh.js", "grammar-zh-detail.js"],
 }
 VOICE = {"ja": "ja-JP-NanamiNeural", "zh": "zh-CN-XiaoxiaoNeural"}
 RATE = {"ja": "-10%", "zh": "-15%"}
 BITRATE = "32k"
+# MINNA_TRUST_CACHE=1: coi câu đã có trong cache là đã có file (khi chạy trên máy không có thư mục audio cũ).
+TRUST_CACHE = os.environ.get("MINNA_TRUST_CACHE") == "1"
 
 
 def fnv1a(s):
@@ -49,8 +51,9 @@ def load(lang):
     """Trả về danh sách (câu gốc, câu để đọc)."""
     js = ("global.window={};const fs=require('fs');for(const f of process.argv.slice(1))eval(fs.readFileSync(f,'utf8'));"
           "const W=window,out=[];const add=(t,sp)=>{if(t)out.push([t,sp||t]);};"
-          "const kana=(t)=>{const m=(W.FURIGANA||{})[t];return m?m.replace(/\\{([^|{}]+)\\|([^{}]+)\\}/g,'$2'):String(t).replace(/\\{[^}]+\\}/g,'');};"
-          "if(process.env.L==='ja'){for(const k of ['GRAMMAR_MINNA1','GRAMMAR_MINNA','GRAMMAR_N3','GRAMMAR_N2'])for(const g of W[k]||[])for(const e of g.ex||[])add(e[0],kana(e[0]));}"
+          "const kana=(t)=>{const m=(W.FURIGANA||{})[t];const r=m?m.replace(/\\{([^|{}]+)\\|([^{}]+)\\}/g,'$2'):String(t).replace(/\\{[^}]+\\}/g,'');return r.indexOf('→')<0?r:r.replace(/\\s*→\\s*/g,'、');};"
+          "if(process.env.L==='ja'){for(const k of ['GRAMMAR_MINNA1','GRAMMAR_MINNA','GRAMMAR_N3','GRAMMAR_N2'])for(const g of W[k]||[])for(const e of g.ex||[])add(e[0],kana(e[0]));"
+          "for(const d of Object.values(W.GRAMMAR_JA_DETAIL||{})){(d.forms||[]).forEach(f=>f&&add(f[0],kana(f[0])));(d.x||[]).forEach(e=>add(e[0],kana(e[0])));}}"
           "else{for(const k of ['GRAMMAR_ZH_HSK1','GRAMMAR_ZH_HSK2','GRAMMAR_ZH_HSK3'])for(const g of W[k]||[])for(const e of g.ex||[])add(e[0]);"
           "for(const d of Object.values(W.GRAMMAR_ZH_DETAIL||{})){(d.forms||[]).forEach(f=>f&&add(f[0]));(d.x||[]).forEach(e=>add(e[0]));"
           "if(d.fix&&d.fix[1])add(d.fix[1][0]);(d.ord||[]).forEach(o=>add(o[1]));}}"
@@ -97,7 +100,7 @@ async def main(force):
             h = hashlib.sha1(("%s|%s|%s|%s" % (text, VOICE[lang], RATE[lang], BITRATE)).encode()).hexdigest()[:12]
             ck = "%s/%s" % (lang, name)
             dst = os.path.join(OUT, lang, name + ".mp3")
-            if cache.get(ck) == h and os.path.exists(dst):
+            if cache.get(ck) == h and (os.path.exists(dst) or TRUST_CACHE):
                 have[lang].add(name)
                 continue
             jobs.append((ck, h, text, lang, name, dst))

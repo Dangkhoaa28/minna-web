@@ -494,7 +494,7 @@ body {
 
 /* Trang Học lộ trình tiếng Trung */
 .lz-topbar { align-items: center; }
-.lz-hero { max-width: 720px; }
+.lz-hero { width: 100%; } /* chiếm hết cột, không lệch trái khi thu nửa màn hình */
 .hanzi-char-btn {
   background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer;
   border-bottom: 1px dashed color-mix(in oklab, currentColor 35%, transparent);
@@ -840,48 +840,61 @@ button.week-tile:hover {
 
 /* ---------- Trang Học & Dải bài lướt ngang (spec 011) ---------- */
 
+/* Thanh chọn cấp N5 · N4 · N3 · N2: các ô bằng nhau, chiếm hết chiều ngang, nút Tuỳ chọn cao bằng */
+.lz-levelbar { display: flex; align-items: stretch; gap: 0.6rem; }
 .lz-levels {
-  display: flex;
-  gap: 0.45rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--lv-n, 4), minmax(0, 1fr));
+  gap: 0.6rem;
 }
-.lz-levels::-webkit-scrollbar { display: none; }
-
 .lz-lv {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  min-width: 84px;
-  padding: 0.45rem 0.65rem;
-  border-radius: 0.65rem;
+  align-items: stretch;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.6rem 0.85rem 0.7rem;
+  border-radius: 0.9rem;
   border: 1px solid var(--color-base-300);
   background: var(--color-base-100);
+  text-align: left;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 0.12s ease, background-color 0.12s ease;
+  transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
 }
-
+.lz-lv:hover { border-color: var(--color-primary); transform: translateY(-1px); }
+.lz-lv-top { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; }
+.lz-lv-name { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.01em; line-height: 1.2; }
+.lz-lv-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: var(--color-success); flex-shrink: 0; }
+.lz-lv-sub { font-size: 0.75rem; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lz-lv.is-active {
   background: var(--color-primary);
   color: var(--color-primary-content);
   border-color: var(--color-primary);
+  box-shadow: 0 8px 20px -10px color-mix(in oklab, var(--color-primary) 80%, transparent);
 }
-
+.lz-lv.is-active .lz-lv-dot { background: var(--color-primary-content); }
 .lz-lv-bar {
   width: 100%;
-  height: 3px;
+  height: 4px;
   border-radius: 9999px;
-  background: color-mix(in oklab, currentColor 20%, transparent);
-  margin-top: 0.3rem;
+  background: color-mix(in oklab, currentColor 18%, transparent);
+  margin-top: 0.35rem;
   overflow: hidden;
 }
-
-.lz-lv-bar > i {
-  display: block;
-  height: 100%;
-  background: currentColor;
+.lz-lv-bar > i { display: block; height: 100%; border-radius: 9999px; background: currentColor; }
+.lz-cfg-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0 1rem; border-radius: 0.9rem; font-size: 0.85rem; font-weight: 600;
+  border: 1px solid var(--color-base-300); background: var(--color-base-100); cursor: pointer; flex-shrink: 0;
+}
+.lz-cfg-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+@media (max-width: 479px) {
+  .lz-levelbar, .lz-levels { gap: 0.4rem; }
+  .lz-lv { padding: 0.5rem 0.55rem 0.6rem; }
+  .lz-lv-name { font-size: 1rem; }
+  .lz-cfg-btn { padding: 0 0.7rem; }
 }
 
 .lz-segs {
@@ -1007,6 +1020,55 @@ button.lz-part.is-link:hover {
 }
 .lz-card-bar > i { display: block; height: 100%; background: var(--color-primary); }
 
+/* Flashcard theo bài: bài học xong thì mở, chưa xong thì khoá */
+.lz-decks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 0.5rem;
+}
+.lz-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--color-base-300);
+  text-align: left;
+  min-height: 44px;
+}
+.lz-deck.is-open {
+  cursor: pointer;
+  background: color-mix(in oklab, var(--color-success) 10%, var(--color-base-100));
+  border-color: color-mix(in oklab, var(--color-success) 40%, transparent);
+  transition: border-color 0.12s ease, transform 0.12s ease;
+}
+.lz-deck.is-sel { border-width: 2px; border-color: var(--color-success); box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-success) 25%, transparent); }
+.lz-deck.is-open:hover { transform: translateY(-1px); border-color: var(--color-success); }
+.lz-deck.is-locked {
+  cursor: not-allowed;
+  background: var(--color-base-200);
+  opacity: 0.6;
+}
+
+/* Ôn tập: tự thêm từ */
+.sc-add-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+.sc-add-grid .form-control { display: flex; flex-direction: column; min-width: 0; }
+.sc-add-grid .form-control > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-add-btn { grid-column: 1 / -1; }
+/* Nửa màn hình: 3 ô cùng một hàng, nút thêm nằm riêng hàng dưới, dài hết chiều ngang */
+@media (min-width: 560px) {
+  .sc-add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Màn hình rộng: 3 ô + nút trên cùng một hàng */
+@media (min-width: 1100px) {
+  .sc-add-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; }
+  .sc-add-btn { grid-column: auto; }
+}
+
 .lz-rail-btn {
   width: 44px;
   height: 44px;
@@ -1098,79 +1160,141 @@ button.lz-part.is-link:hover {
 /* ---------- 4 màn học từ mới (spec 011) ---------- */
 
 .gs-wrap {
+  width: 100%;
   max-width: 920px;
   margin-inline: auto;
   padding-bottom: 1.5rem;
 }
 
-.gs-bar {
-  display: flex;
-  gap: 4px;
-  height: 6px;
-  margin-bottom: 0.75rem;
-}
-
-.gs-bar > i {
-  flex: 1;
-  border-radius: 9999px;
-  background: var(--color-base-300);
-}
-.gs-bar > i.is-done { background: var(--color-success); }
-.gs-bar > i.is-cur { background: var(--color-primary); }
-
-.gs-steps {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+/* Thanh trên cùng màn học: các bước + tiến độ trong bước đang làm */
+.gs-head {
   margin-bottom: 1rem;
+  padding: 0.65rem 0.9rem 0.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-base-300);
+  background: color-mix(in oklab, var(--color-base-100) 94%, transparent);
+  backdrop-filter: blur(6px);
 }
-
-.gs-pill {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.7rem;
-  border-radius: 9999px;
-  background: var(--color-base-200);
-  opacity: 0.75;
+.gs-head-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.gs-stepper { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.gs-step { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 600; opacity: 0.55; white-space: nowrap; }
+.gs-step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5rem; height: 1.5rem; border-radius: 9999px;
+  font-size: 0.72rem; font-weight: 700;
+  background: var(--color-base-200); border: 1px solid var(--color-base-300);
 }
-.gs-pill.is-done {
-  background: color-mix(in oklab, var(--color-success) 18%, var(--color-base-100));
-  color: var(--color-success);
-  opacity: 1;
-}
-.gs-pill.is-cur {
-  background: color-mix(in oklab, var(--color-primary) 16%, var(--color-base-100));
-  color: var(--color-primary);
-  opacity: 1;
+.gs-step.is-cur { opacity: 1; color: var(--color-primary); }
+.gs-step.is-cur .gs-step-num { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-content); }
+.gs-step.is-done { opacity: 1; color: var(--color-success); }
+.gs-step.is-done .gs-step-num { background: color-mix(in oklab, var(--color-success) 18%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-success) 40%, transparent); }
+.gs-step-sep { width: 1.25rem; height: 2px; border-radius: 9999px; background: var(--color-base-300); flex-shrink: 0; }
+.gs-level { font-size: 0.9rem; font-weight: 700; color: var(--color-primary); }
+.gs-pos { font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gs-pos b { color: var(--color-primary); font-size: 1rem; }
+.gs-track { height: 6px; margin-top: 0.6rem; border-radius: 9999px; background: var(--color-base-300); overflow: hidden; }
+.gs-track > i { display: block; height: 100%; border-radius: 9999px; background: var(--color-primary); transition: width 0.2s ease; }
+@media (max-width: 479px) {
+  .gs-step:not(.is-cur) .gs-step-lbl { display: none; }
+  .gs-step-sep { width: 0.6rem; }
 }
 
 .gs-cols {
   display: grid;
   gap: 1rem;
   align-items: start;
+  align-content: start;
 }
 @media (min-width: 1024px) {
   .gs-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
+/* Thanh nút dưới: trong suốt, không khung, cuộn cùng trang (không bám màn hình) */
 .gs-foot {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   margin-top: 1.25rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--color-base-300);
+  padding: 0.25rem 0;
+  pointer-events: none;
 }
+.gs-foot > * { pointer-events: auto; }
+
+/* Màn làm quen từ: nút Từ trước / Từ tiếp nằm ngay dưới thẻ từ. Thẻ từ có chiều cao cố định
+   nên 2 nút luôn ở đúng một chỗ, dù từ dài hay ngắn, có câu ví dụ hay không. */
+.gs-intro { grid-template-areas: "left" "foot" "right"; }
+.gs-intro > .gs-left { grid-area: left; }
+.gs-intro > .gs-foot { grid-area: foot; margin-top: 0; }
+.gs-intro > .gs-right { grid-area: right; }
+.gs-intro > .gs-left > .card { height: 23rem; }
+.gs-intro > .gs-left > .card > .card-body { justify-content: center; overflow: hidden; }
+@media (min-width: 1024px) {
+  .gs-intro { grid-template-areas: "left right" "foot right"; grid-template-rows: auto 1fr; }
+  .gs-intro > .gs-foot { align-self: start; }
+}
+@media (max-width: 479px) {
+  .gs-intro > .gs-left > .card { height: 22rem; }
+}
+.gs-foot > :first-child { justify-self: start; }
+.gs-foot > :last-child { justify-self: end; }
+.gs-foot > :only-child { grid-column: 3; }
+.gs-foot:has(> :nth-child(3)) > :nth-child(2) { justify-self: center; }
+.gs-foot:not(:has(> :nth-child(3))) > :last-child { grid-column: 3; }
+.gs-foot > .gs-fb { grid-column: 1 / -1; justify-self: stretch; }
 @media (max-width: 639px) {
   .gs-foot:has(> div) {
+    display: flex;
     flex-direction: column-reverse;
     align-items: stretch;
   }
-  .gs-foot:has(> div) > .btn-primary {
-    width: 100%;
-  }
+  .gs-foot:has(> div) > .btn-primary { width: 100%; }
+}
+
+/* Nút chuyển từ: dạng viên thuốc, nút Tiếp nổi bật, nút Từ trước nhẹ nhàng */
+.gs-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3.25rem;
+  padding: 0 1.4rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+.gs-nav:active { transform: scale(0.97); }
+.gs-nav-ico { font-size: 1.6rem; line-height: 1; margin-top: -0.12rem; }
+.gs-nav-prev {
+  min-width: 8.5rem;
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.18);
+}
+.gs-nav-prev:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.gs-nav-next {
+  min-width: 11.5rem;
+  color: var(--color-primary-content);
+  background: var(--color-primary);
+  border: 0;
+  box-shadow: 0 10px 24px -10px color-mix(in oklab, var(--color-primary) 80%, transparent);
+}
+.gs-nav-next:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -10px color-mix(in oklab, var(--color-primary) 85%, transparent); }
+.gs-nav-kbd {
+  align-items: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.35rem;
+  background: rgb(255 255 255 / 0.22);
+}
+@media (max-width: 479px) {
+  .gs-nav { height: 3rem; padding: 0 1.1rem; }
+  .gs-nav-prev { min-width: 0; }
+  .gs-nav-next { min-width: 9.5rem; }
 }
 
 /* ---------- Trang Ngữ pháp tiếng Trung (spec 012) ---------- */
@@ -1997,3 +2121,45 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
   border: 1.5px solid var(--color-primary);
   background: color-mix(in oklab, var(--color-primary) 8%, var(--color-base-100));
 }
+
+/* Kiểm tra: tỉ lệ các dạng câu hỏi và chỗ trống trong câu */
+.q-mix { display: flex; flex-direction: column; gap: 0.5rem; }
+.q-mix-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(100px, 2fr) auto; align-items: center; gap: 0.75rem; }
+.q-blank { display: inline-block; min-width: 3.5em; margin: 0 0.15em; border-bottom: 2px solid var(--color-primary); color: var(--color-primary); font-weight: 700; }
+.q-blank.is-shown { color: var(--color-success); border-color: var(--color-success); }
+
+/* Ngữ pháp tiếng Nhật: phần giải thích chi tiết */
+.gz-dt-sec + .gz-dt-sec {
+  border-top: 1px dashed var(--color-base-300);
+  padding-top: 0.75rem;
+}
+.gz-dt-hd {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-primary);
+  margin-bottom: 0.2rem;
+}
+.gz-dt-table th {
+  font-size: 0.8rem;
+}
+.gz-dt-table td.jp {
+  font-size: 1rem;
+}
+
+/* Màn học: 4 nút Nghe · Nghe chậm · Ôn tập · Từ khó trên cùng một hàng */
+.gs-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; width: 100%; max-width: 26rem; }
+.gs-act {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
+  min-height: 3.6rem; padding: 0.4rem 0.25rem; border-radius: 0.85rem;
+  border: 1px solid var(--color-base-300); background: var(--color-base-100);
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+.gs-act:hover:not(:disabled) { border-color: var(--color-primary); transform: translateY(-1px); }
+.gs-act:active:not(:disabled) { transform: scale(0.97); }
+.gs-act:disabled { cursor: default; }
+.gs-act-ico { font-size: 1.15rem; line-height: 1.2; }
+.gs-act-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.gs-act.is-main { background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-primary) 35%, transparent); color: var(--color-primary); }
+.gs-act.is-on-ok { background: color-mix(in oklab, var(--color-success) 14%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-success) 55%, transparent); color: color-mix(in oklab, var(--color-success) 60%, var(--color-base-content)); }
+.gs-act.is-on-warn { background: color-mix(in oklab, var(--color-warning) 22%, var(--color-base-100)); border-color: var(--color-warning); }

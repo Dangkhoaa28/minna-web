@@ -4,7 +4,8 @@
  * Mỗi thẻ lưu trong tiến độ:
  *   iv: số ngày đến lần ôn sau, due: ngày cần ôn (YYYY-MM-DD), r: số lần ôn, l: số lần quên, t: thời điểm cập nhật,
  *   s: độ bền trí nhớ (ngày), d: độ khó (1–10), st: trạng thái FSRS (0 mới, 1 đang học, 2 ôn tập, 3 học lại),
- *   lr: lần ôn gần nhất (ms), at: giờ cần ôn lại (ms, chỉ khi đang học lại sau khi quên), ls: bước học lại.
+ *   lr: lần ôn gần nhất (ms), at: giờ cần ôn lại (ms, chỉ khi đang học lại sau khi quên), ls: bước học lại,
+ *   dt: thời điểm chính xác tới lúc ôn (ms) = lúc chấm + iv ngày (thẻ cũ không có dt thì tính từ 0 giờ của ngày due).
  * Thẻ cũ (chỉ có iv, ef, r, l, due) được đổi sang FSRS ngay lần ôn kế tiếp, không mất tiến độ.
  */
 (function (Minna) {
@@ -48,7 +49,7 @@
     if (!card || (card.s == null && !card.iv && !card.r && !card.l)) return F.createEmptyCard(new Date(now));
     if (card.s != null) {
       return {
-        due: new Date(card.at || startOf(card.due)),
+        due: new Date(card.at || card.dt || startOf(card.due)),
         stability: card.s,
         difficulty: card.d,
         elapsed_days: 0,
@@ -113,6 +114,8 @@
     if (grade === Grade.AGAIN) out.l = ((card && card.l) || 0) + 1;
     // Ngày ôn tính theo lịch ngày của app (không phụ thuộc giờ trong ngày), trừ bước học lại theo giờ.
     if (!out.at && todayKey && addDays) out.due = addDays(todayKey, out.iv);
+    // "Ôn lại sau 1 ngày" nghĩa là đủ 24 giờ kể từ lúc chấm, không phải 0 giờ của ngày mai.
+    if (!out.at) out.dt = now + out.iv * DAY;
     return out;
   }
 
@@ -120,12 +123,14 @@
   function isDue(card, todayKey, now = Date.now()) {
     if (!card) return false;
     if (isRelearning(card)) return card.at <= now;
+    if (card.dt) return card.dt <= now;
     return card.due <= todayKey;
   }
 
   /** Mốc dùng để xếp thẻ theo hạn (ms). */
   function dueTime(card) {
-    return isRelearning(card) ? card.at : startOf(card.due);
+    if (isRelearning(card)) return card.at;
+    return card.dt || startOf(card.due);
   }
 
   /** "4 giờ", "1 ngày", "12 ngày", "2 tháng"... */

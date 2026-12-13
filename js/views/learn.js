@@ -43,21 +43,21 @@
       const pct = sum.lessons ? Math.round((sum.done / sum.lessons) * 100) : 0;
       const isActive = g.key === activeKey;
       return `<button type="button" class="lz-lv ${isActive ? 'is-active' : ''}" data-level="${esc(g.key)}" aria-pressed="${isActive}">
-        <span class="font-bold text-sm">${esc(g.name)}</span>
-        <span class="text-xs opacity-75">${sum.current ? `${sum.done}/${sum.lessons} bài` : `${sum.lessons} bài`}</span>
+        <span class="lz-lv-top"><span class="lz-lv-name">${esc(g.name)}</span>${sum.current ? '<span class="lz-lv-dot" title="Cấp đang học"></span>' : ''}</span>
+        <span class="lz-lv-sub">${sum.done}/${sum.lessons} bài</span>
         <span class="lz-lv-bar"><i style="width:${pct}%"></i></span>
       </button>`;
     }).join('');
-    return `<div class="flex items-center gap-2 mb-4">
-      <div class="lz-levels flex-1 min-w-0">${cards}</div>
-      <button type="button" id="lz-cfg-btn" class="btn btn-outline btn-sm min-h-11 shrink-0 gap-1.5">${ICON_GEAR}<span>Tuỳ chọn</span></button>
+    return `<div class="lz-levelbar mb-4">
+      <div class="lz-levels" style="--lv-n:${vocab.groups.length}">${cards}</div>
+      <button type="button" id="lz-cfg-btn" class="lz-cfg-btn" aria-label="Tuỳ chọn học">${ICON_GEAR}<span class="hidden sm:inline">Tuỳ chọn</span></button>
     </div>`;
   }
 
   function jaGramMeta(lesson) {
     if (!lesson) return { set: 'minna1', key: '', list: [] };
     const key = lesson <= 50 ? `m${lesson}` : lesson < 200 ? `n3-${lesson - 100}` : `n2-${lesson - 200}`;
-    const set = lesson <= 24 ? 'minna1' : lesson <= 50 ? 'minna' : lesson < 200 ? 'n3' : 'n2';
+    const set = lesson <= 25 ? 'minna1' : lesson <= 50 ? 'minna' : lesson < 200 ? 'n3' : 'n2';
     const { grammar } = Minna.core;
     const list = (grammar && grammar.byGroup && grammar.byGroup[key] && grammar.byGroup[key].items) || [];
     return { set, key, list };
@@ -75,34 +75,10 @@
       : jaMeta.list;
     const jaFirstPat = (!isZh && gramList[0]) ? gramList[0].pattern : '';
 
-    if (prog.remaining === 0) {
-      const nextL = learnflow.nextLessonAfter ? learnflow.nextLessonAfter(lesson) : null;
-      const nextLbl = nextL ? vocab.lessonLabel(nextL) : null;
-      const nextZh = (isZh && nextL && window.ZH_LESSON_TITLES && window.ZH_LESSON_TITLES[nextL]) || {};
-      const nextJaPat = (!isZh && nextL) ? (jaGramMeta(nextL).list[0]?.pattern || '') : '';
-      return `<div class="card bg-base-100 shadow-md lz-hero">
-        <div class="card-body">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="badge badge-success badge-soft font-semibold">✓ Đã xong ${esc(isZh ? lbl.main : vocab.label(lesson))}</span>
-          </div>
-          ${nextLbl ? `
-            <h1 class="text-2xl font-bold mt-1">Bài tiếp theo: ${esc(isZh ? nextLbl.main : vocab.label(nextL))}</h1>
-            ${nextZh.zh ? `<p class="text-sm opacity-70"><span class="jp mr-1">${esc(nextZh.zh)}</span> ${esc(nextZh.py || '')}</p>` : ''}
-            ${nextJaPat ? `<p class="text-sm opacity-70 jp">${esc(nextJaPat)}</p>` : ''}
-          ` : `<h1 class="text-2xl font-bold mt-1">${isZh ? 'Bạn đã học hết các bài HSK!' : 'Bạn đã học hết các bài tiếng Nhật!'}</h1>`}
-          <div class="flex flex-wrap gap-2 mt-4">
-            ${nextL ? `<button type="button" id="lz-start-next" class="btn btn-primary btn-lg flex-1 min-w-[200px]" data-next-lesson="${nextL}">▶ Bắt đầu ${esc(vocab.label(nextL))}</button>` : ''}
-            ${learnedInLesson.length ? `<button type="button" id="lz-practice" class="btn btn-outline btn-lg">Ôn lại ${esc(vocab.label(lesson))}</button>` : ''}
-          </div>
-        </div>
-      </div>`;
-    }
-
-    const lg = learnflow.lessonGroups ? learnflow.lessonGroups(lesson) : { total: 1, done: 0, left: 1 };
-    const segs = Array.from({ length: lg.total }, (_, i) => `<i class="${i < lg.done ? 'is-done' : ''}"></i>`).join('');
+    const pct = prog.total ? Math.round((prog.learned / prog.total) * 100) : 0;
     const words = vocab.wordsOf([lesson]);
     const chipsHtml = words.map((w) => {
-      const learned = progress.statusOf(w.id) !== progress.Status.NEW;
+      const learned = learnflow.isLearned ? learnflow.isLearned(w.id) : progress.statusOf(w.id) !== progress.Status.NEW;
       return `<span class="lz-wchip ${learned ? 'is-learned' : ''}" title="${esc(`${w.reading} — ${w.meaning}`)}">${esc(w.kanji || w.reading)}</span>`;
     }).join('');
 
@@ -111,7 +87,7 @@
       <div class="lz-parts mt-4">
         <div class="lz-part">
           <div class="font-semibold text-sm">Từ vựng${prog.remaining === 0 ? ' ✓' : ''}</div>
-          <div class="text-xs opacity-65">học theo nhóm nhỏ</div>
+          <div class="text-xs opacity-65">xem hết từ là xong, kiểm tra tuỳ chọn</div>
         </div>
         ${gramList.length ? `<button type="button" class="lz-part is-link" data-open-gram="${isZh ? `${lv}-${num}` : esc(jaMeta.key)}" data-gram-set="${isZh ? `hsk${lv}` : esc(jaMeta.set)}">
           <div class="font-semibold text-sm">Ngữ pháp${isZh ? ` bài ${num}` : ''}</div>
@@ -123,27 +99,29 @@
         </button>` : ''}
       </div>`;
 
-    const canContinue = left > 0;
     return `<div class="card bg-base-100 shadow-md lz-hero">
       <div class="card-body">
         <div class="flex flex-wrap items-center gap-2">
           <span class="badge badge-primary badge-soft font-semibold">Bài đang học · ${esc(group.name)}</span>
+          ${prog.remaining === 0 ? '<span class="badge badge-success badge-soft font-semibold">✓ Đã học xong</span>' : ''}
         </div>
         <h1 class="text-2xl font-bold mt-1">${esc(isZh ? lbl.main : vocab.label(lesson))}</h1>
         ${zhTitles.zh ? `<p class="text-sm opacity-70"><span class="jp mr-1">${esc(zhTitles.zh)}</span> ${esc(zhTitles.py || '')}</p>` : ''}
         ${jaFirstPat ? `<p class="text-sm opacity-70 jp">${esc(jaFirstPat)}</p>` : ''}
         <div class="mt-3">
-          <div class="lz-segs">${segs}</div>
-          <div class="flex justify-between text-xs opacity-75 mt-1.5">
-            <span>Xong nhóm <b>${lg.done}</b> / ${lg.total}</span>
-            <span>Còn ${lg.left} nhóm là xong bài</span>
+          <div class="lz-card-bar"><i style="width:${pct}%"></i></div>
+          <div class="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-xs opacity-75 mt-1.5">
+            <span>Đã học <b>${prog.learned}</b> / ${prog.total} từ</span>
+            <span>${prog.remaining === 0 ? 'Đã xem hết từ của bài' : `Xem hết ${prog.remaining} từ còn lại là xong bài`}</span>
           </div>
         </div>
         <div class="lz-words mt-3">${chipsHtml}</div>
         ${partsHtml}
         <div class="flex flex-wrap gap-2 mt-4">
-          <button type="button" id="${canContinue ? 'lz-start' : 'lz-start-extra'}" class="btn btn-primary btn-lg flex-1 min-w-[200px]">▶ ${canContinue ? 'Học tiếp' : 'Học thêm'} ${esc(vocab.label(lesson))}</button>
-          ${learnedInLesson.length ? '<button type="button" id="lz-practice" class="btn btn-outline btn-lg">Ôn lại bài này</button>' : ''}
+          ${prog.remaining === 0
+            ? `<button type="button" id="lz-relearn" class="btn btn-primary btn-lg flex-1 min-w-[200px]">↺ Học lại ${esc(vocab.label(lesson))} (${prog.total} từ)</button>
+               <button type="button" id="lz-quiz-ready" class="btn btn-outline btn-lg">✓ Kiểm tra bài này</button>`
+            : `<button type="button" id="lz-start" class="btn btn-primary btn-lg flex-1 min-w-[200px]">▶ ${prog.learned ? 'Học nốt' : 'Học'} ${esc(vocab.label(lesson))} (${prog.remaining} từ)</button>`}
         </div>
       </div>
     </div>`;
@@ -184,8 +162,8 @@
           <div class="font-bold text-base">Luyện thêm ${esc(vocab.label(lesson))}</div>
           <p class="text-xs opacity-65 -mt-1 mb-2">Không làm đổi lịch ôn</p>
           <div class="divide-y divide-base-300">
-            <a href="#learn/cards" class="lz-extra-row">${ICON_CARDS}<div class="flex-1 min-w-0"><div class="font-semibold text-sm">Lật thẻ</div><div class="text-xs opacity-65">Xem lại từng từ</div></div><span class="opacity-50">›</span></a>
-            <a href="#learn/quiz" class="lz-extra-row">${ICON_QUIZ}<div class="flex-1 min-w-0"><div class="font-semibold text-sm">Kiểm tra</div><div class="text-xs opacity-65">${isZh ? 'Chọn nghĩa hoặc gõ pinyin' : 'Chọn nghĩa hoặc gõ cách đọc'}</div></div><span class="opacity-50">›</span></a>
+            <a href="#learn/cards" class="lz-extra-row">${ICON_CARDS}<div class="flex-1 min-w-0"><div class="font-semibold text-sm">Flashcard</div><div class="text-xs opacity-65">Bộ thẻ của các bài đã học xong</div></div><span class="opacity-50">›</span></a>
+            <a href="#learn/quiz" class="lz-extra-row">${ICON_QUIZ}<div class="flex-1 min-w-0"><div class="font-semibold text-sm">Kiểm tra</div><div class="text-xs opacity-65">${isZh ? 'Chọn nghĩa, nghe, gõ pinyin' : 'Chọn nghĩa, nghe, gõ cách đọc, điền câu'}</div></div><span class="opacity-50">›</span></a>
             <a href="#learn/list" class="lz-extra-row">${ICON_LIST}<div class="flex-1 min-w-0"><div class="font-semibold text-sm">Danh sách từ</div><div class="text-xs opacity-65">Tất cả ${prog.total} từ của bài kèm trạng thái</div></div><span class="opacity-50">›</span></a>
           </div>
         </div>
@@ -222,8 +200,7 @@
       const jaPat = !isZh ? (jaGramMeta(l).list[0]?.pattern || `${p.total} từ`) : '';
       const done = p.remaining === 0;
       const isCur = l === curLesson;
-      const lg = learnflow.lessonGroups ? learnflow.lessonGroups(l) : { total: 1, done: 0 };
-      const pct = lg.total ? Math.round((lg.done / lg.total) * 100) : 0;
+      const pct = p.total ? Math.round((p.learned / p.total) * 100) : 0;
       const badge = lbl.pending
         ? '<span class="badge badge-xs badge-ghost">Đang dịch</span>'
         : isCur
@@ -271,6 +248,43 @@
       </div>`;
   }
 
+  const ICON_LOCK = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+  /** Mục "Flashcard theo bài": bài đã học xong thì mở bộ thẻ đầy đủ, bài chưa xong thì hiện nhưng khoá. */
+  function deckSectionHtml(selected) {
+    const grp = vocab.groups.find((g) => g.key === viewLevel) || vocab.groups[0];
+    if (!grp) return '';
+    let open = 0;
+    const items = grp.lessons.map((l) => {
+      const p = learnflow.lessonProgress(l);
+      const name = isZh ? `Bài ${l % 1000}` : vocab.label(l);
+      if (p.total && p.remaining === 0) {
+        open += 1;
+        return `<button type="button" class="lz-deck is-open${l === selected ? ' is-sel' : ''}" data-open-deck="${l}" aria-pressed="${l === selected}" title="Mở flashcard ${esc(name)} (${p.total} từ)">
+          <span class="font-bold text-sm">${esc(name)}</span>
+          <span class="text-xs opacity-75">${p.total} thẻ</span>
+        </button>`;
+      }
+      return `<div class="lz-deck is-locked" aria-disabled="true" title="Học xong ${esc(name)} để mở flashcard (đã học ${p.learned}/${p.total} từ)">
+        <span class="font-bold text-sm flex items-center gap-1">${ICON_LOCK}${esc(name)}</span>
+        <span class="text-xs opacity-70">${p.learned}/${p.total} từ</span>
+      </div>`;
+    }).join('');
+    return `
+      <div class="card bg-base-100 shadow-md mb-4" id="lz-decks">
+        <div class="card-body p-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <span class="font-bold text-base">Chọn bộ thẻ · ${esc(grp.name)}</span>
+              <span class="text-xs opacity-65 ml-2">Học xong bài nào thì mở bộ thẻ đầy đủ của bài đó. Đổi cấp N5/N4… ở trên.</span>
+            </div>
+            <span class="text-xs font-semibold opacity-75">Đã mở ${open} / ${grp.lessons.length} bài</span>
+          </div>
+          <div class="lz-decks mt-2">${items}</div>
+        </div>
+      </div>`;
+  }
+
   function renderOptions() {
     const dlg = byId('lz-opts');
     if (!dlg) return;
@@ -287,11 +301,6 @@
     const npCustom = !q1Vals.includes(npCur);
     const npNear = q1Vals.reduce((a, b) => (Math.abs(b - npCur) < Math.abs(a - npCur) ? b : a));
 
-    const q2Vals = [3, 5, 8];
-    const q2Meta = { 3: ['3 từ', 'dễ nhớ nhất'], 5: ['5 từ', 'vừa sức'], 8: ['8 từ', 'ít lần dừng'] };
-    const chCur = Number(cfg.zhChunk) || 5;
-    const chCustom = !q2Vals.includes(chCur);
-    const chNear = q2Vals.reduce((a, b) => (Math.abs(b - chCur) < Math.abs(a - chCur) ? b : a));
 
     const q3Vals = ['choice', 'mix', 'type'];
     const q3Meta = { choice: ['Dễ', 'chỉ bấm chọn'], mix: ['Vừa', 'chọn + tự gõ'], type: ['Khó', isZh ? 'chỉ tự gõ pinyin' : 'chỉ tự gõ cách đọc'] };
@@ -323,28 +332,18 @@
       </div>
 
       <div class="lz-opt-q">
-        <div class="flex items-center gap-2 font-bold"><span class="lz-qnum">2</span> Học mấy từ thì kiểm tra một lần?</div>
-        <div class="grid grid-cols-3 gap-2 mt-2">
-          ${q2Vals.map((v) => {
-            const on = chCur === v;
-            const near = chCustom && chNear === v;
-            return `<button type="button" class="lz-opt-card${on ? ' is-on' : ''}${near ? ' is-near' : ''}" data-opt-key="zhChunk" data-opt-val="${v}">
-              <b>${q2Meta[v][0]}</b><small>${q2Meta[v][1]}</small>
-            </button>`;
-          }).join('')}
-        </div>
-        ${chCustom ? `<p class="text-xs opacity-70 mt-1">Đang dùng: ${chCur} từ mỗi nhóm (cài đặt cũ)</p>` : ''}
+        <div class="flex items-center gap-2 font-bold"><span class="lz-qnum">2</span> Học theo bài thế nào?</div>
         <div class="lz-opt-prev mt-2"><div class="text-[11px] font-bold uppercase opacity-60">Bạn sẽ học thế này</div><div class="text-xs mt-0.5">${esc(prev.flow)}</div></div>
       </div>
 
       <div class="lz-opt-q">
-        <div class="flex items-center gap-2 font-bold"><span class="lz-qnum">3</span> Bài kiểm tra khó cỡ nào?</div>
-        <div class="grid grid-cols-3 gap-2 mt-2">
+        <div class="flex items-center gap-2 font-bold"><span class="lz-qnum">3</span> ${isZh ? 'Bài kiểm tra khó cỡ nào?' : 'Bài kiểm tra gồm những dạng nào?'}</div>
+        ${!isZh && Minna.views.quiz && Minna.views.quiz.mixEditorHtml ? `<div class="mt-2" data-mix-box>${Minna.views.quiz.mixEditorHtml()}</div>` : `<div class="grid grid-cols-3 gap-2 mt-2">
           ${q3Vals.map((v) => `<button type="button" class="lz-opt-card${qmCur === v ? ' is-on' : ''}" data-opt-key="zhQuizMode" data-opt-val="${v}">
             <b>${q3Meta[v][0]}</b><small>${q3Meta[v][1]}</small>
           </button>`).join('')}
         </div>
-        <div class="lz-opt-prev mt-2"><div class="text-[11px] font-bold uppercase opacity-60">Bạn sẽ học thế này</div><div class="text-xs mt-0.5">${sampleHtml}</div></div>
+        <div class="lz-opt-prev mt-2"><div class="text-[11px] font-bold uppercase opacity-60">Bạn sẽ học thế này</div><div class="text-xs mt-0.5">${sampleHtml}</div></div>`}
       </div>
 
       <div class="lz-opt-q">
@@ -422,7 +421,18 @@
         }
       });
 
+      dlg.addEventListener('input', (e) => {
+        const box = e.target.closest && e.target.closest('[data-mix-box]');
+        if (box && Minna.views.quiz.onMixInput) Minna.views.quiz.onMixInput(e, box);
+      });
+
       dlg.addEventListener('change', (e) => {
+        const mixBox = e.target.closest && e.target.closest('[data-mix-box]');
+        if (mixBox && Minna.views.quiz.onMixInput) {
+          Minna.views.quiz.onMixInput(e, mixBox);
+          flashSaved();
+          return;
+        }
         if (e.target.matches('[data-opt-write]')) {
           progress.updateConfig({ zhWriteStep: e.target.checked });
           renderOptions();
@@ -492,23 +502,39 @@
     const activeParam = param || (Minna.router && Minna.router.current === 'learn' ? Minna.router.param : '');
     const [tool, toolParam = ''] = String(activeParam).split('/');
     if (tool === 'cards' || tool === 'quiz' || tool === 'list' || tool === 'pinyin') {
-      const titles = { cards: 'Lật thẻ', quiz: 'Kiểm tra', list: 'Danh sách từ', pinyin: 'Bài 0: Pinyin & Thanh điệu' };
+      const titles = { cards: 'Flashcard', quiz: 'Kiểm tra', list: 'Danh sách từ', pinyin: 'Bài 0: Pinyin & Thanh điệu' };
+      // Trong các mục con (Flashcard, Kiểm tra…) không hiện hàng ô cấp độ.
       wrap.innerHTML = `<div class="max-w-[1120px] mx-auto">
-        ${topBar}
         <div class="flex items-center gap-2 mb-4">
           <button type="button" class="btn btn-sm btn-ghost" data-go-learn>← Quay lại lộ trình Học</button>
-          <span class="font-bold text-lg">${titles[tool]}</span>
+          <span class="font-bold text-lg">${tool === 'quiz' && Number(toolParam) > 0 ? `Kiểm tra ${esc(vocab.label(Number(toolParam)))}` : titles[tool]}</span>
         </div>
         <div id="lz-sub"></div></div>`;
       const sub = byId('lz-sub');
       if (tool === 'cards') {
+        // Flashcard: chỉ mở bộ thẻ của bài đã học xong. Chọn bài trong lưới; mặc định là bài xong gần nhất.
+        const grp = vocab.groups.find((g) => g.key === viewLevel) || group;
+        const isDone = (l) => { const p = learnflow.lessonProgress(l); return p.total > 0 && p.remaining === 0; };
+        let deck = /^\d+$/.test(toolParam) && isDone(Number(toolParam)) ? Number(toolParam) : null;
+        if (!deck && grp.lessons.includes(lesson) && isDone(lesson)) deck = lesson;
+        if (!deck) deck = [...grp.lessons].reverse().find(isDone) || null;
+        sub.innerHTML = deckSectionHtml(deck);
         const cInner = byId('c-inner');
+        if (!deck) {
+          sub.insertAdjacentHTML('beforeend', `<div class="card bg-base-100 shadow-md"><div class="card-body items-center text-center py-10">
+            <div class="text-4xl">🔒</div>
+            <p class="font-semibold">Chưa có bài nào của ${esc(grp.name)} học xong.</p>
+            <p class="text-sm opacity-75">Học hết từ và làm kiểm tra một bài, bộ flashcard của bài đó sẽ mở ở đây.</p>
+          </div></div>`);
+          return;
+        }
+        sub.insertAdjacentHTML('beforeend', `<h2 class="font-bold text-lg mb-2">Flashcard ${esc(vocab.label(deck))} · đủ ${learnflow.lessonProgress(deck).total} từ</h2>`);
         if (cInner) sub.appendChild(cInner);
-        Minna.views.cards.render(toolParam);
+        Minna.views.cards.render(String(deck));
       } else if (tool === 'quiz') {
         const qInner = byId('q-inner');
         if (qInner) sub.appendChild(qInner);
-        Minna.views.quiz.render();
+        Minna.views.quiz.render(toolParam);
       } else if (tool === 'pinyin' && Minna.views.pinyin) {
         Minna.views.pinyin.render(sub);
       } else {
@@ -530,7 +556,8 @@
     if (track && typeof requestAnimationFrame !== 'undefined') {
       requestAnimationFrame(() => {
         const cur = track.querySelector('.is-cur');
-        if (cur && cur.scrollIntoView) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+        // Chỉ cuộn ngang dải bài, không kéo cả trang xuống.
+        if (cur) track.scrollLeft += cur.getBoundingClientRect().left - track.getBoundingClientRect().left - (track.clientWidth - cur.offsetWidth) / 2;
       });
     }
     if (isZh) maybeAskPinyin();
@@ -598,7 +625,23 @@
       const lvBtn = e.target.closest('[data-level]');
       if (lvBtn) {
         viewLevel = lvBtn.dataset.level;
-        renderZh('');
+        // Đổi cấp thì chọn luôn bài của cấp đó: bài đang học dở đầu tiên, nếu xong hết thì bài đầu.
+        const lvGrp = vocab.groups.find((g) => g.key === viewLevel);
+        if (lvGrp && !lvGrp.lessons.includes(learnflow.currentLesson())) {
+          const ok = lvGrp.lessons.filter((l) => vocab.byLesson[l] && !(vocab.lessonLabel && vocab.lessonLabel(l).pending));
+          const pick = ok.find((l) => learnflow.lessonProgress(l).remaining > 0) || ok[0];
+          if (pick) {
+          const key = isZh ? 'zhLessons' : 'learnLessons';
+          const set = new Set(progress.config[key] || []);
+          set.add(pick);
+          progress.updateConfig(isZh ? { zhCurrent: pick, zhLessons: [...set].sort((a, b) => a - b) }
+            : { jaCurrent: pick, learnLessons: [...set].sort((a, b) => a - b) }, { sync: false });
+          }
+        }
+        const curTool = String((Minna.router && Minna.router.param) || '').split('/')[0];
+        const keepY = window.scrollY;
+        renderZh(curTool === 'cards' ? 'cards' : '');
+        window.scrollTo(0, keepY);
         return;
       }
       if (e.target.closest('[data-open-pinyin]')) {
@@ -656,12 +699,26 @@
         Minna.router.go('grammar', 'listen');
         return;
       }
+      const deckBtn = e.target.closest('[data-open-deck]');
+      if (deckBtn) {
+        Minna.router.go('learn', `cards/${deckBtn.dataset.openDeck}`);
+        return;
+      }
       if (e.target.closest('[data-go-learn]')) {
         Minna.router.go('learn');
         return;
       }
       if (e.target.closest('#lz-start')) {
-        Minna.views.session.start('guided', { lesson: learnflow.currentLesson(), ignoreQuota: false });
+        Minna.views.session.start('guided', { lesson: learnflow.currentLesson(), ignoreQuota: true });
+        return;
+      }
+      if (e.target.closest('#lz-relearn')) {
+        Minna.views.session.start('guided', { lesson: learnflow.currentLesson(), ignoreQuota: true, all: true });
+        return;
+      }
+      if (e.target.closest('#lz-quiz-ready')) {
+        Minna.views.quiz.queueLesson(learnflow.currentLesson());
+        Minna.router.go('learn', `quiz/${learnflow.currentLesson()}`);
         return;
       }
       if (e.target.closest('#lz-start-extra')) {

@@ -237,13 +237,14 @@
 
   function hardChipHtml(item) {
     const map = {
-      char: `Nhầm với ${esc(item.x || '?')}`,
+      char: item.x ? `Nhầm với ${esc(item.x)}` : 'Nhầm từ',
+      pin: 'Bạn đánh dấu khó',
       tone: 'Sai thanh',
       read: 'Quên cách đọc',
       meaning: 'Quên nghĩa',
       forgot: 'Quên khi ôn',
     };
-    const label = map[item.kind] || 'Hay sai';
+    const label = item.pin && !item.count ? map.pin : (map[item.kind] || 'Hay sai');
     return `<span class="hard-chip hard-chip-${esc(item.kind || 'forgot')}">${label}</span>`;
   }
 
@@ -261,7 +262,7 @@
           <h2 class="card-title">Từ khó</h2>
           ${list.length ? `<span class="badge badge-warning badge-soft font-bold">${list.length}</span>` : ''}
         </div>
-        <p class="text-xs opacity-70 mt-0.5 mb-3">Sai nhiều trong 30 ngày qua · đúng 3 lần liền (●●●) là ra khỏi danh sách</p>`;
+        <p class="text-xs opacity-70 mt-0.5 mb-3">Từ bạn bấm "☆ Từ này khó" lúc học và từ sai từ 2 lần · đúng 3 lần liền (●●●) là ra khỏi danh sách</p>`;
     }
 
     const resHtml = hardResult ? `
@@ -273,7 +274,7 @@
       </div>` : '';
 
     if (!list.length) {
-      box.innerHTML = `${resHtml}<div class="rounded-box bg-base-200 p-4 text-sm opacity-75">Chưa có từ nào khó. Từ nào bạn sai 2 lần trở lên sẽ hiện ở đây để luyện riêng.</div>`;
+      box.innerHTML = `${resHtml}<div class="rounded-box bg-base-200 p-4 text-sm opacity-75">Chưa có từ nào khó. Lúc học, bấm "☆ Từ này khó" (phím H) để lưu từ vào đây; từ sai từ 2 lần trở lên cũng tự vào đây.</div>`;
       return;
     }
 

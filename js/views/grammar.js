@@ -129,7 +129,7 @@
       return `<button type="button" class="gz-form-row" data-gz-say="${esc(f[0])}">
         <span class="gz-form-lbl">${labels[i]}</span>
         <span class="gz-form-body">
-          <span class="jp text-base sm:text-lg font-medium">${markKw(f[0], d.kw)}</span>
+          <span class="jp text-base sm:text-lg font-medium${isZh ? '' : ' furi'}">${isZh ? markKw(f[0], d.kw) : furigana(f[0])}</span>
           <small class="text-sm opacity-75 block">${esc(f[1])}</small>
         </span>
         <span class="gz-form-play" aria-hidden="true">🔊</span>
@@ -139,6 +139,28 @@
     return `<div class="gz-box">
       <div class="gz-box-hd">3 DẠNG CÂU</div>
       <div class="gz-forms">${rows}</div>
+    </div>`;
+  }
+
+  /** Phần giải thích chi tiết (tiếng Nhật): các mục d và bảng chia tb. */
+  function detailHtml(item) {
+    const d = item.detail;
+    if (!d || (!Array.isArray(d.d) && !Array.isArray(d.tb))) return '';
+    const secs = (d.d || []).map(([title, body]) => `
+      <div class="gz-dt-sec">
+        <h3 class="gz-dt-hd">${esc(title)}</h3>
+        <p class="text-base leading-relaxed">${esc(body)}</p>
+      </div>`).join('');
+    const tb = Array.isArray(d.tb) && d.tb.length > 1 ? `<div class="overflow-x-auto mt-3">
+        <table class="table table-sm gz-dt-table">
+          <thead><tr>${d.tb[0].map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+          <tbody>${d.tb.slice(1).map((row) => `<tr>${row.map((c, i) => `<td class="${i ? 'jp' : 'font-medium'}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>` : '';
+    return `<div class="gz-box">
+      <div class="gz-box-hd">GIẢI THÍCH CHI TIẾT</div>
+      <div class="space-y-3">${secs}</div>
+      ${tb}
     </div>`;
   }
 
@@ -242,10 +264,12 @@
         ${hasTwoColTop ? `<div class="gz-grid2">
           ${formsHtml(item)}
           ${item.note ? `<div class="gz-box">
-            <div class="gz-box-hd">GIẢI THÍCH</div>
+            <div class="gz-box-hd">${d && Array.isArray(d.d) ? 'TÓM TẮT' : 'GIẢI THÍCH'}</div>
             <p class="text-base leading-relaxed">${esc(item.note)}</p>
           </div>` : ''}
         </div>` : ''}
+
+        ${detailHtml(item)}
 
         <div class="${hasRightBottom ? 'gz-grid2' : ''}">
           <div class="gz-box">

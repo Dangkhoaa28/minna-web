@@ -59,17 +59,16 @@
     const today = toDateKey(new Date(now));
     if (dueKey < today) {
       const days = Math.round((dayStart(today) - dayStart(dueKey)) / 86400000);
-      return { state: 'overdue', text: `Quá hạn ${days} ngày`, ms: dayStart(dueKey) - now };
+      return { state: 'overdue', text: `Cần ôn ngay (trễ ${days} ngày)`, ms: dayStart(dueKey) - now };
     }
-    if (dueKey === today) return { state: 'due', text: 'Đến hạn hôm nay', ms: 0 };
+    if (dueKey === today) return { state: 'due', text: 'Cần ôn ngay', ms: 0 };
     const ms = dayStart(dueKey) - now;
     const totalMin = Math.max(1, Math.ceil(ms / 60000));
     const days = Math.floor(totalMin / 1440);
     const hours = Math.floor((totalMin % 1440) / 60);
     const mins = totalMin % 60;
-    const text = days
-      ? `Còn ${days} ngày${hours ? ` ${hours} giờ` : ''}`
-      : hours ? `Còn ${hours} giờ${mins ? ` ${mins} phút` : ''}` : `Còn ${mins} phút`;
+    // Đếm ngược theo mốc: còn N ngày → còn N giờ → còn N phút.
+    const text = days ? `Còn ${days} ngày` : hours ? `Còn ${hours} giờ` : `Còn ${mins} phút`;
     return { state: ms < 86400000 ? 'soon' : 'later', text, ms };
   }
 

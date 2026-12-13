@@ -77,6 +77,7 @@
 
   function start() {
     applyNavVisibility();
+    document.documentElement.classList.add('nav-ready');
     window.addEventListener('hashchange', show);
     show();
   }

@@ -254,9 +254,17 @@
 
   let currentAudio = null;
 
-  /** Trả về đường dẫn mp3 người thật cho từ/chữ tiếng Trung nếu có trong AUDIO_ZH, ngược lại trả null. */
+  /** Đường dẫn MP3 phát âm từ tiếng Nhật (giọng Microsoft như câu ví dụ) theo WORD_AUDIO, không có thì null. */
+  function wordAudioUrl(reading) {
+    const text = String(reading || '').replace(/\[[^\]]*\]|[～－]/g, '').trim();
+    if (!text) return null;
+    return manifestUrl(window.WORD_AUDIO, wordSets, 'ja', text);
+  }
+
+  /** Trả về đường dẫn mp3 cho từ: ja theo WORD_AUDIO, zh mp3 người thật theo AUDIO_ZH; không có thì null. */
   function resolveAudioSrc(word) {
     const { lang, pinyin } = Minna.core;
+    if (word && lang && lang.getCode() === 'ja') return wordAudioUrl(word.reading);
     if (!word || !lang || lang.getCode() !== 'zh' || !window.AUDIO_ZH) return null;
     const text = String(word.kanji || word.reading || '').replace(/\[[^\]]*\]|[～－]/g, '').trim();
     if (!text) return null;
@@ -309,9 +317,12 @@
     if (src && typeof Audio !== 'undefined') {
       try {
         currentAudio = new Audio(src);
-        if (slow) currentAudio.playbackRate = 0.7;
+        if (slow) { currentAudio.playbackRate = 0.7; currentAudio.preservesPitch = true; }
+        let fellBack = false;
+        const fallback = () => { if (!fellBack) { fellBack = true; speakTts(word, slow); } };
+        currentAudio.onerror = fallback;
         const p = currentAudio.play();
-        if (p && p.catch) p.catch(() => speakTts(word, slow));
+        if (p && p.catch) p.catch(fallback);
         return;
       } catch {}
     }
@@ -329,6 +340,7 @@
   }
 
   const exSets = {};
+  const wordSets = {};
   const gramSets = {};
 
   /** Băm FNV-1a 32 bit trên mã UTF-16, trả về 8 chữ hex thường. */
@@ -428,6 +440,7 @@
 
   Minna.ui.dialogAudioUrl = dialogAudioUrl;
   Minna.ui.exampleAudioUrl = exampleAudioUrl;
+  Minna.ui.wordAudioUrl = wordAudioUrl;
   Minna.ui.grammarAudioUrl = grammarAudioUrl;
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, grammarAudioUrl, speakGrammar, isSpeakKey };
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, wordAudioUrl, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, grammarAudioUrl, speakGrammar, isSpeakKey };
 })(window.Minna);

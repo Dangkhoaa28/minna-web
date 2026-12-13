@@ -88,15 +88,12 @@
     Minna.router.go('session');
   }
 
-  function startGuided({ lesson = learnflow.currentLesson(), ignoreQuota = false } = {}) {
+  function startGuided({ lesson = learnflow.currentLesson(), ignoreQuota = false, quizOnly = false, all = false } = {}) {
     if (!lesson || !learnflow) return;
-    const chunkSize = progress.config.zhChunk || 5;
-    const chunk = learnflow.nextChunk(chunkSize, { lesson, ignoreQuota });
+    // Học hết toàn bộ từ mới của bài một lượt (all: học lại cả bài đã xong).
+    const chunk = all ? vocab.wordsOf([lesson]) : learnflow.lessonChunk(lesson);
     if (!chunk.length) return;
-    const avail = ignoreQuota
-      ? learnflow.lessonProgress(lesson).remaining
-      : Math.min(learnflow.lessonProgress(lesson).remaining, progress.newLeftToday());
-    const totalChunks = Math.max(1, Math.ceil(avail / chunkSize));
+    const totalChunks = 1;
     session = {
       kind: 'guided',
       from: 'learn',
@@ -120,6 +117,43 @@
     };
     if (guidedState) guidedState.save(session.guided);
     Minna.router.go('session');
+    // Đã làm quen hết từ của bài từ trước: vào thẳng phần kiểm tra.
+    if (quizOnly && session && session.kind === 'guided') startGuidedQuiz(session.guided);
+  }
+
+  /** Bài đã làm quen hết từ, đang chờ kiểm tra (lưu trong cài đặt để mở lại trang vẫn còn). */
+  function markQuizReady(lesson, ready) {
+    const cur = { ...(progress.config.quizReady || {}) };
+    if (ready) cur[lesson] = Date.now();
+    else if (cur[lesson]) delete cur[lesson];
+    else return;
+    progress.updateConfig({ quizReady: cur });
+  }
+
+  /** Rời phiên học, mở trang Kiểm tra và tự bắt đầu kiểm tra các từ của bài. */
+  function openLessonQuiz(lesson) {
+    session = null;
+    if (guidedState) guidedState.clear();
+    lastFrom = 'learn';
+    if (Minna.views.quiz && Minna.views.quiz.queueLesson) Minna.views.quiz.queueLesson(lesson);
+    Minna.router.go('learn', `quiz/${lesson}`);
+  }
+
+  /** Học xong phần làm quen (và viết): cho người học chọn quay lại trang bài hoặc làm kiểm tra ngay. */
+  /** Ghi từ là đã xem; xem hết từ của bài thì bài tính là học xong (mở Flashcard), không cần kiểm tra. */
+  function seeWords(g, words) {
+    if (!progress.markSeen) return;
+    const before = learnflow.lessonProgress(g.lesson).remaining;
+    if (!progress.markSeen(words.map((w) => w && w.id))) return;
+    if (before > 0 && learnflow.lessonProgress(g.lesson).remaining === 0 && progress.markLessonDone) progress.markLessonDone();
+  }
+
+  function enterGuidedReady(g) {
+    seeWords(g, g.chunk);
+    g.step = 'ready';
+    markQuizReady(g.lesson, true);
+    if (guidedState) guidedState.save(g);
+    renderGuided();
   }
 
   function restore() {
@@ -140,35 +174,47 @@
   let thisKanjiTrace = null;
 
   function renderGuidedFrame(g, { left, right, foot, countText }) {
-    const hasWrite = progress.config.zhWriteStep !== false && ((g.chars && g.chars.length > 0) || g.step === 'intro');
-    const stepOrder = hasWrite ? ['intro', 'write', 'quiz', 'done'] : ['intro', 'quiz', 'done'];
-    const curIdx = Math.max(0, stepOrder.indexOf(g.step));
-    const segsHtml = stepOrder.map((_, i) => `<i class="${i < curIdx ? 'is-done' : i === curIdx ? 'is-cur' : ''}"></i>`).join('');
-    const pills = [
-      { key: 'intro', label: 'Làm quen' },
-      ...(hasWrite ? [{ key: 'write', label: 'Viết' }] : []),
-      { key: 'quiz', label: 'Kiểm tra' },
-    ];
-    const pillsHtml = pills.map((p) => {
-      const idx = stepOrder.indexOf(p.key);
-      const cls = idx < curIdx ? 'is-done' : idx === curIdx ? 'is-cur' : '';
-      return `<span class="gs-pill ${cls}">${esc(p.label)}${idx < curIdx ? ' ✓' : ''}</span>`;
-    }).join('');
+    // Thanh trên chỉ cho biết đã đi được bao xa trong bài.
+    let pos = 1;
+    let total = 1;
+    let posText = '';
+    if (g.step === 'intro') { pos = g.idx + 1; total = g.chunk.length; posText = `<b>${pos}</b> / ${total} từ`; }
+    else if (g.step === 'write') { pos = g.charIdx + 1; total = Math.max(1, g.chars.length); posText = `Tập viết · <b>${pos}</b> / ${total} chữ`; }
+    else if (g.step === 'quiz') { total = g.chunk.length; pos = Math.min(total, total - g.quizQueue.length + 1); posText = `<b>${pos}</b> / ${total} câu`; }
+    else { posText = `${g.chunk.length} từ`; }
+    const frac = pos / Math.max(1, total);
+    const pct = Math.round(frac * 100);
+    const level = g.step === 'ready' || g.step === 'done'
+      ? 'Xong bài 🎉'
+      : pos >= total ? 'Từ cuối cùng'
+        : frac >= 0.8 ? 'Gần hết bài'
+          : frac >= 0.45 ? 'Được nửa bài'
+            : frac >= 0.15 ? 'Đang vào nhịp' : 'Mới bắt đầu';
 
     byId('s-title').textContent = vocab.title(g.lesson);
-    byId('s-count').textContent = countText || `Nhóm ${g.chunkNum}/${g.totalChunks}`;
+    byId('s-count').textContent = countText || `${g.chunk.length} từ`;
+    // Tiến độ đã hiện trong thanh của màn học, không cần huy hiệu đếm ở trên nữa.
+    byId('s-count').hidden = true;
     byId('s-stage').innerHTML = `
       <div class="gs-wrap">
-        <div class="gs-bar">${segsHtml}</div>
-        <div class="gs-steps">
-          <div class="flex flex-wrap gap-1.5">${pillsHtml}</div>
-          <span class="text-xs font-semibold opacity-70">Nhóm ${g.chunkNum}/${g.totalChunks}</span>
+        <div class="gs-head">
+          <div class="gs-head-row">
+            <span class="gs-level">${level}</span>
+            <span class="gs-pos">${posText}</span>
+          </div>
+          <div class="gs-track" role="progressbar" aria-label="${esc(level)}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${pos}"><i style="width:${pct}%"></i></div>
         </div>
-        <div class="gs-cols">
+        ${g.step === 'intro'
+          ? `<div class="gs-cols gs-intro">
+          <div class="min-w-0 gs-left">${left}</div>
+          <div class="gs-foot">${foot}</div>
+          <div class="min-w-0 gs-right">${right}</div>
+        </div>`
+          : `<div class="gs-cols">
           <div class="min-w-0">${left}</div>
           <div class="min-w-0">${right}</div>
         </div>
-        <div class="gs-foot">${foot}</div>
+        <div class="gs-foot">${foot}</div>`}
       </div>`;
     byId('s-btns').innerHTML = '';
     kanjiPanel.show(null);
@@ -195,7 +241,7 @@
         renderGuided();
         return;
       }
-      startGuidedQuiz(g);
+      enterGuidedReady(g);
       return;
     }
 
@@ -213,11 +259,31 @@
       renderGuided();
       return;
     }
-    startGuidedQuiz(g);
+    enterGuidedReady(g);
   }
 
   function startGuidedQuiz(g) {
     const qv = Minna.views.quiz;
+    const isZhLang = lang && lang.getCode() === 'zh';
+    if (!isZhLang && qv.planTypes) {
+      // Tiếng Nhật: trộn 4 dạng câu hỏi theo tỉ lệ % đã đặt.
+      const MAP = { meaning: 'choice', listen: 'listen', type: 'type', sentence: 'sentence' };
+      const plan = qv.planTypes(g.chunk);
+      g.quizQueue = g.chunk.map((w, i) => {
+        const qType = MAP[plan[i]] || 'choice';
+        const data = qType === 'choice' ? qv.makeQuestion(w)
+          : qType === 'listen' ? qv.makeReverseQuestion(w)
+            : qType === 'sentence' ? qv.makeSentenceQuestion(w)
+              : null;
+        if (qType === 'sentence' && !data) return { word: w, qType: 'choice', data: qv.makeQuestion(w) };
+        return { word: w, qType, data };
+      });
+      g.step = 'quiz';
+      g.answered = null;
+      if (guidedState) guidedState.save(g);
+      renderGuided();
+      return;
+    }
     const mode = progress.config.zhQuizMode || 'choice';
     g.quizQueue = g.chunk.map((w, i) => {
       let qType = 'choice';
@@ -235,6 +301,7 @@
   }
 
   function completeGuidedChunk(g) {
+    markQuizReady(g.lesson, false);
     const wasRemaining = learnflow.lessonProgress(g.lesson).remaining > 0;
     for (const w of g.chunk) {
       const m = g.misses[w.id] || 0;
@@ -249,13 +316,12 @@
     }
     Minna.views.review.updateBadge();
 
-    const next = learnflow.nextChunk(progress.config.zhChunk || 5, { lesson: g.lesson, ignoreQuota: g.ignoreQuota });
+    const next = learnflow.lessonChunk(g.lesson);
     if (next.length) {
       g.nextChunk = next;
       finishGuided(g, { hasMore: true });
       return;
     }
-    learnflow.advanceIfDone();
     finishGuided(g, { hasMore: false });
   }
 
@@ -274,7 +340,8 @@
     const gKey = isZh ? `hsk${lv}-${num}` : (g.lesson <= 50 ? `m${g.lesson}` : g.lesson < 200 ? `n3-${g.lesson - 100}` : `n2-${g.lesson - 200}`);
     const hasGrammar = Boolean(grammar && grammar.byGroup && grammar.byGroup[gKey]);
     const firstTryOk = g.chunk.filter((w) => !g.misses[w.id]).length;
-    const lg = learnflow.lessonGroups ? learnflow.lessonGroups(g.lesson) : { total: g.totalChunks, done: g.chunkNum };
+    const lp = learnflow.lessonProgress(g.lesson);
+    const lpPct = lp.total ? Math.round((lp.learned / lp.total) * 100) : 0;
     const nextL = !hasMore && learnflow.nextLessonAfter ? learnflow.nextLessonAfter(g.lesson) : null;
     const checkSvg = '<svg class="w-8 h-8 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 
@@ -282,11 +349,11 @@
       <div class="card bg-base-100 shadow-md">
         <div class="card-body items-center text-center py-6">
           <div class="w-14 h-14 rounded-full bg-success/15 flex items-center justify-center mb-1">${checkSvg}</div>
-          <h2 class="text-2xl font-bold">${hasMore ? `Xong nhóm ${g.chunkNum}!` : `Xong ${esc(vocab.label(g.lesson))}!`}</h2>
+          <h2 class="text-2xl font-bold">${hasMore ? `Xong ${g.chunk.length} từ!` : `Xong ${esc(vocab.label(g.lesson))}!`}</h2>
           <p class="text-sm opacity-80">Đúng <b>${firstTryOk}/${g.chunk.length}</b> câu ngay lần đầu${g.totalNewChars > 0 ? ` · thêm <b>${g.totalNewChars}</b> chữ Hán vào lịch ôn` : ''}</p>
           <div class="w-full rounded-box bg-base-200 p-3 mt-2 text-left">
-            <div class="text-xs font-semibold mb-1.5">${esc(vocab.label(g.lesson))}: xong ${lg.done}/${lg.total} nhóm</div>
-            <div class="lz-segs">${Array.from({ length: lg.total }, (_, i) => `<i class="${i < lg.done ? 'is-done' : ''}"></i>`).join('')}</div>
+            <div class="text-xs font-semibold mb-1.5">${esc(vocab.label(g.lesson))}: đã học ${lp.learned}/${lp.total} từ${lp.remaining === 0 ? ' · đã mở Flashcard của bài' : ''}</div>
+            <progress class="progress progress-success w-full" value="${lpPct}" max="100"></progress>
           </div>
         </div>
       </div>`;
@@ -312,18 +379,18 @@
     const foot = `
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn btn-outline" data-gfin="learn">Nghỉ ở đây</button>
-        <button type="button" class="btn btn-outline" data-gfin="cards" data-lesson="${g.lesson}">Lật thẻ bài này</button>
+        ${hasMore ? '' : `<button type="button" class="btn btn-outline" data-gfin="cards" data-lesson="${g.lesson}">Flashcard bài này</button>`}
         ${hasGrammar ? `<button type="button" class="btn btn-outline" data-gfin="grammar" data-lesson="${g.lesson}">Ngữ pháp bài này</button>` : ''}
       </div>
       ${hasMore
-        ? `<button type="button" class="btn btn-primary" data-gfin="next-chunk">Học tiếp nhóm ${g.chunkNum + 1} →</button>`
+        ? `<button type="button" class="btn btn-primary" data-gfin="next-chunk">Học nốt ${g.nextChunk.length} từ còn lại →</button>`
         : nextL
           ? `<button type="button" class="btn btn-primary" data-gfin="next-lesson" data-lesson="${nextL}">Học ${esc(vocab.label(nextL))} →</button>`
           : ''}`;
 
     const prevStep = g.step;
     g.step = 'done';
-    renderGuidedFrame(g, { left, right, foot, countText: hasMore ? `Xong nhóm ${g.chunkNum}` : 'Hoàn thành!' });
+    renderGuidedFrame(g, { left, right, foot, countText: 'Hoàn thành!' });
     g.step = prevStep;
     setSay(null);
   }
@@ -335,6 +402,7 @@
 
     if (g.step === 'intro') {
       const w = g.chunk[g.idx];
+      seeWords(g, [w]);
       const chars = [...(w.kanji || '')].filter((c) => hanziMap[c]);
       const hvAll = chars.length && chars.every((c) => hanziMap[c] && hanziMap[c].hv)
         ? chars.map((c) => hanziMap[c].hv.split('/')[0].trim()).join(' ')
@@ -349,10 +417,20 @@
             <div class="text-2xl font-semibold mt-1 jp">${pyHtml}${romaji ? `<span class="text-sm font-normal opacity-60 ml-2">${esc(romaji)}</span>` : ''}</div>
             ${hvAll ? `<div class="text-xs font-semibold uppercase tracking-wider opacity-65 mt-1">${esc(hvAll)}</div>` : ''}
             <div class="text-xl mt-2">${esc(w.meaning)}</div>
-            <div class="flex flex-wrap justify-center gap-2 mt-4">
-              <button type="button" class="btn btn-sm btn-primary btn-soft gap-1.5" data-g="say">🔊 Nghe <kbd class="kbd kbd-xs hidden sm:inline-flex">Space</kbd></button>
-              <button type="button" class="btn btn-sm btn-outline" data-g="say-slow">Nghe chậm</button>
-            </div>
+            ${(() => {
+              // 4 nút trên một hàng, chiều rộng bằng nhau: Nghe · Nghe chậm · Ôn tập · Từ khó.
+              const rs = progress.reviewState ? progress.reviewState(w.id) : 'none';
+              const hard = progress.isHard ? progress.isHard(w.id) : false;
+              const reviewBtn = rs === 'active'
+                ? '<button type="button" class="gs-act is-on-ok" disabled title="Từ này đã có lịch ôn"><span class="gs-act-ico">✓</span><span class="gs-act-lbl">Đang ôn</span></button>'
+                : `<button type="button" class="gs-act${rs === 'added' ? ' is-on-ok' : ''}" data-g="review" aria-pressed="${rs === 'added'}" title="Thêm vào Ôn tập (phím R)"><span class="gs-act-ico">${rs === 'added' ? '✓' : '+'}</span><span class="gs-act-lbl">${rs === 'added' ? 'Đã thêm' : 'Ôn tập'}</span></button>`;
+              return `<div class="gs-acts mt-4">
+                <button type="button" class="gs-act is-main" data-g="say" title="Nghe (phím Space)"><span class="gs-act-ico">🔊</span><span class="gs-act-lbl">Nghe</span></button>
+                <button type="button" class="gs-act" data-g="say-slow" title="Nghe chậm"><span class="gs-act-ico">🐢</span><span class="gs-act-lbl">Nghe chậm</span></button>
+                ${reviewBtn}
+                <button type="button" class="gs-act${hard ? ' is-on-warn' : ''}" data-g="hard" aria-pressed="${hard}" title="Lưu vào Từ khó (phím H)"><span class="gs-act-ico">${hard ? '★' : '☆'}</span><span class="gs-act-lbl">${hard ? 'Đã lưu khó' : 'Từ khó'}</span></button>
+              </div>`;
+            })()}
           </div>
         </div>`;
 
@@ -428,24 +506,15 @@
         }
       }
 
-      const groupChips = g.chunk.map((item, idx) => {
-        const cls = idx === g.idx ? 'is-cur' : idx < g.idx ? 'is-seen' : '';
-        return `<button type="button" class="lz-wchip ${cls}" data-g-jump="${idx}">${esc(item.kanji || item.reading)}</button>`;
-      }).join('');
-
       const right = `
         <div class="space-y-4">
           ${charsHtml}
           ${exHtml}
-          <div>
-            <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Nhóm này</div>
-            <div class="lz-words">${groupChips}</div>
-          </div>
         </div>`;
 
       const foot = `
-        ${g.idx > 0 ? '<button type="button" class="btn btn-outline" data-g="prev-intro">← Từ trước</button>' : '<span></span>'}
-        <button type="button" class="btn btn-primary" data-g="next-intro">${g.idx + 1 < g.chunk.length ? 'Tiếp' : (progress.config.zhWriteStep !== false ? 'Sang bước Viết' : 'Sang bước Kiểm tra')} <kbd class="kbd kbd-xs hidden sm:inline-flex ml-1">Enter</kbd></button>`;
+        ${g.idx > 0 ? '<button type="button" class="gs-nav gs-nav-prev" data-g="prev-intro" aria-label="Từ trước"><span class="gs-nav-ico" aria-hidden="true">‹</span><span>Từ trước</span></button>' : '<span></span>'}
+        <button type="button" class="gs-nav gs-nav-next" data-g="next-intro"><span>${g.idx + 1 < g.chunk.length ? 'Từ tiếp' : (progress.config.zhWriteStep !== false ? 'Sang tập viết' : 'Xong bài')}</span><kbd class="gs-nav-kbd hidden sm:inline-flex">Enter</kbd><span class="gs-nav-ico" aria-hidden="true">›</span></button>`;
 
       renderGuidedFrame(g, { left, right, foot, countText: `Từ ${g.idx + 1}/${g.chunk.length}` });
       setSay(w);
@@ -489,7 +558,7 @@
               <p class="opacity-80">Tự viết theo nét mẫu mờ trên ô lưới (không chấm điểm tự động). Bấm Xem mẫu để xem thứ tự nét.</p>
             </div>
             <div>
-              <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Kanji trong nhóm</div>
+              <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Kanji trong bài</div>
               <div class="lz-words">${charChips}</div>
             </div>
           </div>`;
@@ -546,7 +615,7 @@
             <p class="opacity-80">Viết theo chữ mờ, từng nét theo thứ tự. Sai 3 lần app sẽ chỉ nét đúng. Dùng chuột hoặc bút cảm ứng.</p>
           </div>
           <div>
-            <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Chữ mới trong nhóm</div>
+            <div class="text-xs font-semibold uppercase tracking-wide opacity-60 mb-1.5">Chữ mới trong bài</div>
             <div class="lz-words">${charChips}</div>
           </div>
         </div>`;
@@ -582,6 +651,30 @@
       return;
     }
 
+    if (g.step === 'ready') {
+      const { grammar } = Minna.core;
+      const gKey = isZh ? `hsk${Math.floor(g.lesson / 1000)}-${g.lesson % 1000}` : (g.lesson <= 50 ? `m${g.lesson}` : g.lesson < 200 ? `n3-${g.lesson - 100}` : `n2-${g.lesson - 200}`);
+      const hasGrammar = Boolean(grammar && grammar.byGroup && grammar.byGroup[gKey]);
+      const left = `
+        <div class="card bg-base-100 shadow-md">
+          <div class="card-body items-center text-center py-8">
+            <div class="text-4xl">🎉</div>
+            <h2 class="text-2xl font-bold mt-1">Đã học hết ${g.chunk.length} từ của ${esc(vocab.label(g.lesson))}</h2>
+            <p class="text-sm opacity-80">Bạn muốn làm gì tiếp?</p>
+            <p class="text-xs opacity-65">Từ được tính là "đã học" sau khi làm kiểm tra. Lúc nào muốn, bấm "Làm kiểm tra" ở trang bài.</p>
+          </div>
+        </div>`;
+      const right = `
+        <div class="flex flex-col gap-2">
+          <button type="button" class="btn btn-primary btn-lg" data-g="go-quiz">Tới kiểm tra →</button>
+          ${hasGrammar ? `<button type="button" class="btn btn-outline btn-lg" data-gfin="grammar" data-lesson="${g.lesson}">Học ngữ pháp ${esc(vocab.label(g.lesson))}</button>` : ''}
+          <button type="button" class="btn btn-ghost btn-lg" data-g="back-lesson">← Quay lại trang bài</button>
+        </div>`;
+      renderGuidedFrame(g, { left, right, foot: '<span></span><span></span>', countText: `${g.chunk.length} từ` });
+      setSay(null);
+      return;
+    }
+
     // step === 'quiz'
     if (!g.quizQueue.length) return completeGuidedChunk(g);
     const q = g.quizQueue[0];
@@ -591,15 +684,24 @@
       ? 'Từ này nghĩa là gì?'
       : q.qType === 'reverse'
         ? 'Chọn chữ đúng'
-        : (isZh ? 'Gõ pinyin' : 'Gõ cách đọc');
+        : q.qType === 'listen'
+          ? 'Nghe rồi chọn từ đúng'
+          : q.qType === 'sentence'
+            ? 'Chọn từ điền vào chỗ trống'
+            : (isZh ? 'Gõ pinyin' : 'Gõ cách đọc');
+    const qv = Minna.views.quiz;
     const left = `
       <div class="card bg-base-100 shadow-md">
         <div class="card-body items-center text-center py-8">
           <p class="text-sm font-semibold opacity-70">${qPrompt}</p>
           ${q.qType === 'reverse'
             ? `<div class="text-2xl font-bold mt-2">${esc(w.meaning)}</div>`
-            : `<div class="jp text-6xl font-bold mt-2">${esc(w.kanji || w.reading)}</div>`}
-          ${q.qType !== 'type'
+            : q.qType === 'listen'
+              ? `<button type="button" class="btn btn-circle btn-primary w-20 h-20 text-3xl mt-3" data-g="say" aria-label="Nghe lại">🔊</button><div class="text-xs opacity-65 mt-2">Bấm để nghe lại (phím A)</div>`
+              : q.qType === 'sentence'
+                ? `<div class="mt-2">${qv.blankHtml(q.data.blank, Boolean(ans))}</div>`
+                : `<div class="jp text-6xl font-bold mt-2">${esc(w.kanji || w.reading)}</div>`}
+          ${q.qType !== 'type' && q.qType !== 'listen'
             ? `<button type="button" class="btn btn-sm btn-outline mt-4" data-g="say" ${ans ? '' : 'disabled'}>🔊 Nghe</button>`
             : ''}
         </div>
@@ -622,10 +724,10 @@
         }
         return `<button type="button" class="gs-opt${cls}" data-gopt="${i}" ${ans ? 'disabled' : ''}>
           <kbd class="kbd kbd-sm shrink-0">${i + 1}</kbd>
-          <span class="${q.qType === 'reverse' ? 'jp text-xl font-bold' : 'font-semibold'}">${esc(opt)}</span>
+          <span class="${q.qType === 'choice' ? 'font-semibold' : 'jp text-xl font-bold'}">${esc(opt)}</span>
         </button>`;
       }).join('')}
-      <p class="text-xs opacity-65 pt-1">Bấm phím 1–4 để chọn. Câu sai sẽ được hỏi lại ở cuối nhóm.</p></div>`;
+      <p class="text-xs opacity-65 pt-1">Bấm phím 1–4 để chọn. Câu sai sẽ được hỏi lại ở cuối bài.</p></div>`;
     }
 
     const pyAns = isZh ? (tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading)) : esc(w.reading);
@@ -637,7 +739,8 @@
       : '<span></span><span></span>';
 
     renderGuidedFrame(g, { left, right, foot, countText: `Câu ${g.chunk.length - g.quizQueue.length + 1}/${g.chunk.length}` });
-    setSay(ans ? w : null);
+    setSay(ans || q.qType === 'listen' ? w : null);
+    if (q.qType === 'listen' && !ans && g.spokenFor !== q) { g.spokenFor = q; speak(w); }
     if (q.qType === 'type' && !ans) {
       const inp = byId('g-type-in');
       if (inp) {
@@ -654,6 +757,7 @@
     if (!word) return finish();
 
     byId('s-title').textContent = TITLES[session.kind] || 'Học';
+    byId('s-count').hidden = false;
     byId('s-count').textContent = `Còn ${session.queue.length} thẻ · xong ${session.done}/${session.total}`;
     const front = word.isChar
       ? `<div class="big jp">${esc(word.kanji)}</div>`
@@ -765,7 +869,13 @@
       const g = session.guided;
       if (g.step === 'intro') {
         if (isSpeakKey(e) || e.key === ' ') { e.preventDefault(); if (sayWord) speak(sayWord); }
-        else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) {
+        else if ((e.key === 'r' || e.key === 'R') && progress.toggleReview) {
+          const w = g.chunk[g.idx];
+          if (w && progress.reviewState(w.id) !== 'active') { progress.toggleReview(w.id); Minna.views.review.updateBadge(); renderGuided(); }
+        } else if ((e.key === 'h' || e.key === 'H') && progress.toggleHard) {
+          const w = g.chunk[g.idx];
+          if (w) { progress.toggleHard(w.id); renderGuided(); }
+        } else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) {
           e.preventDefault();
           advanceGuidedIntro();
         } else if (e.key === 'ArrowLeft' && g.idx > 0) {
@@ -774,6 +884,8 @@
           if (guidedState) guidedState.save(g);
           renderGuided();
         }
+      } else if (g.step === 'ready') {
+        if (e.key === 'Enter' && !onButton) { e.preventDefault(); openLessonQuiz(g.lesson); }
       } else if (g.step === 'quiz') {
         const q = g.quizQueue[0];
         if (!q) return;
@@ -813,9 +925,9 @@
     const w = q.word;
     const ok = q.qType === 'choice'
       ? picked === w.meaning
-      : q.qType === 'reverse'
-        ? picked === q.data.answer
-        : Minna.views.quiz.checkTypeAnswer(w, picked);
+      : q.qType === 'type'
+        ? Minna.views.quiz.checkTypeAnswer(w, picked)
+        : picked === q.data.answer;
     if (!ok) {
       if (!q.retry) {
         g.misses[w.id] = (g.misses[w.id] || 0) + 1;
@@ -824,7 +936,7 @@
         if (g.misses[w.id] === 1 && progress.recordMistake) {
           const kind = q.qType === 'choice'
             ? 'meaning'
-            : q.qType === 'reverse'
+            : q.qType !== 'type'
               ? 'char'
               : (isZh && Minna.core.pinyin && Minna.core.pinyin.typeMistakeKind ? Minna.core.pinyin.typeMistakeKind(w, picked) : 'read');
           const extra = q.qType === 'reverse' ? picked : '';
@@ -865,7 +977,7 @@
       dlg.className = 'modal';
       dlg.innerHTML = `<div class="modal-box max-w-sm">
         <h3 class="font-bold text-lg">Dừng học?</h3>
-        <p class="py-2 opacity-80">Các nhóm đã xong vẫn được lưu.</p>
+        <p class="py-2 opacity-80">Từ đã kiểm tra xong vẫn được lưu; từ chưa kiểm tra sẽ học lại lần sau.</p>
         <div class="modal-action">
           <form method="dialog"><button class="btn btn-primary">Học tiếp</button></form>
           <button type="button" class="btn btn-outline" id="s-exit-confirm">Dừng</button>
@@ -902,7 +1014,7 @@
             g.charIdx += 1;
             if (guidedState) guidedState.save(g);
             renderGuided();
-          } else startGuidedQuiz(g);
+          } else enterGuidedReady(g);
         } else if (gAct === 'next-quiz') advanceGuidedQuiz();
         return;
       }
@@ -992,8 +1104,26 @@
               g.charIdx += 1;
               if (guidedState) guidedState.save(g);
               renderGuided();
-            } else startGuidedQuiz(g);
+            } else enterGuidedReady(g);
           } else if (act === 'next-quiz') advanceGuidedQuiz();
+          else if (act === 'go-quiz') openLessonQuiz(g.lesson);
+          else if (act === 'review') {
+            const w = g.chunk[g.idx];
+            if (w && progress.toggleReview) progress.toggleReview(w.id);
+            Minna.views.review.updateBadge();
+            renderGuided();
+          }
+          else if (act === 'hard') {
+            const w = g.chunk[g.idx];
+            if (w && progress.toggleHard) progress.toggleHard(w.id);
+            renderGuided();
+          }
+          else if (act === 'back-lesson') {
+            session = null;
+            if (guidedState) guidedState.clear();
+            lastFrom = 'learn';
+            Minna.router.go('learn');
+          }
           return;
         }
         const optBtn = e.target.closest('[data-gopt]');
