@@ -1,4 +1,4 @@
-/** Mô hình ngữ pháp: chia nhóm (Minna bài 1–24, bài 25–50, phần N3, phần N2), tra theo id. */
+/** Mô hình ngữ pháp: chia nhóm (Minna bài 1–25 = N5, bài 26–50 = N4, phần N3, phần N2), tra theo id. */
 (function (Minna) {
   'use strict';
 
@@ -32,7 +32,7 @@
       form: raw.f || '',
       note: raw.n || '',
       examples: raw.ex || [],
-      detail: isZh ? (window.GRAMMAR_ZH_DETAIL || {})[id] || null : null,
+      detail: ((isZh ? window.GRAMMAR_ZH_DETAIL : window.GRAMMAR_JA_DETAIL) || {})[id] || null,
     };
     group.items.push(item);
     all.push(item);
@@ -50,7 +50,7 @@
     for (const raw of zhHsk3) add('hsk3', `hsk3-${raw.l}`, lbl(3000, raw.l), raw, next(`hsk3-${raw.l}`));
   } else {
     for (const raw of minna1) add('minna1', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
-    for (const raw of minna) add('minna', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
+    for (const raw of minna) add(raw.l <= 25 ? 'minna1' : 'minna', `m${raw.l}`, `Bài ${raw.l}`, raw, next(`m${raw.l}`));
     for (const raw of n3) add('n3', `n3-${raw.u}`, `N3 · Phần ${raw.u}`, raw, next(`n3-${raw.u}`));
     for (const raw of n2) add('n2', `n2-${raw.u}`, `N2 · Phần ${raw.u}`, raw, next(`n2-${raw.u}`));
   }

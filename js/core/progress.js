@@ -11,7 +11,7 @@
   const STORAGE_KEY = (lang && lang.current().storageKey) || 'mnn-app';
   const LEGACY_KNOWN_KEY = 'mnn-known';
   const LEGACY_SELECTION_KEY = 'mnn-sel';
-  const SCHEMA_VERSION = 7; // 7: thêm mistakes (từ khó) và log.ld (số bài xong)
+  const SCHEMA_VERSION = 8; // 7: thêm mistakes (từ khó) và log.ld (số bài xong); 8: thêm custom (từ tự thêm ở Ôn tập)
   const HARD_MIN_ERRORS = 2;
   const HARD_WINDOW_DAYS = 30;
   const HARD_FIX_STREAK = 3;
@@ -30,6 +30,7 @@
       cardLessons: [isZh ? 1001 : 25],
       quizSize: 10,
       quizMode: 'choice',
+      quizMix: { meaning: 25, listen: 25, type: 25, sentence: 25 },
       furigana: true,
       cardsOnlyUnknown: false,
       cardsReverse: false,
@@ -58,7 +59,7 @@
   }
 
   function emptyState() {
-    return { v: SCHEMA_VERSION, cards: {}, log: {}, grammar: {}, listen: {}, writing: {}, mistakes: {}, config: defaultConfig() };
+    return { v: SCHEMA_VERSION, cards: {}, log: {}, grammar: {}, listen: {}, writing: {}, mistakes: {}, custom: {}, seen: {}, config: defaultConfig() };
   }
 
   /**
@@ -167,7 +168,7 @@
       }
     }
     const mistakes = (saved && saved.mistakes) || seededMistakes;
-    return { ...emptyState(), ...saved, v: SCHEMA_VERSION, writing: (saved && saved.writing) || {}, mistakes, config: mergedConfig };
+    return { ...emptyState(), ...saved, v: SCHEMA_VERSION, writing: (saved && saved.writing) || {}, mistakes, custom: (saved && saved.custom) || {}, seen: (saved && saved.seen) || {}, config: mergedConfig };
   }
 
   const savedState = storage.read(STORAGE_KEY, null);
@@ -175,6 +176,69 @@
   // Lưu ngay bản đã chuyển mã, để lần mở sau không chuyển lại lần nữa.
   if (savedState && (savedState.v || 0) < SCHEMA_VERSION) storage.write(STORAGE_KEY, state);
   const listeners = new Set();
+
+  /* ---------- từ tự thêm (mục Ôn tập) ---------- */
+
+  const CUSTOM_PREFIX = 'u:';
+  const isCustomId = (id) => typeof id === 'string' && id.startsWith(CUSTOM_PREFIX);
+
+  /** Đưa các từ tự thêm vào vocab.byId để lịch ôn, phiên ôn và kiểm tra dùng được như từ trong sách. */
+  function registerCustom() {
+    if (!state.custom) state.custom = {};
+    for (const id of Object.keys(vocab.byId)) {
+      if (isCustomId(id) && (!state.custom[id] || state.custom[id].del)) delete vocab.byId[id];
+    }
+    for (const [id, w] of Object.entries(state.custom || {})) {
+      if (w.del) continue;
+      vocab.byId[id] = { id, lesson: null, custom: true, kanji: w.kanji || '', reading: w.reading || w.kanji || '', meaning: w.meaning || '', ex: null };
+    }
+  }
+  registerCustom();
+
+  /** Thẻ ôn theo ngày từ trước (chưa có dt): tính giờ ôn chính xác = lần ôn gần nhất + số ngày của khoảng ôn. */
+  function backfillDueTimes() {
+    let changed = false;
+    for (const c of Object.values(state.cards || {})) {
+      if (!c || c.dt || srs.isRelearning(c) || !c.lr || !(c.iv > 0)) continue;
+      c.dt = c.lr + c.iv * 86400000;
+      changed = true;
+    }
+    return changed;
+  }
+  if (backfillDueTimes()) storage.write(STORAGE_KEY, state);
+
+  /* ---------- từ đã xem khi học bài ---------- */
+
+  /** Bài đã xem hết từ từ trước (đang chờ kiểm tra) thì ghi các từ đó là đã xem. */
+  function backfillSeen() {
+    if (!state.seen) state.seen = {};
+    let changed = false;
+    for (const l of Object.keys((state.config && state.config.quizReady) || {})) {
+      for (const w of vocab.wordsOf([Number(l)])) {
+        if (!state.seen[w.id]) { state.seen[w.id] = Date.now(); changed = true; }
+      }
+    }
+    return changed;
+  }
+  if (backfillSeen()) storage.write(STORAGE_KEY, state);
+
+  /** Đã xem từ này trong lượt học bài chưa. Thêm vào Ôn tập không tính là đã xem. */
+  function isSeen(id) {
+    return Boolean(state.seen && state.seen[id]);
+  }
+
+  /** Ghi các từ là đã xem khi học bài. Trả về true nếu có từ mới được ghi. */
+  function markSeen(ids, now = Date.now()) {
+    if (!state.seen) state.seen = {};
+    let changed = false;
+    for (const id of [].concat(ids || [])) {
+      if (!id || state.seen[id] || !vocab.byId[id]) continue;
+      state.seen[id] = now;
+      changed = true;
+    }
+    if (changed) persist();
+    return changed;
+  }
 
   function persist(notify = true) {
     storage.write(STORAGE_KEY, state);
@@ -333,9 +397,8 @@
     if (!vocab.byId[id]) return;
     if (!state.mistakes) state.mistakes = {};
     const today = dayKeyOf(now);
-    const cutoff = utils.addDays(today, -(HARD_WINDOW_DAYS - 1));
     const cur = state.mistakes[id] || { e: [], ok: 0, okd: null, t: 0 };
-    const recent = (cur.e || []).filter((item) => item.d >= cutoff);
+    const recent = (cur.e || []).slice();
     const entry = { d: today, k: kind || 'forgot' };
     if (extra) entry.x = extra;
     recent.push(entry);
@@ -344,6 +407,7 @@
       ok: 0,
       okd: null,
       t: now,
+      ...(cur.pin ? { pin: true } : {}),
     };
     persist();
   }
@@ -352,10 +416,9 @@
   function recordCorrect(id, now = Date.now()) {
     if (!state.mistakes || !state.mistakes[id]) return { fixed: false };
     const today = dayKeyOf(now);
-    const cutoff = utils.addDays(today, -(HARD_WINDOW_DAYS - 1));
     const m = state.mistakes[id];
-    m.e = (m.e || []).filter((item) => item.d >= cutoff);
-    if (!m.e.length) {
+    m.e = m.e || [];
+    if (!m.e.length && !m.pin) {
       delete state.mistakes[id];
       persist();
       return { fixed: false };
@@ -373,26 +436,49 @@
     return { fixed: false, streak: m.ok };
   }
 
-  /** Danh sách từ khó trong 30 ngày gần nhất (≥ 2 lần sai), sắp xếp nhiều lỗi nhất rồi mới nhất. */
-  function hardList({ now } = {}) {
-    const today = now ? dayKeyOf(now) : utils.todayKey();
-    const cutoff = utils.addDays(today, -(HARD_WINDOW_DAYS - 1));
+  /**
+   * Danh sách từ khó: từ bạn tự đánh dấu "khó" và từ sai từ 2 lần trở lên (không giới hạn thời gian).
+   * Từ tự đánh dấu xếp trước, rồi nhiều lỗi nhất, rồi mới nhất. Đúng 3 lần liền (mỗi ngày 1 lần) thì ra khỏi danh sách.
+   */
+  function hardList() {
     const out = [];
     for (const [id, m] of Object.entries(state.mistakes || {})) {
       if (!vocab.byId[id]) continue;
-      const recent = (m.e || []).filter((item) => item.d >= cutoff);
-      if (recent.length < HARD_MIN_ERRORS) continue;
-      const lastItem = recent[recent.length - 1];
+      const errs = m.e || [];
+      if (!m.pin && errs.length < HARD_MIN_ERRORS) continue;
+      const lastItem = errs[errs.length - 1] || { d: dayKeyOf(m.t || Date.now()), k: 'pin' };
       out.push({
         id,
-        count: recent.length,
+        count: errs.length,
         last: lastItem.d,
         kind: lastItem.k,
         x: lastItem.x || '',
         ok: m.ok || 0,
+        pin: Boolean(m.pin),
       });
     }
-    return out.sort((a, b) => b.count - a.count || (b.last > a.last ? 1 : b.last < a.last ? -1 : 0));
+    return out.sort((a, b) => Number(b.pin) - Number(a.pin) || b.count - a.count || (b.last > a.last ? 1 : b.last < a.last ? -1 : 0));
+  }
+
+  /** Từ đang nằm trong danh sách Từ khó? */
+  function isHard(id) {
+    const m = state.mistakes && state.mistakes[id];
+    return Boolean(m && (m.pin || (m.e || []).length >= HARD_MIN_ERRORS));
+  }
+
+  /** Tự đánh dấu / bỏ đánh dấu một từ là khó (vào hoặc ra khỏi mục Từ khó ngay). Trả về trạng thái mới. */
+  function toggleHard(id, now = Date.now()) {
+    if (!vocab.byId[id]) return false;
+    if (!state.mistakes) state.mistakes = {};
+    if (isHard(id)) {
+      delete state.mistakes[id];
+      persist();
+      return false;
+    }
+    const cur = state.mistakes[id] || { e: [] };
+    state.mistakes[id] = { e: cur.e || [], ok: 0, okd: null, t: now, pin: true };
+    persist();
+    return true;
   }
 
   function mistakeOf(id) {
@@ -431,6 +517,8 @@
   function grade(id, gradeValue) {
     const old = state.cards[id];
     state.cards[id] = srs.review(old, gradeValue, utils.todayKey(), utils.addDays);
+    // Từ vào lịch ôn nhờ bấm "+ Ôn tập" giữ dấu m: ôn bao nhiêu lần cũng không tính là đã học bài.
+    if (old && old.m) state.cards[id].m = 1;
     const log = dayLog(utils.todayKey());
     const [newKey, reviewKey] = logKeys(id);
     const key = old ? reviewKey : newKey;
@@ -452,6 +540,7 @@
     delete card.at;
     delete card.ls;
     card.due = utils.addDays(utils.todayKey(), card.iv);
+    card.dt = now + card.iv * 86400000;
     card.t = now;
     state.cards[id] = card;
     if (!old) {
@@ -462,8 +551,71 @@
     persist();
   }
 
+  /** Danh sách từ tự thêm (mới thêm trước). */
+  function customWords() {
+    return Object.entries(state.custom || {})
+      .filter(([, w]) => !w.del)
+      .sort((a, b) => (b[1].t || 0) - (a[1].t || 0))
+      .map(([id]) => vocab.byId[id])
+      .filter(Boolean);
+  }
+
+  /**
+   * Tự thêm một từ để ôn. Cần nghĩa và ít nhất chữ viết hoặc cách đọc.
+   * Từ được xếp vào lịch ôn, đến hạn ngay hôm nay. Trả về từ vừa thêm hoặc null nếu thiếu thông tin.
+   */
+  function addCustomWord({ kanji = '', reading = '', meaning = '' } = {}, now = Date.now()) {
+    const k = String(kanji).trim();
+    const r = String(reading).trim() || k;
+    const m = String(meaning).trim();
+    if (!r || !m) return null;
+    let id = `${CUSTOM_PREFIX}${now.toString(36)}`;
+    while (state.custom[id] || state.cards[id]) id += 'x';
+    state.custom[id] = { kanji: k, reading: r, meaning: m, t: now };
+    state.cards[id] = { ...srs.newCard(), due: utils.todayKey(), t: now };
+    registerCustom();
+    persist();
+    return vocab.byId[id];
+  }
+
+  /** Xoá một từ tự thêm (giữ dấu đã xoá để đồng bộ giữa các máy không làm từ hiện lại). */
+  function removeCustomWord(id, now = Date.now()) {
+    if (!isCustomId(id) || !state.custom[id]) return false;
+    state.custom[id] = { ...state.custom[id], del: true, t: now };
+    delete state.cards[id];
+    if (state.mistakes) delete state.mistakes[id];
+    registerCustom();
+    persist();
+    return true;
+  }
+
+  /** Trạng thái ôn tập của một từ: 'none' (chưa có), 'added' (vừa tự thêm, chưa ôn lần nào), 'active' (đang có lịch ôn). */
+  function reviewState(id) {
+    const c = state.cards[id];
+    if (!c) return 'none';
+    return c.m && !c.r ? 'added' : 'active';
+  }
+
+  /** Lúc đang học, thêm từ vào ôn tập: tạo thẻ đến hạn ngay hôm nay. Bấm lại (khi chưa ôn lần nào) thì bỏ ra. */
+  function toggleReview(id, now = Date.now()) {
+    if (!vocab.byId[id]) return 'none';
+    const st = reviewState(id);
+    if (st === 'none') {
+      state.cards[id] = { ...srs.newCard(), due: utils.todayKey(), t: now, m: 1 };
+      persist();
+      return 'added';
+    }
+    if (st === 'added') {
+      delete state.cards[id];
+      persist();
+      return 'none';
+    }
+    return st;
+  }
+
   /** Ghi kết quả một câu kiểm tra. Câu sai được đưa vào lịch ôn. */
-  function recordQuizAnswer(id, correct) {
+  /** Ghi một câu kiểm tra. add:false thì từ chưa có trong lịch ôn không bị tự thêm vào khi trả lời sai. */
+  function recordQuizAnswer(id, correct, { add = true } = {}) {
     const log = dayLog(utils.todayKey());
     log.q += 1;
     if (correct) {
@@ -473,10 +625,12 @@
     }
     if (state.cards[id]) {
       grade(id, srs.Grade.AGAIN);
+    } else if (!add) {
+      persist();
     } else {
       const today = utils.todayKey();
       // Từ chưa học mà làm sai: đưa vào lịch ôn hôm nay, nhưng không tính là "từ mới" (không trừ chỉ tiêu từ mới).
-      state.cards[id] = { ...srs.review(null, srs.Grade.AGAIN, today, utils.addDays), l: 1, due: today };
+      state.cards[id] = { ...srs.review(null, srs.Grade.AGAIN, today, utils.addDays), l: 1, due: today, dt: Date.now() };
       persist();
     }
   }
@@ -617,12 +771,21 @@
         const mark = src.writing[ch];
         if (!out.writing[ch] || (mark.t || 0) > (out.writing[ch].t || 0)) out.writing[ch] = mark;
       }
+      for (const id in src.custom || {}) {
+        const w = src.custom[id];
+        if (!out.custom[id] || (w.t || 0) > (out.custom[id].t || 0)) out.custom[id] = w;
+      }
+      for (const id in src.seen || {}) {
+        out.seen[id] = Math.max(out.seen[id] || 0, src.seen[id] || 0);
+      }
       for (const id in src.mistakes || {}) {
         const m = src.mistakes[id];
         if (!out.mistakes[id] || (m.t || 0) > (out.mistakes[id].t || 0)) out.mistakes[id] = m;
       }
     }
     out.config = (a.config.updatedAt || 0) >= (b.config.updatedAt || 0) ? a.config : b.config;
+    // Từ tự thêm đã xoá ở máy này hoặc máy kia thì bỏ luôn thẻ ôn của nó.
+    for (const id in out.custom) if (out.custom[id].del) delete out.cards[id];
     return out;
   }
 
@@ -641,6 +804,7 @@
       throw new Error('Dữ liệu tiến độ không hợp lệ');
     }
     state = merge(state, migrate(other));
+    registerCustom();
     persist();
   }
 
@@ -653,6 +817,7 @@
     const config = state.config;
     state = emptyState();
     state.config = { ...config, updatedAt: Date.now() };
+    registerCustom();
     persist();
   }
 
@@ -681,8 +846,8 @@
     HARD_SHOW,
     statusOf, cardOf, cardCount, countByStatus, dueIds, overdueCount, wordsDoneOn, schedule, dueCountOn, newLeftToday, activityOn, streak,
     logOn, bestStreak, hardestWords, averageNewPerDay,
-    recordMistake, recordCorrect, hardList, mistakeOf, markLessonDone, lessonDoneToday,
-    grade, markKnown, recordQuizAnswer, updateConfig, toggleLesson,
+    recordMistake, recordCorrect, hardList, isHard, toggleHard, reviewState, toggleReview, mistakeOf, markLessonDone, lessonDoneToday,
+    grade, markKnown, recordQuizAnswer, customWords, addCustomWord, removeCustomWord, isCustomId, isSeen, markSeen, updateConfig, toggleLesson,
     grammarKnown, setGrammarKnown, recordGrammarAnswer, listenResult, recordListen, writingOf, recordWriting, pinyinResult,
     kanjiId, isKanjiId, kanjiDue, kanjiNewLeftToday, radicalId, dueAmong, radicalNewLeftToday,
     exportJson, importJson, snapshot, mergeState, resetProgress, flush, emptyState, migrate, merge,

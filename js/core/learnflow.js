@@ -15,6 +15,24 @@
   const CHUNKS = [3, 5, 8];
   const QUIZ_LEVELS = ['choice', 'mix', 'type'];
 
+  /** Từ chưa được chấm lần đầu (chưa có thẻ, hoặc chỉ vừa bấm "+ Ôn tập" mà chưa ôn lần nào): kiểm tra cả bài sẽ chấm các từ này. */
+  const ungradedId = (id) => {
+    if (progress.statusOf(id) === Status.NEW) return true;
+    const c = progress.cardOf(id);
+    return Boolean(c && c.m && !c.r);
+  };
+
+  /**
+   * Từ "đã học": đã xem trong lượt học bài, hoặc đã có thẻ từ kiểm tra/bấm "Đã biết".
+   * Từ chỉ được thêm vào Ôn tập (thẻ m:1) thì không tính là đã học.
+   */
+  const isLearned = (id) => {
+    if (progress.isSeen && progress.isSeen(id)) return true;
+    const c = progress.cardOf(id);
+    return Boolean(c && !c.m);
+  };
+  const notLearned = (id) => !isLearned(id);
+
   /** Tiến độ của một bài: tổng số từ, đã học, đã thuộc, còn lại. */
   function lessonProgress(lesson) {
     const words = vocab.wordsOf([lesson]);
@@ -22,7 +40,7 @@
     let known = 0;
     for (const w of words) {
       const st = progress.statusOf(w.id);
-      if (st !== Status.NEW) learned += 1;
+      if (!notLearned(w.id)) learned += 1;
       if (st === Status.KNOWN) known += 1;
     }
     return { total: words.length, learned, known, remaining: words.length - learned };
@@ -65,6 +83,18 @@
     return vocab.wordsOf([lesson])
       .filter((w) => progress.statusOf(w.id) === Status.NEW)
       .slice(0, limit);
+  }
+
+  /** Toàn bộ từ mới (chưa học) của bài: học hết cả bài một lượt rồi mới kiểm tra, không chia nhóm, không tính chỉ tiêu ngày. */
+  function lessonChunk(lesson = currentLesson()) {
+    if (!lesson) return [];
+    return vocab.wordsOf([lesson]).filter((w) => notLearned(w.id));
+  }
+
+  /** Từ của bài chưa được chấm lần đầu (dùng khi kiểm tra cả bài). */
+  function ungraded(lesson) {
+    if (!lesson) return [];
+    return vocab.wordsOf([lesson]).filter((w) => ungradedId(w.id));
   }
 
   /** Đổi kết quả kiểm tra nhanh thành lần chấm FSRS đầu tiên. */
@@ -207,11 +237,12 @@
     const timeStr = days < 14 ? `${days} ngày` : `${Math.round(days / 7)} tuần`;
     const finishText = `Học xong ${grp ? grp.name : 'HSK'} (${grp ? grp.lessons.length : 0} bài) trong khoảng ${timeStr}. Mỗi ngày còn có thêm phần ôn từ cũ.`;
 
-    const k = Number(cfg.zhChunk) || 5;
     const write = cfg.zhWriteStep !== false;
+    const n = cur ? vocab.wordsOf([cur]).length : 0;
+    const all = n ? `hết ${n} từ của bài` : 'hết từ của bài';
     const flow = write
-      ? `Làm quen ${k} từ → Viết chữ → Kiểm tra ${k} từ đó → ${k} từ tiếp theo…`
-      : `Làm quen ${k} từ → Kiểm tra ${k} từ đó → ${k} từ tiếp theo…`;
+      ? `Làm quen ${all} → Viết chữ → Kiểm tra cả bài (làm ngay hoặc để sau) → Bài tiếp theo…`
+      : `Làm quen ${all} → Kiểm tra cả bài (làm ngay hoặc để sau) → Bài tiếp theo…`;
 
     const firstWord = (cur && vocab.wordsOf([cur])[0]) || vocab.all[0] || { kanji: '谢谢', reading: 'xièxie', meaning: 'cảm ơn' };
     return {
@@ -229,6 +260,9 @@
     currentLesson,
     advanceIfDone,
     nextChunk,
+    lessonChunk,
+    ungraded,
+    isLearned,
     todayPlan,
     todayGoal,
     lessonGroups,

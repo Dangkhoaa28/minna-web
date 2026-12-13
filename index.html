@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="vendor/daisyui.css?v=20261202r">
 <link rel="stylesheet" href="vendor/daisyui-themes.css?v=20261202r">
 <script src="vendor/tailwind-browser.js?v=20261202r"></script>
-<link rel="stylesheet" href="css/app.css?v=20261209a">
+<link rel="stylesheet" href="css/app.css?v=20261212p">
 <link rel="stylesheet" href="css/kanji.css?v=20261202r">
 <!-- Ẩn menu và tên app cho tới khi JS áp đúng ngôn ngữ, tránh chớp chữ cũ (Flashcard, Kanji…) khi tải lại trang lúc đổi Nhật/Trung. Tự hiện sau 3 giây nếu JS lỗi. -->
 <style>
@@ -160,6 +160,37 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 
 <!-- ÔN TẬP -->
 <section class="view" id="v-review">
+  <div class="card bg-base-100 shadow-md mb-4" id="sc-add-card">
+    <div class="card-body">
+      <h2 class="card-title">Tự thêm từ để ôn</h2>
+      <p class="text-sm opacity-70 -mt-1">Gõ từ bạn muốn nhớ. Từ được thêm vào lịch ôn và cần ôn ngay hôm nay.</p>
+      <form id="sc-add" class="sc-add-grid" autocomplete="off">
+        <label class="form-control">
+          <span class="text-xs font-semibold opacity-70 mb-1" id="sc-add-k-lbl">Chữ viết (kanji)</span>
+          <input type="text" class="input input-bordered w-full jp" id="sc-add-k" placeholder="猫 (có thể bỏ trống)" lang="ja">
+        </label>
+        <label class="form-control">
+          <span class="text-xs font-semibold opacity-70 mb-1" id="sc-add-r-lbl">Cách đọc</span>
+          <input type="text" class="input input-bordered w-full jp" id="sc-add-r" placeholder="ねこ hoặc gõ neko" lang="ja">
+        </label>
+        <label class="form-control">
+          <span class="text-xs font-semibold opacity-70 mb-1">Nghĩa tiếng Việt</span>
+          <input type="text" class="input input-bordered w-full" id="sc-add-m" placeholder="con mèo">
+        </label>
+        <button type="submit" class="btn btn-primary sc-add-btn">+ Thêm vào ôn tập</button>
+      </form>
+      <p class="text-sm" id="sc-add-msg" role="status" aria-live="polite"></p>
+      <details id="sc-mine" hidden>
+        <summary class="cursor-pointer text-sm font-semibold" id="sc-mine-sum">Từ bạn đã tự thêm</summary>
+        <div class="overflow-x-auto mt-2">
+          <table class="table table-sm">
+            <thead><tr><th>Từ</th><th>Nghĩa</th><th>Lịch ôn</th><th></th></tr></thead>
+            <tbody id="sc-mine-tb"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
   <div class="card bg-base-100 shadow-md">
     <div class="card-body">
       <div class="flex flex-wrap items-center gap-3">
@@ -171,15 +202,18 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
         </div>
         <span class="text-sm opacity-70 ml-auto" id="sc-count"></span>
       </div>
+      <label class="input input-bordered w-full flex items-center gap-2">
+        <span aria-hidden="true" class="opacity-60">🔍</span>
+        <input type="search" id="sc-search" class="grow" placeholder="Tìm theo từ, cách đọc (kể cả romaji) hoặc nghĩa…" aria-label="Tìm từ trong lịch ôn" autocomplete="off">
+      </label>
       <div class="flex flex-wrap items-center gap-2 rounded-box bg-base-200 p-3">
-        <button class="btn btn-primary" id="sc-review">Ôn từ đến hạn</button>
-        <button class="btn btn-outline" id="sc-practice">Ôn trước</button>
+        <button class="btn btn-primary" id="sc-review">Ôn ngay</button>
         <span class="text-sm opacity-70 basis-full sm:basis-auto sm:flex-1" id="sc-review-note"></span>
       </div>
-      <p class="text-sm opacity-70">Xếp theo hạn ôn, từ nào gần hạn nhất ở trên. Từ đến hạn vào 0 giờ của ngày hạn.</p>
+      <p class="text-sm opacity-70">Từ nào sắp tới lúc ôn nhất thì ở trên cùng. Thời gian còn lại tự cập nhật mỗi phút.</p>
       <div class="overflow-x-auto">
         <table class="table table-sm">
-          <thead><tr><th>#</th><th>Từ</th><th>Nghĩa</th><th>Bài</th><th>Hạn ôn</th><th>Còn lại</th><th class="hidden sm:table-cell">Khoảng ôn</th></tr></thead>
+          <thead><tr><th>#</th><th>Từ</th><th>Nghĩa</th><th>Bài</th><th>Lịch ôn</th><th class="hidden sm:table-cell">Khoảng ôn</th></tr></thead>
           <tbody id="sc-tb"></tbody>
         </table>
       </div>
@@ -247,14 +281,11 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
       <a role="tab" href="#quiz" class="tab tab-active" aria-selected="true">Kiểm tra</a>
     </div>
     <h1 class="text-2xl font-bold mb-1">Kiểm tra</h1>
-    <p class="opacity-70 mb-4">Chọn nghĩa: nhìn từ tiếng Nhật, chọn nghĩa tiếng Việt đúng trong 4 đáp án. Gõ cách đọc: nhìn chữ Hán và nghĩa, gõ cách đọc bằng romaji (ví dụ <span class="jp">taberu</span> tự thành <span class="jp">たべる</span>). Câu sai được đưa vào lịch ôn.</p>
+    <p class="opacity-70 mb-4">Có 4 dạng câu hỏi: chọn nghĩa, nghe chọn từ, gõ cách đọc (gõ romaji, ví dụ <span class="jp">taberu</span> tự thành <span class="jp">たべる</span>) và điền từ vào câu ví dụ. Bạn tự đặt tỉ lệ % cho mỗi dạng, câu hỏi được trộn ngẫu nhiên theo tỉ lệ đó. Câu sai được đưa vào lịch ôn.</p>
     <div class="card bg-base-100 shadow-sm p-3 sm:p-4 lesson-picker" id="q-chips" aria-label="Chọn bài để kiểm tra"></div>
     <div class="card bg-base-100 shadow-md max-w-xl mt-4">
       <div class="card-body gap-3">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2" role="radiogroup" aria-label="Kiểu kiểm tra"><span>Kiểu</span>
-          <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="qmode" value="choice" class="radio radio-primary radio-sm" checked> Chọn nghĩa (4 đáp án)</label>
-          <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="qmode" value="type" class="radio radio-primary radio-sm"> Gõ cách đọc</label>
-        </div>
+        <div><div class="font-semibold mb-1">Tỉ lệ các dạng câu hỏi</div><div id="q-mix"></div></div>
         <label class="flex items-center gap-3"><span>Số câu</span>
           <select id="q-n" class="select select-sm w-24"><option>10</option><option>20</option><option>30</option><option>50</option></select>
         </label>
@@ -411,8 +442,8 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
       <h1 class="text-2xl font-bold mb-1">Ngữ pháp</h1>
       <p class="opacity-70 mb-3">Bấm vào từng mẫu để xem cách ghép và câu ví dụ. Đánh dấu mẫu đã thuộc, hoặc làm bài kiểm tra nhanh cho cả nhóm.</p>
       <div role="tablist" class="tabs tabs-box w-fit mb-3" id="g-set">
-        <button role="tab" class="tab" data-set="minna1">Minna bài 1–24</button>
-        <button role="tab" class="tab" data-set="minna">Minna bài 25–50</button>
+        <button role="tab" class="tab" data-set="minna1">Minna bài 1–25</button>
+        <button role="tab" class="tab" data-set="minna">Minna bài 26–50</button>
         <button role="tab" class="tab" data-set="n3">N3</button>
         <button role="tab" class="tab" data-set="n2">N2</button>
       </div>
@@ -545,9 +576,11 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <script src="data/grammar.js?v=20261202r"></script>
 <script src="data/grammar-zh.js?v=20261202r"></script>
 <script src="data/grammar-zh-detail.js?v=20261209a"></script>
+<script src="data/grammar-ja-detail.js?v=20261212g"></script>
 <script src="data/audio-dialogs.js?v=20261209a"></script>
 <script src="data/audio-examples.js?v=20261209a"></script>
-<script src="data/audio-grammar.js?v=20261209a"></script>
+<script src="data/audio-grammar.js?v=20261212g"></script>
+<script src="data/audio-words.js?v=20261212a"></script>
 <script src="data/dialogs-zh-hsk1.js?v=20261209a"></script>
 <script src="data/dialogs-zh-hsk2.js?v=20261209b"></script>
 <script src="data/dialogs-zh-hsk3.js?v=20261209b"></script>
@@ -555,7 +588,7 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <script src="data/dialogs-ja-n4.js?v=20261209e"></script>
 <script src="data/dialogs-ja-n3.js?v=20261209e"></script>
 <script src="data/dialogs-ja-n2.js?v=20261209e"></script>
-<script src="data/furigana.js?v=20261202r"></script>
+<script src="data/furigana.js?v=20261212g"></script>
 <script src="data/examples-ja-n5.js?v=20261209d"></script>
 <script src="data/examples-ja-n4.js?v=20261209e"></script>
 <script src="data/examples-ja-n3.js?v=20261209e"></script>
@@ -565,7 +598,7 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <!-- Lõi: không phụ thuộc giao diện -->
 <script src="js/core/namespace.js?v=20261202r"></script>
 <script src="vendor/pinyin-pro.js?v=20261202r"></script>
-<script src="js/core/utils.js?v=20261202r"></script>
+<script src="js/core/utils.js?v=20261212i"></script>
 <script src="js/core/kana.js?v=20261209c"></script>
 <script src="js/core/storage.js?v=20261202r"></script>
 <script src="js/core/lang.js?v=20261209c"></script>
@@ -580,14 +613,14 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
   document.write('<script src="data/hanzi-writer-zh-hsk7-9.js?v=20261204a"></scr' + 'ipt>');
 }</script>
 <script src="js/core/pinyin.js?v=20261202r"></script>
-<script src="js/core/vocab.js?v=20261202r"></script>
-<script src="js/core/grammar.js?v=20261209a"></script>
+<script src="js/core/vocab.js?v=20261212b"></script>
+<script src="js/core/grammar.js?v=20261212g"></script>
 <script src="js/core/zhseg.js?v=20261209a"></script>
 <script src="vendor/ts-fsrs.js?v=20261202r"></script>
 <script src="vendor/wanakana.js?v=20261202r"></script>
-<script src="js/core/srs.js?v=20261202r"></script>
-<script src="js/core/progress.js?v=20261202r"></script>
-<script src="js/core/learnflow.js?v=20261209c"></script>
+<script src="js/core/srs.js?v=20261212m"></script>
+<script src="js/core/progress.js?v=20261212v"></script>
+<script src="js/core/learnflow.js?v=20261212s"></script>
 <script src="js/core/forecast.js?v=20261208a"></script>
 <script src="js/core/guided-state.js?v=20261209c"></script>
 <script src="vendor/supabase.js?v=20261202r"></script>
@@ -595,25 +628,25 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <!-- Thành phần giao diện dùng chung -->
 <script src="js/ui/theme.js?v=20261202r"></script>
 <script src="js/ui/lang-switch.js?v=20261209c"></script>
-<script src="js/ui/components.js?v=20261202r"></script>
+<script src="js/ui/components.js?v=20261212a"></script>
 <script src="vendor/hanzi-writer.min.js?v=20261202r"></script>
 <script src="js/ui/hanzi-writer.js?v=20261202r"></script>
 <script src="js/ui/kanji-trace.js?v=20261209c"></script>
 <script src="js/ui/kanji-panel.js?v=20261202r"></script>
 <script src="js/ui/cloud-panel.js?v=20261202r"></script>
 <!-- Từng trang -->
-<script src="js/views/today.js?v=20261209c"></script>
-<script src="js/views/review.js?v=20261202r"></script>
-<script src="js/views/session.js?v=20261209c"></script>
-<script>if (window.Minna.core.lang.getCode() === 'zh') document.write('<script src="js/views/hardcheck.js?v=20261208a"></scr' + 'ipt>');</script>
-<script src="js/views/learn.js?v=20261209c"></script>
+<script src="js/views/today.js?v=20261212d"></script>
+<script src="js/views/review.js?v=20261212m"></script>
+<script src="js/views/session.js?v=20261212y"></script>
+<script>if (window.Minna.core.lang.getCode() === 'zh') document.write('<script src="js/views/hardcheck.js?v=20261212f"></scr' + 'ipt>');</script>
+<script src="js/views/learn.js?v=20261212y"></script>
 <script>if (window.Minna.core.lang.getCode() === 'zh') document.write('<script src="js/views/pinyin.js?v=20261208a"></scr' + 'ipt>');</script>
-<script src="js/views/quiz.js?v=20261202r"></script>
-<script src="js/views/cards.js?v=20261202r"></script>
+<script src="js/views/quiz.js?v=20261212y"></script>
+<script src="js/views/cards.js?v=20261212c"></script>
 <script src="js/views/kana.js?v=20261209c"></script>
 <script src="js/views/kanji.js?v=20261209c"></script>
 <script src="js/views/radicals.js?v=20261202r"></script>
-<script src="js/views/grammar.js?v=20261209a"></script>
+<script src="js/views/grammar.js?v=20261212g"></script>
 <script src="js/views/listen-zh.js?v=20261209b"></script>
 <script src="js/views/listen-ja.js?v=20261209d"></script>
 <script src="js/views/stats.js?v=20261202r"></script>

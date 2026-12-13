@@ -1,6 +1,6 @@
 /**
- * Mô hình từ vựng, dựng từ window.RAW_N5 (data/vocab-n5.js, Minna bài 1–24),
- * window.RAW (data/vocab.js, Minna bài 25–50)
+ * Mô hình từ vựng, dựng từ window.RAW_N5 (data/vocab-n5.js, Minna bài 1–24; cấp N5 = bài 1–25),
+ * window.RAW (data/vocab.js, Minna bài 25–50; cấp N4 = bài 26–50)
  * window.RAW_N3 (data/vocab-n3.js, các phần N3 đánh số từ 101)
  * và window.RAW_N2 (data/vocab-n2.js, các phần N2 đánh số từ 201).
  * Mỗi từ: { id, lesson, kanji, reading, meaning }.
@@ -48,6 +48,7 @@
 
   /** Tên hiển thị: "Bài 25", "N3-1", "N2-1" hoặc "Bài 1" (HSK, số liên tục). */
   const label = (lesson) => {
+    if (lesson == null) return 'Tự thêm';
     if (isZh) return `Bài ${lesson % 1000}`;
     return isN2(lesson) ? `N2-${lesson - N2_OFFSET}` : isN3(lesson) ? `N3-${lesson - N3_OFFSET}` : `Bài ${lesson}`;
   };
@@ -94,8 +95,8 @@
       { key: 'hsk7-9', name: 'HSK 7–9', desc: 'HSK 3.0 · 5.600 từ', lessons: lessons.filter((l) => l >= 7001 && l < 8000) },
     ]
     : [
-      { key: 'n5', name: 'N5', desc: 'Minna bài 1–24', lessons: lessons.filter((l) => l < 25) },
-      { key: 'n4', name: 'N4', desc: 'Minna bài 25–50', lessons: lessons.filter((l) => l >= 25 && l <= N3_OFFSET) },
+      { key: 'n5', name: 'N5', desc: 'Minna bài 1–25', lessons: lessons.filter((l) => l <= 25) },
+      { key: 'n4', name: 'N4', desc: 'Minna bài 26–50', lessons: lessons.filter((l) => l >= 26 && l <= N3_OFFSET) },
       { key: 'n3', name: 'N3', desc: 'Từ vựng N3', lessons: lessons.filter(isN3) },
       { key: 'n2', name: 'N2', desc: 'Từ vựng N2', lessons: lessons.filter(isN2) },
     ]

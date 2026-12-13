@@ -9,9 +9,12 @@
   const isZh = lang && lang.getCode() === 'zh';
 
   let paramLesson = null;
-  const activeLessons = () => (isZh && learnflow
-    ? [paramLesson || learnflow.currentLesson()].filter(Boolean)
-    : progress.config.cardLessons);
+  // Có bài trong đường dẫn (#learn/cards/26) thì xem bộ flashcard đầy đủ của riêng bài đó.
+  const activeLessons = () => (paramLesson
+    ? [paramLesson]
+    : isZh && learnflow
+      ? [learnflow.currentLesson()].filter(Boolean)
+      : progress.config.cardLessons);
 
   const STATUS_LABEL = { [Status.KNOWN]: 'Đã thuộc', [Status.LEARNING]: 'Đang học', [Status.NEW]: 'Chưa học' };
   const STATUS_CLASS = { [Status.KNOWN]: 'status-success', [Status.LEARNING]: 'status-warning', [Status.NEW]: '' };
@@ -41,8 +44,9 @@
   function renderCard() {
     const cfg = progress.config;
     const lessons = activeLessons();
-    byId('c-chips').hidden = isZh;
-    if (!isZh) byId('c-chips').innerHTML = lessonChips(lessons, 'known');
+    const showChips = !isZh && !paramLesson;
+    byId('c-chips').hidden = !showChips;
+    if (showChips) byId('c-chips').innerHTML = lessonChips(lessons, 'known');
     const stage = byId('c-stage');
     const word = current();
     if (!word) {
@@ -114,7 +118,7 @@
   }
 
   function render(param = '') {
-    paramLesson = isZh && param && /^\d+$/.test(param) ? Number(param) : null;
+    paramLesson = param && /^\d+$/.test(param) && vocab.byLesson[Number(param)] ? Number(param) : null;
     byId('c-onlyU').checked = progress.config.cardsOnlyUnknown;
     byId('c-rev').checked = progress.config.cardsReverse;
     rebuild(true);

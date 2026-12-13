@@ -229,6 +229,7 @@
     if (!hc || !hc.queue.length) return;
     const q = hc.queue[0];
     byId('s-title').textContent = 'Kiểm tra từ khó';
+    byId('s-count').hidden = false;
     byId('s-count').textContent = `${Math.min(hc.done + 1, hc.total)}/${hc.total}`;
     const kp = byId('s-kp');
     if (kp) kp.hidden = true;
