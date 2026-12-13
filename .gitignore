@@ -2,3 +2,10 @@
 /hinh-*.png
 /hoat-hinh-bo-thu.png
 /vi-du-*.png
+
+# Dữ liệu để ở máy, không đưa lên git
+*.tgz
+*.tar
+__pycache__/
+*.add
+tools/tts-words-cache.json
