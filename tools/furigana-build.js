@@ -4,10 +4,20 @@ const kuromoji = require('kuromoji');
 const app = process.argv[2];
 const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(app, 'data/grammar.js'), 'utf8'), ctx);
+// Câu trong phần chi tiết tiếng Nhật (dạng câu, ví dụ thêm) và furigana đã có (giữ nguyên chỗ đã sửa tay).
+const detailFile = path.join(app, 'data/grammar-ja-detail.js');
+if (fs.existsSync(detailFile)) vm.runInContext(fs.readFileSync(detailFile, 'utf8'), ctx);
+const furiFile = path.join(app, 'data/furigana.js');
+if (fs.existsSync(furiFile)) vm.runInContext(fs.readFileSync(furiFile, 'utf8'), ctx);
 const W = ctx.window;
-const sets = Object.keys(W).filter((k) => k.startsWith('GRAMMAR'));
+const sets = Object.keys(W).filter((k) => k.startsWith('GRAMMAR') && Array.isArray(W[k]));
 const sentences = new Set();
 for (const k of sets) for (const g of W[k]) for (const [ja] of g.ex || []) sentences.add(ja);
+for (const d of Object.values(W.GRAMMAR_JA_DETAIL || {})) {
+  for (const f of d.forms || []) if (f) sentences.add(f[0]);
+  for (const [ja] of d.x || []) sentences.add(ja);
+}
+const old = W.FURIGANA || {};
 const hira = (s) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 const isKanji = (c) => /[一-鿿㐀-䶿々〆ヶ]/.test(c);
 function align(surface, reading) {
@@ -26,6 +36,7 @@ kuromoji.builder({ dicPath: path.join(path.dirname(require.resolve('kuromoji')),
   let n = 0;
   for (const s of sentences) {
     if (![...s].some(isKanji)) continue;
+    if (old[s]) { out[s] = old[s]; n++; continue; }
     out[s] = t.tokenize(s).map((tok) => {
       const sf = tok.surface_form;
       if (![...sf].some(isKanji) || !tok.reading || tok.reading === '*') return sf;
