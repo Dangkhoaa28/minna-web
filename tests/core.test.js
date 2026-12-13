@@ -30,10 +30,12 @@ function test(name, fn) {
   console.log('✓', name);
 }
 
-test('đọc đủ Minna 1–24, 25–50, 40 phần N3 và 33 phần N2', () => {
+test('đọc đủ N5 (bài 1–25), N4 (bài 26–50), 40 phần N3 và 33 phần N2', () => {
   const { vocab } = loadApp().Minna.core;
-  assert.strictEqual(vocab.groups[0].lessons.length, 24);
-  assert.strictEqual(vocab.groups[1].lessons.length, 26);
+  assert.strictEqual(vocab.groups[0].lessons.length, 25);
+  assert.strictEqual(vocab.groups[0].lessons[24], 25);
+  assert.strictEqual(vocab.groups[1].lessons.length, 25);
+  assert.strictEqual(vocab.groups[1].lessons[0], 26);
   assert.strictEqual(vocab.groups[2].lessons.length, 40);
   assert.strictEqual(vocab.groups[3].lessons.length, 33);
   assert.strictEqual(vocab.label(201), 'N2-1');
@@ -58,7 +60,7 @@ test('từ N3/N2 xếp theo độ phổ biến; tiến độ cũ (xếp あい�
   const idea = vocab.all.find((w) => w.lesson > 200 && w.reading === 'アイデア');
   assert.strictEqual(progress.cardOf(idea.id).t, 5);
   const saved = JSON.parse(store['mnn-app']);
-  assert.strictEqual(saved.v, 7);
+  assert.strictEqual(saved.v, 8);
   assert.deepStrictEqual(saved.config.learnLessons, [101]);
   assert.deepStrictEqual(saved.config.quizLessons, [25]);
   // Bản cũ trên máy chủ (v1) gộp vào cũng được chuyển mã.
@@ -157,8 +159,9 @@ test('sao lưu rồi khôi phục giữ nguyên tiến độ', () => {
 
 test('đọc đủ ngữ pháp Minna 1–50 và N3', () => {
   const { grammar } = loadApp().Minna.core;
-  assert.strictEqual(grammar.sets.minna1.length, 24);
-  assert.strictEqual(grammar.sets.minna.length, 26);
+  assert.strictEqual(grammar.sets.minna1.length, 25);
+  assert.strictEqual(grammar.sets.minna1[24].key, 'm25');
+  assert.strictEqual(grammar.sets.minna.length, 25);
   assert.strictEqual(grammar.sets.n3.length, 10);
   assert.strictEqual(new Set(grammar.all.map((g) => g.id)).size, grammar.all.length);
   for (const g of grammar.all) assert.ok(g.pattern && g.meaning && g.examples.length, g.id);
@@ -178,10 +181,10 @@ test('đánh dấu ngữ pháp được gộp khi đồng bộ', () => {
 test('đếm thời gian còn lại tới hạn ôn', () => {
   const { utils } = loadApp().Minna.core;
   const now = new Date(2026, 11, 1, 18, 30).getTime();
-  assert.strictEqual(utils.timeUntil('2026-12-02', now).text, 'Còn 5 giờ 30 phút');
-  assert.strictEqual(utils.timeUntil('2026-12-04', now).text, 'Còn 2 ngày 5 giờ');
+  assert.strictEqual(utils.timeUntil('2026-12-02', now).text, 'Còn 5 giờ');
+  assert.strictEqual(utils.timeUntil('2026-12-04', now).text, 'Còn 2 ngày');
   assert.strictEqual(utils.timeUntil('2026-12-01', now).state, 'due');
-  assert.strictEqual(utils.timeUntil('2026-11-28', now).text, 'Quá hạn 3 ngày');
+  assert.strictEqual(utils.timeUntil('2026-11-28', now).text, 'Cần ôn ngay (trễ 3 ngày)');
 });
 
 test('lịch ôn xếp theo hạn sớm nhất', () => {
@@ -487,7 +490,7 @@ test('progress.js lưu kết quả luyện viết chữ Hán và chuyển dữ l
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV2) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 7);
+  assert.strictEqual(saved.v, 8);
   assert.deepStrictEqual(saved.writing, {});
 
   progress.recordWriting('好', 4, 6);
@@ -597,7 +600,7 @@ test('progress.js v4 gộp 3 danh sách bài cũ thành zhLessons và giữ nguy
   const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('zh'), 'mnn-app-zh': JSON.stringify(oldV3) });
   const { progress } = Minna.core;
   const saved = JSON.parse(store['mnn-app-zh']);
-  assert.strictEqual(saved.v, 7);
+  assert.strictEqual(saved.v, 8);
   assert.deepStrictEqual(saved.config.zhLessons, [1001, 1002, 1003, 1004]);
   assert.strictEqual(saved.config.zhCurrent, null);
   assert.strictEqual(saved.config.zhChunk, 5);
@@ -1313,7 +1316,7 @@ test('SC-001, SC-002, SC-004, SC-007 (011): lessonGroups, levelSummary, optionsP
   // SC-004: optionsPreview (với 20 bài chưa xong ở HSK 1)
   const p10 = s2.Minna.core.learnflow.optionsPreview({ newPerDay: 10, zhChunk: 3, zhWriteStep: false, zhQuizMode: 'choice' });
   assert.ok(p10.finishText.includes('3 tuần') || p10.finishText.includes('20 ngày'), p10.finishText);
-  assert.ok(p10.flow.includes('3 từ') && !p10.flow.includes('Viết chữ'), p10.flow);
+  assert.ok(p10.flow.includes('Kiểm tra cả bài') && !p10.flow.includes('Viết chữ'), p10.flow);
   const p20 = s2.Minna.core.learnflow.optionsPreview({ newPerDay: 20, zhChunk: 5, zhWriteStep: true, zhQuizMode: 'type' });
   assert.ok(p20.finishText.includes('10 ngày'), p20.finishText);
   const p5 = s2.Minna.core.learnflow.optionsPreview({ newPerDay: 5, zhChunk: 5, zhWriteStep: true, zhQuizMode: 'mix' });
@@ -1695,6 +1698,154 @@ test('SC-001, SC-002, SC-003 (019): GRAMMAR_AUDIO khớp câu ngữ pháp, file 
   assert.strictEqual(grammarAudioUrl('ja', 'câu ngữ pháp lạ xyz'), null);
   const sampleEx = ctx.window.JA_EXAMPLES['1:0:わたし'][0];
   assert.strictEqual(exampleAudioUrl('ja', sampleEx), `audio/ex/ja/${fnv1a(sampleEx)}.mp3`);
+});
+
+test('MP3 phát âm từ vựng tiếng Nhật: WORD_AUDIO đủ mọi từ, file > 1KB, みます bài 26 có MP3', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-words.js'), 'utf8'), ctx, { filename: 'data/audio-words.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+  const { fnv1a, wordAudioUrl, resolveAudioSrc } = Minna.ui.components;
+  const manifest = ctx.window.WORD_AUDIO;
+  for (const h of manifest.ja) {
+    const fp = path.join(root, manifest.base, 'ja', `${h}.mp3`);
+    assert.ok(fs.existsSync(fp) && fs.statSync(fp).size > 1024, `Thiếu/nhỏ MP3 từ: ${fp}`);
+  }
+  const miss = Minna.core.vocab.all.filter((w) => !wordAudioUrl(w.reading)).map((w) => w.id);
+  assert.strictEqual(miss.length, 0, `Từ chưa có MP3: ${miss.slice(0, 5).join(', ')}`);
+  const mimasu = Minna.core.vocab.all.find((w) => w.lesson === 26 && w.reading === 'みます');
+  assert.ok(mimasu, 'bài 26 có từ みます');
+  assert.strictEqual(resolveAudioSrc(mimasu), `audio/word/ja/${fnv1a('みます')}.mp3`);
+  assert.strictEqual(wordAudioUrl('[～を]みせて ください'), `audio/word/ja/${fnv1a('みせて ください')}.mp3`);
+  assert.strictEqual(wordAudioUrl('từ lạ xyz'), null);
+});
+
+test('Học theo bài: lessonChunk lấy hết từ mới của bài, không theo chỉ tiêu ngày', () => {
+  const { Minna } = loadApp({
+    'mnn-lang': JSON.stringify('ja'),
+    'mnn-app': JSON.stringify({ v: 7, config: { learnLessons: [26], jaCurrent: 26, newPerDay: 5 } }),
+  });
+  const { learnflow, vocab, progress, srs } = Minna.core;
+  const all = vocab.wordsOf([26]);
+  assert.ok(all.length > 8);
+  assert.strictEqual(learnflow.lessonChunk(26).length, all.length);
+  progress.grade(all[0].id, srs.Grade.GOOD);
+  assert.strictEqual(learnflow.lessonChunk(26).length, all.length - 1);
+  assert.strictEqual(learnflow.lessonChunk(26)[0].id, all[1].id);
+});
+
+test('Ôn tập: tự thêm từ, vào lịch ôn đến hạn ngay, xoá được, đồng bộ không làm từ đã xoá hiện lại', () => {
+  const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { progress, vocab } = Minna.core;
+  assert.strictEqual(progress.addCustomWord({ kanji: '猫', reading: '', meaning: '' }), null);
+  const w = progress.addCustomWord({ kanji: '猫', reading: 'ねこ', meaning: 'con mèo' }, 1000);
+  assert.ok(w && w.custom && w.lesson === null);
+  assert.strictEqual(vocab.byId[w.id], w);
+  assert.strictEqual(vocab.label(w.lesson), 'Tự thêm');
+  assert.ok(progress.dueIds().includes(w.id), 'đến hạn ôn ngay');
+  assert.ok(progress.schedule().some((r) => r.id === w.id));
+  assert.strictEqual(progress.customWords().length, 1);
+  const w2 = progress.addCustomWord({ reading: 'いぬ', meaning: 'con chó' }, 2000);
+  assert.strictEqual(w2.reading, 'いぬ');
+  assert.strictEqual(progress.customWords()[0].id, w2.id);
+  const before = progress.snapshot();
+  // Mở lại trang: từ tự thêm vẫn còn
+  const again = loadApp({ 'mnn-lang': JSON.stringify('ja'), 'mnn-app': store['mnn-app'] }).Minna.core;
+  assert.ok(again.vocab.byId[w.id] && again.progress.dueIds().includes(w.id));
+  // Xoá rồi gộp với bản cũ trên máy chủ: từ không hiện lại
+  assert.ok(progress.removeCustomWord(w.id, 3000));
+  assert.ok(!vocab.byId[w.id] && !progress.cardOf(w.id));
+  progress.mergeState(before);
+  assert.ok(!vocab.byId[w.id] && !progress.cardOf(w.id));
+  assert.strictEqual(progress.customWords().map((x) => x.id).join(), w2.id);
+});
+
+test('Từ khó: tự đánh dấu vào ngay, bỏ đánh dấu ra ngay; lỗi cũ hơn 30 ngày vẫn tính', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { progress, vocab } = Minna.core;
+  const [a, b] = vocab.wordsOf([26]);
+  assert.ok(!progress.isHard(a.id));
+  assert.strictEqual(progress.toggleHard(a.id), true);
+  assert.ok(progress.isHard(a.id));
+  const item = progress.hardList().find((x) => x.id === a.id);
+  assert.ok(item && item.pin && item.count === 0);
+  assert.strictEqual(progress.toggleHard(a.id), false);
+  assert.ok(!progress.hardList().some((x) => x.id === a.id));
+  const old = Date.now() - 90 * 86400000;
+  progress.recordMistake(b.id, 'meaning', '', old);
+  progress.recordMistake(b.id, 'meaning', '', old + 1000);
+  assert.ok(progress.hardList().some((x) => x.id === b.id), 'sai 2 lần cách đây 90 ngày vẫn là từ khó');
+  // Từ đánh dấu khó: trả lời đúng không làm mất ngay
+  progress.toggleHard(a.id);
+  progress.recordCorrect(a.id);
+  assert.ok(progress.isHard(a.id));
+});
+
+test('Lúc học: "+ Ôn tập" thêm từ vào lịch ôn ngay, bấm lại thì bỏ; từ vẫn được kiểm tra cùng bài', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { progress, vocab, learnflow, srs } = Minna.core;
+  const w = vocab.wordsOf([27])[0];
+  const total = vocab.wordsOf([27]).length;
+  assert.strictEqual(progress.reviewState(w.id), 'none');
+  assert.strictEqual(progress.toggleReview(w.id), 'added');
+  assert.ok(progress.dueIds().includes(w.id));
+  assert.strictEqual(learnflow.lessonChunk(27).length, total, 'vẫn nằm trong bài kiểm tra');
+  assert.strictEqual(learnflow.lessonProgress(27).remaining, total);
+  assert.strictEqual(progress.toggleReview(w.id), 'none');
+  assert.ok(!progress.cardOf(w.id));
+  progress.toggleReview(w.id);
+  progress.grade(w.id, srs.Grade.GOOD);
+  assert.strictEqual(progress.reviewState(w.id), 'active');
+  assert.strictEqual(progress.toggleReview(w.id), 'active', 'đã ôn rồi thì không bỏ được');
+  assert.strictEqual(learnflow.lessonProgress(27).remaining, total, 'thêm vào Ôn tập rồi ôn vẫn không tính là đã học');
+  progress.markSeen([w.id]);
+  assert.strictEqual(learnflow.lessonProgress(27).remaining, total - 1);
+});
+
+test('Kiểm tra: trả lời sai không tự thêm từ vào Ôn tập khi add:false; từ đã có lịch ôn vẫn bị đặt lại', () => {
+  const { Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { progress, vocab, srs } = Minna.core;
+  const [a, b] = vocab.wordsOf([29]);
+  progress.recordQuizAnswer(a.id, false, { add: false });
+  assert.ok(!progress.cardOf(a.id));
+  progress.grade(b.id, srs.Grade.GOOD);
+  const iv = progress.cardOf(b.id).iv;
+  progress.recordQuizAnswer(b.id, false, { add: false });
+  assert.ok(progress.cardOf(b.id).lr !== undefined && progress.cardOf(b.id).iv <= iv);
+  progress.recordQuizAnswer(a.id, false);
+  assert.ok(progress.cardOf(a.id), 'mặc định vẫn thêm như cũ');
+});
+
+test('Học bài: xem hết từ là xong bài (mở Flashcard), không cần kiểm tra; kiểm tra vẫn chấm từ chưa có thẻ', () => {
+  const { Minna, store } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  const { learnflow, vocab, progress } = Minna.core;
+  const all = vocab.wordsOf([28]);
+  progress.toggleReview(all[0].id);
+  progress.grade(all[0].id, Minna.core.srs.Grade.GOOD);
+  assert.strictEqual(learnflow.lessonProgress(28).learned, 0);
+  progress.markSeen(all.slice(0, 3).map((w) => w.id));
+  assert.strictEqual(learnflow.lessonProgress(28).learned, 3);
+  assert.strictEqual(learnflow.lessonChunk(28).length, all.length - 3, 'học nốt bắt đầu từ từ chưa xem');
+  progress.markSeen(all.map((w) => w.id));
+  assert.strictEqual(learnflow.lessonProgress(28).remaining, 0);
+  assert.strictEqual(learnflow.ungraded(28).length, all.length - 1, 'kiểm tra chấm các từ chưa có thẻ');
+  const again = loadApp({ 'mnn-lang': JSON.stringify('ja'), 'mnn-app': store['mnn-app'] }).Minna.core;
+  assert.strictEqual(again.learnflow.lessonProgress(28).remaining, 0, 'mở lại trang vẫn còn');
+  const merged = progress.merge(progress.emptyState(), progress.snapshot());
+  assert.strictEqual(Object.keys(merged.seen).length, all.length);
+});
+
+test('Ôn lúc 23:55, "1 ngày" nghĩa là đủ 24 giờ, không phải 0 giờ ngày mai', () => {
+  const { srs, utils } = loadApp().Minna.core;
+  const now = new Date(2026, 11, 12, 23, 55).getTime();
+  const today = utils.toDateKey(new Date(now));
+  const card = srs.review(null, srs.Grade.HARD, today, utils.addDays, now);
+  assert.ok(card.iv >= 1, `iv=${card.iv}`);
+  assert.strictEqual(card.dt, now + card.iv * 86400000);
+  const tomorrow = utils.addDays(today, 1);
+  assert.strictEqual(srs.isDue(card, tomorrow, now + 10 * 60000), false, '10 phút sau nửa đêm chưa tới lúc ôn');
+  assert.strictEqual(srs.isDue(card, utils.addDays(today, card.iv), card.dt), true, 'đủ thời gian thì tới lúc ôn');
+  assert.strictEqual(srs.dueTime(card), card.dt);
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
