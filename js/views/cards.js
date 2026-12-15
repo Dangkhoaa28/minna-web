@@ -4,7 +4,7 @@
 
   const { byId, shuffle, escapeHtml: esc } = Minna.core.utils;
   const { progress, vocab, srs, lang, learnflow } = Minna.core;
-  const { flashcard, japaneseFace, answerFace, lessonChips, bindLessonChips, onSwipe, emptyState, speak, isSpeakKey } = Minna.ui.components;
+  const { flashcard, japaneseFace, answerFace, lessonChips, bindLessonChips, onSwipe, emptyState, speak, isSpeakKey, vocabPic } = Minna.ui.components;
   const { Status } = progress;
   const isZh = lang && lang.getCode() === 'zh';
 
@@ -59,8 +59,8 @@
     const tag = `${vocab.label(word.lesson)} · ${deck.pos + 1}/${deck.words.length}`;
     stage.innerHTML = flashcard({
       id: 'c-card',
-      front: cfg.cardsReverse ? `<div class="vi front-only">${esc(word.meaning)}</div>` : japaneseFace(word),
-      back: answerFace(word, { showMeaning: !cfg.cardsReverse }),
+      front: cfg.cardsReverse ? `${vocabPic(word, { size: 72 })}<div class="vi front-only">${esc(word.meaning)}</div>` : japaneseFace(word),
+      back: answerFace(word, { showMeaning: !cfg.cardsReverse, pic: !cfg.cardsReverse }),
       tag,
       flipped: deck.flipped,
       stamped: progress.statusOf(word.id) === Status.KNOWN,
@@ -79,6 +79,7 @@
     byId('c-tb').innerHTML = vocab.wordsOf(lessons).map((w) => {
       const s = progress.statusOf(w.id);
       return `<tr>
+        <td class="w-10 p-1 text-center">${vocabPic(w, { size: 32 })}</td>
         <td class="jp">${isZh ? Minna.ui.components.clickableHanzi(w) : esc(w.kanji || w.reading)}</td>
         <td class="jp hidden sm:table-cell">${w.kanji ? esc(w.reading) : ''}</td>
         <td>${esc(w.meaning)}</td>
@@ -121,6 +122,7 @@
     paramLesson = param && /^\d+$/.test(param) && vocab.byLesson[Number(param)] ? Number(param) : null;
     byId('c-onlyU').checked = progress.config.cardsOnlyUnknown;
     byId('c-rev').checked = progress.config.cardsReverse;
+    byId('c-pics').checked = progress.config.showPics !== false;
     rebuild(true);
   }
 
@@ -138,6 +140,7 @@
     bindLessonChips(byId('c-chips'), 'cardLessons', rebuild);
     byId('c-onlyU').addEventListener('change', (e) => { progress.updateConfig({ cardsOnlyUnknown: e.target.checked }); rebuild(true); });
     byId('c-rev').addEventListener('change', (e) => { progress.updateConfig({ cardsReverse: e.target.checked }); deck.flipped = false; renderCard(); });
+    byId('c-pics').addEventListener('change', (e) => { progress.updateConfig({ showPics: e.target.checked }); renderCard(); renderTable(); });
     byId('c-prev').addEventListener('click', () => move(-1));
     byId('c-next').addEventListener('click', () => move(1));
     byId('c-flip').addEventListener('click', flip);

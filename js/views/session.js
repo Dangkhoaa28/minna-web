@@ -12,7 +12,7 @@
 
   const { byId, shuffle, escapeHtml: esc, rubyMarked, kanaOf } = Minna.core.utils;
   const { progress, vocab, srs, learnflow, guidedState, lang } = Minna.core;
-  const { flashcard, japaneseFace, answerFace, emptyState, speak, speakExample, isSpeakKey } = Minna.ui.components;
+  const { flashcard, japaneseFace, answerFace, emptyState, speak, speakExample, isSpeakKey, vocabPic } = Minna.ui.components;
   const { Grade } = srs;
 
   const REQUEUE_GAP = 3;
@@ -413,6 +413,7 @@
       const left = `
         <div class="card bg-base-100 shadow-md">
           <div class="card-body items-center text-center py-8">
+            ${vocabPic(w, { size: 120, cls: 'vocab-pic-intro' })}
             <div class="jp text-6xl font-bold leading-tight">${esc(w.kanji || w.reading)}</div>
             <div class="text-2xl font-semibold mt-1 jp">${pyHtml}${romaji ? `<span class="text-sm font-normal opacity-60 ml-2">${esc(romaji)}</span>` : ''}</div>
             ${hvAll ? `<div class="text-xs font-semibold uppercase tracking-wider opacity-65 mt-1">${esc(hvAll)}</div>` : ''}
@@ -697,7 +698,7 @@
           ${q.qType === 'reverse'
             ? `<div class="text-2xl font-bold mt-2">${esc(w.meaning)}</div>`
             : q.qType === 'listen'
-              ? `<button type="button" class="btn btn-circle btn-primary w-20 h-20 text-3xl mt-3" data-g="say" aria-label="Nghe lại">🔊</button><div class="text-xs opacity-65 mt-2">Bấm để nghe lại (phím A)</div>`
+              ? `<button type="button" class="btn btn-circle btn-primary w-20 h-20 text-3xl mt-3" data-g="say" aria-label="Nghe lại">🔊</button><div class="text-xs opacity-65 mt-2">Bấm để nghe lại (phím Space)</div>`
               : q.qType === 'sentence'
                 ? `<div class="mt-2">${qv.blankHtml(q.data.blank, Boolean(ans))}</div>`
                 : `<div class="jp text-6xl font-bold mt-2">${esc(w.kanji || w.reading)}</div>`}
@@ -858,24 +859,31 @@
     setSay(null);
   }
 
+  /** Nút loa (Nghe / Nghe chậm / Nghe câu ví dụ): nhấn Enter khi đang focus nút này không được đọc lại. */
+  function isSayButton(t) {
+    return !!(t && t.closest && t.closest('[data-g="say"], [data-g="say-slow"], [data-g="say-ex"], #s-say'));
+  }
+
   function onKey(e, onButton) {
     if (!session) return;
     if (session.kind === 'hardcheck' && Minna.views.hardcheck) {
       Minna.views.hardcheck.onKey(e);
       return;
     }
+    // Chỉ phím Space mới đọc: chặn Enter "bấm lại" nút loa đang được focus (tránh đọc 2 lần).
+    if (e.key === 'Enter' && isSayButton(e.target)) e.preventDefault();
     if (session.kind === 'guided') {
       if (e.target && e.target.tagName === 'INPUT') return;
       const g = session.guided;
       if (g.step === 'intro') {
-        if (isSpeakKey(e) || e.key === ' ') { e.preventDefault(); if (sayWord) speak(sayWord); }
+        if (e.key === ' ') { e.preventDefault(); if (sayWord) speak(sayWord); }
         else if ((e.key === 'r' || e.key === 'R') && progress.toggleReview) {
           const w = g.chunk[g.idx];
           if (w && progress.reviewState(w.id) !== 'active') { progress.toggleReview(w.id); Minna.views.review.updateBadge(); renderGuided(); }
         } else if ((e.key === 'h' || e.key === 'H') && progress.toggleHard) {
           const w = g.chunk[g.idx];
           if (w) { progress.toggleHard(w.id); renderGuided(); }
-        } else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) {
+        } else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !(onButton && !isSayButton(e.target)))) {
           e.preventDefault();
           advanceGuidedIntro();
         } else if (e.key === 'ArrowLeft' && g.idx > 0) {
@@ -889,7 +897,7 @@
       } else if (g.step === 'quiz') {
         const q = g.quizQueue[0];
         if (!q) return;
-        if (isSpeakKey(e) || (e.key === ' ' && g.answered)) { e.preventDefault(); if (sayWord) speak(sayWord); }
+        if (e.key === ' ') { e.preventDefault(); if (sayWord) speak(sayWord); }
         else if (g.answered && e.key === 'Enter') { e.preventDefault(); advanceGuidedQuiz(); }
         else if (!g.answered && q.qType !== 'type' && ['1', '2', '3', '4'].includes(e.key)) {
           answerGuidedQuiz(q.data.options[Number(e.key) - 1]);
