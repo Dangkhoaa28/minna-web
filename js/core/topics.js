@@ -3,16 +3,9 @@
   'use strict';
 
   const { shuffle, todayKey } = Minna.core.utils;
-  const { vocab, progress, lang } = Minna.core;
+  const { vocab, progress, lang, pics } = Minna.core;
 
-  function twemojiName(emoji) {
-    const zwj = String(emoji || '').includes('\u200d');
-    return [...String(emoji || '')]
-      .map((c) => c.codePointAt(0))
-      .filter((cp) => zwj || cp !== 0xfe0f)
-      .map((cp) => cp.toString(16))
-      .join('-');
-  }
+  const twemojiName = (pic) => (pics ? pics.fileName(pic) : '');
 
   const clean = (s) => String(s || '').replace(/\[[^\]]*\]/g, '').replace(/[～〜－]/g, '').trim();
 

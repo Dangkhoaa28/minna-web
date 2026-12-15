@@ -51,11 +51,12 @@
     return `<div class="big jp">${esc(word.kanji)}</div><div class="kana jp">${esc(word.reading)}</div>`;
   }
 
-  /** Mặt sau thẻ: kanji nhỏ, cách đọc, và nghĩa (tùy chọn). */
-  function answerFace(word, { showMeaning = true } = {}) {
+  /** Mặt sau thẻ: hình (nếu có và đang bật), kanji nhỏ, cách đọc, và nghĩa (tùy chọn). */
+  function answerFace(word, { showMeaning = true, pic = true } = {}) {
+    const picHtml = pic ? vocabPic(word, { size: 72 }) : '';
     const kanji = word.kanji ? `<div class="kana jp top">${isZh ? clickableHanzi(word) : esc(word.kanji)}</div>` : '';
     const meaning = showMeaning ? `<div class="vi">${esc(word.meaning)}</div>` : '';
-    return `${kanji}<div class="big jp sm">${esc(word.reading)}</div>${meaning}`;
+    return `${picHtml}${kanji}<div class="big jp sm">${esc(word.reading)}</div>${meaning}`;
   }
 
   /**
@@ -446,7 +447,31 @@
     }, { slow });
   }
 
-  /** Ảnh minh hoạ cho từ vựng theo chủ đề: ô màu, Twemoji SVG (có dự phòng emoji text) hoặc chữ Nhật trên nền chủ đề. */
+  /** Thẻ <img> chung cho hình SVG ở vendor/pics (emoji thiếu thì thử vendor/twemoji rồi ẩn). */
+  function picImg(pic, { size, alt = '' } = {}) {
+    const pics = Minna.core && Minna.core.pics;
+    const src = pics ? pics.url(pic) : '';
+    if (!src) return '';
+    const name = pics.fileName(pic);
+    const isCustom = /^(ve|mb)-[a-z0-9-]+$/.test(String(pic || '').trim());
+    const onerr = !isCustom && name
+      ? `if(!this.dataset.fb){this.dataset.fb='1';this.src='vendor/twemoji/${esc(name)}.svg'}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline'}`
+      : `this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline'`;
+    return `<img src="${esc(src)}" alt="${esc(alt)}" width="${size}" height="${size}" loading="lazy" decoding="async" draggable="false" onerror="${onerr}">`;
+  }
+
+  /** Hình minh hoạ cho từ vựng Minna bài 26–30 (tôn trọng công tắc showPics). */
+  function vocabPic(word, { size = 72, cls = '' } = {}) {
+    if (progress && progress.config && progress.config.showPics === false) return '';
+    const pics = Minna.core && Minna.core.pics;
+    const pic = pics ? pics.ofWord(word) : '';
+    if (!pic) return '';
+    const img = picImg(pic, { size });
+    if (!img) return '';
+    return `<span class="vocab-pic${cls ? ' ' + esc(cls) : ''}" style="width:${size}px;height:${size}px" aria-hidden="true">${img}</span>`;
+  }
+
+  /** Ảnh minh hoạ cho từ vựng theo chủ đề: ô màu, hình SVG ở vendor/pics (Fluent Emoji Flat; thiếu thì dùng Twemoji, rồi emoji text) hoặc chữ Nhật trên nền chủ đề. */
   function topicPic(word, { size = 64, bg } = {}) {
     const w = word || {};
     const pic = w.pic || '';
@@ -454,12 +479,11 @@
       return `<span class="tp-pic tp-pic-color" style="width:${size}px;height:${size}px;background:${esc(pic)}" aria-hidden="true"></span>`;
     }
     if (w.picType === 'emoji' && pic) {
-      const topics = Minna.core && Minna.core.topics;
-      const name = topics && topics.twemojiName ? topics.twemojiName(pic) : '';
       const imgSize = Math.round(size * 0.82);
-      if (name) {
+      const img = picImg(pic, { size: imgSize });
+      if (img) {
         return `<span class="tp-pic tp-pic-emoji" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.72)}px" aria-hidden="true">`
-          + `<img src="vendor/twemoji/${esc(name)}.svg" alt="" width="${imgSize}" height="${imgSize}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">`
+          + img
           + `<span class="tp-emoji-fb" style="display:none">${esc(pic)}</span>`
           + `</span>`;
       }
@@ -475,5 +499,5 @@
   Minna.ui.exampleAudioUrl = exampleAudioUrl;
   Minna.ui.wordAudioUrl = wordAudioUrl;
   Minna.ui.grammarAudioUrl = grammarAudioUrl;
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, wordAudioUrl, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, grammarAudioUrl, speakGrammar, isSpeakKey, topicPic };
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, wordAudioUrl, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, grammarAudioUrl, speakGrammar, isSpeakKey, topicPic, vocabPic };
 })(window.Minna);

@@ -34,6 +34,7 @@
       furigana: true,
       cardsOnlyUnknown: false,
       cardsReverse: false,
+      showPics: true,
       theme: 'winter',
       lessonLevel: isZh ? 'hsk1' : 'n4',
       grammarSet: isZh ? 'hsk1' : 'minna',
