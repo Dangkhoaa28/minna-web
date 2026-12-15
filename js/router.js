@@ -3,7 +3,7 @@
   'use strict';
 
   const DEFAULT_VIEW = 'today';
-  const VIEWS = ['today', 'review', 'session', 'learn', 'quiz', 'cards', 'kanji', 'radicals', 'grammar', 'listen', 'stats'];
+  const VIEWS = ['today', 'review', 'session', 'learn', 'quiz', 'cards', 'topics', 'kanji', 'radicals', 'grammar', 'listen', 'stats'];
   const ZH_REDIRECTS = {
     quiz: 'learn:quiz',
     cards: 'learn:cards',

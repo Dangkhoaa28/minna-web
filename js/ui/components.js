@@ -316,12 +316,21 @@
     const src = resolveAudioSrc(word);
     if (src && typeof Audio !== 'undefined') {
       try {
-        currentAudio = new Audio(src);
-        if (slow) { currentAudio.playbackRate = 0.7; currentAudio.preservesPitch = true; }
+        const audio = new Audio(src);
+        currentAudio = audio;
+        if (slow) { audio.playbackRate = 0.7; audio.preservesPitch = true; }
         let fellBack = false;
-        const fallback = () => { if (!fellBack) { fellBack = true; speakTts(word, slow); } };
-        currentAudio.onerror = fallback;
-        const p = currentAudio.play();
+        // Chỉ đọc bằng giọng trình duyệt khi file MP3 này vẫn là file đang phát mà lỗi thật.
+        // Bấm đọc liên tục sẽ dừng file cũ (AbortError): không được đọc chồng giọng khác lên file mới.
+        const fallback = (err) => {
+          if (fellBack || currentAudio !== audio) return;
+          if (err && err.name === 'AbortError') return;
+          fellBack = true;
+          currentAudio = null;
+          speakTts(word, slow);
+        };
+        audio.onerror = () => fallback();
+        const p = audio.play();
         if (p && p.catch) p.catch(fallback);
         return;
       } catch {}
@@ -399,17 +408,16 @@
           audio.playbackRate = 0.75;
           if ('preservesPitch' in audio) audio.preservesPitch = true;
         }
-        audio.onerror = () => {
-          if (currentAudio === audio) currentAudio = null;
+        // Chỉ chuyển sang giọng trình duyệt khi file này vẫn đang là file phát (không phải bị câu khác chen ngang).
+        const fail = (err) => {
+          if (currentAudio !== audio) return;
+          if (err && err.name === 'AbortError') return;
+          currentAudio = null;
           onceFallback();
         };
+        audio.onerror = () => fail();
         const p = audio.play();
-        if (p && p.catch) {
-          p.catch(() => {
-            if (currentAudio === audio) currentAudio = null;
-            onceFallback();
-          });
-        }
+        if (p && p.catch) p.catch(fail);
         return;
       } catch {}
     }
@@ -438,9 +446,34 @@
     }, { slow });
   }
 
+  /** Ảnh minh hoạ cho từ vựng theo chủ đề: ô màu, Twemoji SVG (có dự phòng emoji text) hoặc chữ Nhật trên nền chủ đề. */
+  function topicPic(word, { size = 64, bg } = {}) {
+    const w = word || {};
+    const pic = w.pic || '';
+    if (w.picType === 'color' && pic) {
+      return `<span class="tp-pic tp-pic-color" style="width:${size}px;height:${size}px;background:${esc(pic)}" aria-hidden="true"></span>`;
+    }
+    if (w.picType === 'emoji' && pic) {
+      const topics = Minna.core && Minna.core.topics;
+      const name = topics && topics.twemojiName ? topics.twemojiName(pic) : '';
+      const imgSize = Math.round(size * 0.82);
+      if (name) {
+        return `<span class="tp-pic tp-pic-emoji" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.72)}px" aria-hidden="true">`
+          + `<img src="vendor/twemoji/${esc(name)}.svg" alt="" width="${imgSize}" height="${imgSize}" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">`
+          + `<span class="tp-emoji-fb" style="display:none">${esc(pic)}</span>`
+          + `</span>`;
+      }
+      return `<span class="tp-pic tp-pic-emoji" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.72)}px" aria-hidden="true">${esc(pic)}</span>`;
+    }
+    const label = w.kanji || w.reading || '';
+    const fs = Math.round(size * (label.length <= 2 ? 0.36 : label.length <= 4 ? 0.25 : 0.2));
+    const bgStyle = bg ? `background:${esc(bg)};` : '';
+    return `<span class="tp-pic tp-pic-word jp" style="width:${size}px;height:${size}px;${bgStyle}font-size:${fs}px" aria-hidden="true">${esc(label)}</span>`;
+  }
+
   Minna.ui.dialogAudioUrl = dialogAudioUrl;
   Minna.ui.exampleAudioUrl = exampleAudioUrl;
   Minna.ui.wordAudioUrl = wordAudioUrl;
   Minna.ui.grammarAudioUrl = grammarAudioUrl;
-  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, wordAudioUrl, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, grammarAudioUrl, speakGrammar, isSpeakKey };
+  Minna.ui.components = { gradeButtons, memoryLine, japaneseFace, answerFace, clickableHanzi, openHanziModal, tonedPinyinHtml, flashcard, onSwipe, lessonChips, bindLessonChips, barChart, emptyState, speak, resolveAudioSrc, wordAudioUrl, dialogAudioUrl, fnv1a, exampleAudioUrl, speakExample, grammarAudioUrl, speakGrammar, isSpeakKey, topicPic };
 })(window.Minna);

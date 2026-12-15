@@ -661,7 +661,8 @@ test('router: zh có 6 mục menu và đổi hướng đường dẫn cũ; ja gi
   assert.deepStrictEqual({ ...zhMinna.router.resolve('#learn/list') }, { name: 'learn', param: 'list' });
 
   const { ctx: jaCtx, Minna: jaMinna } = loadApp();
-  assert.deepStrictEqual([...jaMinna.core.lang.current().nav], ['today', 'learn', 'review', 'kanji', 'grammar', 'stats']);
+  assert.deepStrictEqual([...jaMinna.core.lang.current().nav], ['today', 'learn', 'review', 'topics', 'kanji', 'grammar', 'stats']);
+  assert.ok(zhMinna.core.lang.current().disabledViews.includes('topics'));
   assert.strictEqual(jaMinna.core.lang.t('navLearn'), 'Học');
   jaCtx.location = { hash: '' };
   jaMinna.views = {};

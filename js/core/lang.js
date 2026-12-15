@@ -20,7 +20,7 @@
       storageKey: 'mnn-app',
       levels: ['n5', 'n4', 'n3', 'n2'],
       disabledViews: [],
-      nav: ['today', 'learn', 'review', 'kanji', 'grammar', 'stats'],
+      nav: ['today', 'learn', 'review', 'topics', 'kanji', 'grammar', 'stats'],
       ui: Object.freeze({
         navLearn: 'Học',
         navGrammar: 'Ngữ pháp & Nghe',
@@ -50,7 +50,7 @@
       speechLang: 'zh-CN',
       storageKey: 'mnn-app-zh',
       levels: ['hsk1', 'hsk2', 'hsk3', 'hsk4', 'hsk5', 'hsk6', 'hsk7-9'],
-      disabledViews: [],
+      disabledViews: ['topics'],
       nav: ['today', 'learn', 'review', 'kanji', 'grammar', 'stats'],
       ui: Object.freeze({
         navLearn: 'Học',

@@ -2145,6 +2145,23 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
 .gz-dt-table td.jp {
   font-size: 1rem;
 }
+/* Ví dụ ngay dưới từng mục giải thích: câu tiếng Nhật có furigana, dưới là nghĩa tiếng Việt */
+.gz-dt-ex {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.gz-dt-ex li {
+  padding: 0.35rem 0.75rem;
+  border-left: 3px solid color-mix(in oklab, var(--color-primary) 45%, transparent);
+  background: color-mix(in oklab, var(--color-primary) 6%, var(--color-base-100));
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.gz-dt-ex .jp {
+  font-size: 1.05rem;
+  line-height: 2;
+}
 
 /* Màn học: 4 nút Nghe · Nghe chậm · Ôn tập · Từ khó trên cùng một hàng */
 .gs-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; width: 100%; max-width: 26rem; }
@@ -2163,3 +2180,216 @@ main:has(#v-grammar.on #g-listen-host:not([hidden])) {
 .gs-act.is-main { background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-primary) 35%, transparent); color: var(--color-primary); }
 .gs-act.is-on-ok { background: color-mix(in oklab, var(--color-success) 14%, var(--color-base-100)); border-color: color-mix(in oklab, var(--color-success) 55%, transparent); color: color-mix(in oklab, var(--color-success) 60%, var(--color-base-content)); }
 .gs-act.is-on-warn { background: color-mix(in oklab, var(--color-warning) 22%, var(--color-base-100)); border-color: var(--color-warning); }
+
+/* ---------- Từ vựng theo chủ đề (spec 020) ---------- */
+@media (max-width: 400px) {
+  .dock > a { padding-inline: .12rem; }
+  .dock .dock-icon { font-size: .95rem; }
+  .dock .dock-label { font-size: .56rem; }
+}
+
+.tp-pic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  flex-shrink: 0;
+  user-select: none;
+}
+.tp-pic-color {
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+.tp-pic-emoji img {
+  display: block;
+  object-fit: contain;
+}
+.tp-pic-word {
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  padding: 0.25rem;
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-200));
+  border: 1px solid color-mix(in oklab, var(--color-base-300) 80%, transparent);
+}
+
+.tp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 640px) {
+  .tp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .tp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.tp-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 7.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, var(--color-base-300) 75%, transparent);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  color: #1f2937;
+}
+.tp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+}
+.tp-card-icon {
+  position: absolute;
+  right: 0.55rem;
+  bottom: 0.35rem;
+  font-size: 3rem;
+  line-height: 1;
+  opacity: 0.22;
+  pointer-events: none;
+  user-select: none;
+}
+.tp-card-bar {
+  height: 0.35rem;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  margin-top: 0.55rem;
+}
+.tp-card-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 9999px;
+}
+
+.tp-words-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+@media (min-width: 640px) {
+  .tp-words-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .tp-words-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.tp-word-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.3rem;
+  padding: 0.75rem 0.55rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  cursor: pointer;
+  transition: border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+}
+.tp-word-cell:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+.tp-word-cell.is-learned {
+  border-color: color-mix(in oklab, var(--color-success) 45%, var(--color-base-300));
+}
+.tp-word-done {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: var(--color-success);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tp-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.tp-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 7rem;
+  padding: 0.85rem 0.65rem;
+  border-radius: 0.95rem;
+  border: 2px solid var(--color-base-300);
+  background: var(--color-base-100);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+}
+.tp-choice-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+.tp-choice-btn.is-right {
+  border-color: var(--color-success);
+  background: color-mix(in oklab, var(--color-success) 14%, var(--color-base-100));
+}
+.tp-choice-btn.is-wrong {
+  border-color: var(--color-error);
+  background: color-mix(in oklab, var(--color-error) 14%, var(--color-base-100));
+}
+
+.tp-match-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.tp-match-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.tp-match-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 4.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.85rem;
+  border: 2px solid var(--color-base-300);
+  background: var(--color-base-100);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, opacity 0.2s ease;
+}
+.tp-match-tile.is-selected {
+  border-color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+}
+.tp-match-tile.is-matched {
+  border-color: var(--color-success);
+  background: color-mix(in oklab, var(--color-success) 12%, var(--color-base-100));
+  opacity: 0.45;
+  pointer-events: none;
+}
+.tp-match-tile.is-shake {
+  border-color: var(--color-error);
+  background: color-mix(in oklab, var(--color-error) 14%, var(--color-base-100));
+  animation: tp-shake 0.3s ease;
+}
+@keyframes tp-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}

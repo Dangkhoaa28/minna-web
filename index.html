@@ -30,6 +30,7 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
     <ul class="menu menu-horizontal flex-nowrap gap-0.5 xl:gap-1 px-0 text-sm xl:text-base main-menu">
       <li><a href="#today" data-view="today">Hôm nay</a></li>
       <li><a href="#review" data-view="review" class="relative">Ôn tập<span class="nav-due badge badge-error badge-xs" hidden></span></a></li>
+      <li><a href="#topics" data-view="topics">Chủ đề</a></li>
       <li><a href="#learn" data-view="learn">Học & kiểm tra</a></li>
       <li><a href="#cards" data-view="cards">Flashcard</a></li>
       <li><a href="#kanji" data-view="kanji">Kanji</a></li>
@@ -47,6 +48,7 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <nav class="dock dock-md lg:hidden z-30 bg-base-100" aria-label="Trang">
   <a href="#today" data-view="today"><span class="dock-icon" aria-hidden="true">◎</span><span class="dock-label">Hôm nay</span></a>
   <a href="#review" data-view="review" class="relative"><span class="nav-due badge badge-error badge-xs" hidden></span><span class="dock-icon" aria-hidden="true">↻</span><span class="dock-label">Ôn tập</span></a>
+  <a href="#topics" data-view="topics"><span class="dock-icon" aria-hidden="true">🗂</span><span class="dock-label">Chủ đề</span></a>
   <a href="#learn" data-view="learn"><span class="dock-icon" aria-hidden="true">＋</span><span class="dock-label">Học</span></a>
   <a href="#cards" data-view="cards"><span class="dock-icon" aria-hidden="true">▤</span><span class="dock-label">Thẻ</span></a>
   <a href="#kanji" data-view="kanji"><span class="dock-icon jp" aria-hidden="true">字</span><span class="dock-label">Kanji</span></a>
@@ -432,6 +434,8 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
   </div>
 </section>
 
+<section class="view" id="v-topics"></section>
+
 <section class="view" id="v-grammar">
   <div role="tablist" class="tabs tabs-box w-fit mb-4" id="g-tabs" hidden>
     <a role="tab" href="#grammar" class="tab tab-active" data-gtab="grammar">Ngữ pháp</a>
@@ -648,6 +652,7 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <script src="js/views/kana.js?v=20261215a"></script>
 <script src="js/views/kanji.js?v=20261209c"></script>
 <script src="js/views/radicals.js?v=20261202r"></script>
+<script src="js/views/topics.js?v=20261216a"></script>
 <script src="js/views/grammar.js?v=20261215b"></script>
 <script src="js/views/listen-zh.js?v=20261209b"></script>
 <script src="js/views/listen-ja.js?v=20261209d"></script>
