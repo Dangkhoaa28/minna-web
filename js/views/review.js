@@ -172,12 +172,14 @@
         const hd = isChar && window.HANZI_ZH ? window.HANZI_ZH[ch] : null;
         const w = vocab.byId[id] || (hd ? { kanji: ch, reading: hd.py || '', meaning: `${hd.hv} · ${hd.vi}`, lesson: null } : null);
         if (!w) return '';
+        const topicObj = !isChar && w.lesson === null && Minna.core.topics ? Minna.core.topics.byWordId(id) : null;
+        const srcLabel = isChar ? 'Chữ Hán' : (topicObj ? topicObj.name : vocab.label(w.lesson));
         const left = leftOf(card, now);
         return `<tr>
           <td class="opacity-60">${from + i + 1}</td>
           <td><span class="jp font-semibold">${esc(w.kanji || w.reading)}</span>${w.kanji ? `<div class="jp text-xs opacity-70">${esc(w.reading)}</div>` : ''}</td>
           <td>${esc(w.meaning)}</td>
-          <td class="whitespace-nowrap">${isChar ? 'Chữ Hán' : esc(vocab.label(w.lesson))}</td>
+          <td class="whitespace-nowrap">${esc(srcLabel)}</td>
           <td><span class="badge badge-sm ${BADGE[left.state]} whitespace-nowrap">${left.text}</span></td>
           <td class="hidden sm:table-cell whitespace-nowrap">${srs.intervalText(card)}</td>
         </tr>`;

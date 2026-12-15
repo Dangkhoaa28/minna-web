@@ -242,6 +242,7 @@
       tone: 'Sai thanh',
       read: 'Quên cách đọc',
       meaning: 'Quên nghĩa',
+      topic: 'Sai ở Chủ đề',
       forgot: 'Quên khi ôn',
     };
     const label = item.pin && !item.count ? map.pin : (map[item.kind] || 'Hay sai');
@@ -284,13 +285,14 @@
     const tilesHtml = shown.map((item) => {
       const w = vocab.byId[item.id];
       if (!w) return '';
+      const topicObj = w.lesson === null && Minna.core.topics ? Minna.core.topics.byWordId(item.id) : null;
       const dots = [0, 1, 2].map((i) => `<i class="hard-dot${i < item.ok ? ' is-on' : ''}"></i>`).join('');
       const pyHtml = tonedPinyinHtml ? tonedPinyinHtml(w.reading) : esc(w.reading);
       return `<button type="button" class="hard-tile" data-hard-say="${esc(item.id)}" title="Bấm để nghe">
         <span class="jp text-2xl font-bold shrink-0">${esc(w.kanji || w.reading)}</span>
         <span class="min-w-0 flex-1 text-left">
           <span class="block text-sm truncate"><span class="font-semibold">${pyHtml}</span> <span class="opacity-80">${esc(w.meaning)}</span></span>
-          <span class="block mt-1">${hardChipHtml(item)}</span>
+          <span class="block mt-1">${hardChipHtml(item)}${topicObj ? ` <span class="badge badge-ghost badge-xs">${esc(topicObj.name)}</span>` : ''}</span>
         </span>
         <span class="hard-dots shrink-0" title="Đúng ${item.ok}/3 lần liên tiếp">${dots}</span>
       </button>`;
