@@ -16,8 +16,8 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/examples-ja-n4.js', 'data/examples-ja-n3.js', 'data/examples-ja-n2.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/dialogs-ja-n4.js', 'data/dialogs-ja-n3.js', 'data/dialogs-ja-n2.js', 'data/kana-ja.js', 'data/topics-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
-    'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/topics.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/examples-ja-n4.js', 'data/examples-ja-n3.js', 'data/examples-ja-n2.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/dialogs-ja-n4.js', 'data/dialogs-ja-n3.js', 'data/dialogs-ja-n2.js', 'data/kana-ja.js', 'data/topics-ja.js', 'data/vocab-pics.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+    'js/core/vocab.js', 'js/core/pics.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/topics.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return { Minna: ctx.Minna, store, ctx };
@@ -1888,12 +1888,12 @@ test('A3 & SC-002 (020): topics.js 21 chủ đề, 577 từ, trùng Minna, Twemo
   const wordAudioSet = new Set(ctx.window.WORD_AUDIO.ja);
   const cleanR = (s) => String(s || '').replace(/\[[^\]]*\]/g, '').replace(/[～〜－]/g, '').trim();
   for (const t of list) {
-    assert.ok(t.icon && fs.existsSync(path.join(root, 'vendor/twemoji', `${topics.twemojiName(t.icon)}.svg`)), `Thiếu icon ${t.key}`);
+    assert.ok(t.icon && fs.existsSync(path.join(root, 'vendor/pics', `${topics.twemojiName(t.icon)}.svg`)), `Thiếu icon ${t.key}`);
     for (const w of t.words) {
       assert.ok(w.reading && w.meaning, `Thiếu cột ở ${w.id}`);
       assert.ok(vocab.byId[w.id], `Chưa đăng ký vocab.byId: ${w.id}`);
       if (w.picType === 'emoji') {
-        const svgPath = path.join(root, 'vendor/twemoji', `${topics.twemojiName(w.pic)}.svg`);
+        const svgPath = path.join(root, 'vendor/pics', `${topics.twemojiName(w.pic)}.svg`);
         assert.ok(fs.existsSync(svgPath), `Thiếu SVG ${w.pic} -> ${svgPath}`);
       }
       assert.ok(wordAudioSet.has(fnv1a(cleanR(w.reading))), `Thiếu WORD_AUDIO cho ${w.reading}`);
@@ -1911,6 +1911,44 @@ test('A3 & SC-002 (020): topics.js 21 chủ đề, 577 từ, trùng Minna, Twemo
   // Tiến độ v8 giữ nguyên
   assert.ok(progress.cardOf('1:0:わたし') && progress.cardOf('t:it:20:のうき'));
   assert.ok(topics.byWordId('t:it:20:のうき') && topics.byWordId('t:it:20:のうき').key === 'it');
+});
+
+test('E (021): pics.js, VOCAB_PICS bài 26–30, file SVG và showPics', () => {
+  const root = path.join(__dirname, '..');
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+  const { pics, vocab, progress } = Minna.core;
+  const { vocabPic } = Minna.ui.components;
+
+  assert.strictEqual(pics.fileName('🍎'), '1f34e');
+  assert.strictEqual(pics.fileName('☂️'), '2602');
+  assert.strictEqual(pics.fileName('🧑‍💻'), '1f9d1-200d-1f4bb');
+  assert.strictEqual(pics.fileName('ve-26-2'), 've-26-2');
+  assert.strictEqual(pics.fileName('mb-find-to'), 'mb-find-to');
+  assert.strictEqual(pics.fileName('#ff0000'), '');
+
+  const table = ctx.window.VOCAB_PICS || {};
+  const keys = Object.keys(table);
+  assert.ok(keys.length >= 83);
+  const perLesson = {};
+  for (const id of keys) {
+    assert.ok(vocab.byId[id], `VOCAB_PICS chứa id không tồn tại: ${id}`);
+    const pic = table[id];
+    const fn = pics.fileName(pic);
+    assert.ok(fn && fs.existsSync(path.join(root, 'vendor/pics', `${fn}.svg`)), `Thiếu SVG cho ${id}: ${pic}`);
+    const lesson = id.split(':')[0];
+    if (!perLesson[lesson]) perLesson[lesson] = new Set();
+    assert.ok(!perLesson[lesson].has(fn), `Trùng hình ${fn} trong bài ${lesson}`);
+    perLesson[lesson].add(fn);
+  }
+
+  assert.strictEqual(progress.config.showPics, true);
+  assert.ok(vocabPic(vocab.byId['26:14:さいふ']).includes('vocab-pic'));
+  progress.updateConfig({ showPics: false });
+  assert.strictEqual(vocabPic(vocab.byId['26:14:さいふ']), '');
+
+  const zhApp = loadApp({ 'mnn-lang': JSON.stringify('zh') }).Minna;
+  assert.strictEqual(zhApp.core.pics.ofWord('26:14:さいふ'), '');
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);
