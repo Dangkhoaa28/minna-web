@@ -16,8 +16,8 @@ function loadApp(initialStorage = {}) {
   ctx.window = ctx;
   vm.createContext(ctx);
   const root = path.join(__dirname, '..');
-  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/examples-ja-n4.js', 'data/examples-ja-n3.js', 'data/examples-ja-n2.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/dialogs-ja-n4.js', 'data/dialogs-ja-n3.js', 'data/dialogs-ja-n2.js', 'data/kana-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
-    'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
+  for (const f of ['data/vocab-n5.js', 'data/vocab.js', 'data/vocab-n3.js', 'data/vocab-n2.js', 'data/vocab-zh-hsk1.js', 'data/vocab-zh-hsk2.js', 'data/vocab-zh-hsk3.js', 'data/vocab-zh-hsk4.js', 'data/vocab-zh-hsk5.js', 'data/vocab-zh-hsk6.js', 'data/vocab-zh-hsk7-9.js', 'data/examples-zh-hsk1.js', 'data/examples-zh-hsk2.js', 'data/examples-zh-hsk3.js', 'data/examples-ja-n5.js', 'data/examples-ja-n4.js', 'data/examples-ja-n3.js', 'data/examples-ja-n2.js', 'data/lessons-zh.js', 'data/vocab-idmap.js', 'data/vocab-zh-idmap.js', 'data/grammar.js', 'data/grammar-zh.js', 'data/grammar-zh-detail.js', 'data/dialogs-zh-hsk1.js', 'data/dialogs-zh-hsk2.js', 'data/dialogs-zh-hsk3.js', 'data/dialogs-ja-n5.js', 'data/dialogs-ja-n4.js', 'data/dialogs-ja-n3.js', 'data/dialogs-ja-n2.js', 'data/kana-ja.js', 'data/topics-ja.js', 'vendor/pinyin-pro.js', 'js/core/namespace.js', 'js/core/utils.js', 'js/core/kana.js', 'js/core/storage.js', 'js/core/lang.js', 'js/core/pinyin.js',
+    'js/core/vocab.js', 'js/core/grammar.js', 'js/core/zhseg.js', 'vendor/ts-fsrs.js', 'js/core/srs.js', 'js/core/progress.js', 'js/core/topics.js', 'js/core/learnflow.js', 'js/core/forecast.js', 'js/core/guided-state.js', 'js/core/cloud.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
   }
   return { Minna: ctx.Minna, store, ctx };
@@ -1846,6 +1846,70 @@ test('Ôn lúc 23:55, "1 ngày" nghĩa là đủ 24 giờ, không phải 0 giờ
   assert.strictEqual(srs.isDue(card, tomorrow, now + 10 * 60000), false, '10 phút sau nửa đêm chưa tới lúc ôn');
   assert.strictEqual(srs.isDue(card, utils.addDays(today, card.iv), card.dt), true, 'đủ thời gian thì tới lúc ôn');
   assert.strictEqual(srs.dueTime(card), card.dt);
+});
+
+test('A3 & SC-002 (020): topics.js 21 chủ đề, 577 từ, trùng Minna, Twemoji SVG, WORD_AUDIO, makeChoices và tiến độ v8', () => {
+  const root = path.join(__dirname, '..');
+  const saved = {
+    v: 8,
+    cards: { '1:0:わたし': { iv: 5, due: '2030-01-01', t: 10 }, 't:it:20:のうき': { iv: 2, due: '2020-01-01', t: 20 } },
+    log: {},
+    grammar: {},
+    listen: {},
+    writing: {},
+    config: { updatedAt: 1 },
+  };
+  const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja'), 'mnn-app': JSON.stringify(saved) });
+  vm.runInContext(fs.readFileSync(path.join(root, 'data/audio-words.js'), 'utf8'), ctx, { filename: 'data/audio-words.js' });
+  vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
+
+  const { topics, vocab, progress } = Minna.core;
+  const { fnv1a } = Minna.ui.components;
+  const list = topics.list();
+  assert.strictEqual(list.length, 21);
+
+  const allWords = list.flatMap((t) => t.words);
+  assert.strictEqual(allWords.length, 577);
+  assert.strictEqual(new Set(allWords.map((w) => w.id)).size, 577);
+
+  // Kiểm tra nối id trùng Minna
+  const colors = topics.get('colors');
+  const aka = colors.words.find((w) => w.kanji === '赤' && w.reading === 'あか');
+  assert.ok(aka && aka.shared && !aka.id.startsWith('t:'));
+  const fruits = topics.get('fruits');
+  const ringo = fruits.words.find((w) => w.reading === 'りんご');
+  assert.ok(ringo && ringo.shared && !ringo.id.startsWith('t:'));
+  const it = topics.get('it');
+  const pc = it.words.find((w) => w.reading === 'パソコン');
+  assert.ok(pc && pc.shared && !pc.id.startsWith('t:'));
+
+  // Kiểm tra cột, Twemoji SVG và WORD_AUDIO
+  const wordAudioSet = new Set(ctx.window.WORD_AUDIO.ja);
+  const cleanR = (s) => String(s || '').replace(/\[[^\]]*\]/g, '').replace(/[～〜－]/g, '').trim();
+  for (const t of list) {
+    assert.ok(t.icon && fs.existsSync(path.join(root, 'vendor/twemoji', `${topics.twemojiName(t.icon)}.svg`)), `Thiếu icon ${t.key}`);
+    for (const w of t.words) {
+      assert.ok(w.reading && w.meaning, `Thiếu cột ở ${w.id}`);
+      assert.ok(vocab.byId[w.id], `Chưa đăng ký vocab.byId: ${w.id}`);
+      if (w.picType === 'emoji') {
+        const svgPath = path.join(root, 'vendor/twemoji', `${topics.twemojiName(w.pic)}.svg`);
+        assert.ok(fs.existsSync(svgPath), `Thiếu SVG ${w.pic} -> ${svgPath}`);
+      }
+      assert.ok(wordAudioSet.has(fnv1a(cleanR(w.reading))), `Thiếu WORD_AUDIO cho ${w.reading}`);
+    }
+  }
+
+  // makeChoices
+  const sample = fruits.words[0];
+  const ch = topics.makeChoices(sample, 4, { needPic: true });
+  assert.strictEqual(ch.length, 4);
+  assert.strictEqual(ch.filter((c) => c.id === sample.id).length, 1);
+  assert.strictEqual(new Set(ch.map((c) => c.meaning)).size, 4);
+  assert.strictEqual(new Set(ch.map((c) => c.reading)).size, 4);
+
+  // Tiến độ v8 giữ nguyên
+  assert.ok(progress.cardOf('1:0:わたし') && progress.cardOf('t:it:20:のうき'));
+  assert.ok(topics.byWordId('t:it:20:のうき') && topics.byWordId('t:it:20:のうき').key === 'it');
 });
 
 console.log(`\n${passed} bài kiểm thử đã qua.`);

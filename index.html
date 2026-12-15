@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="vendor/daisyui.css?v=20261202r">
 <link rel="stylesheet" href="vendor/daisyui-themes.css?v=20261202r">
 <script src="vendor/tailwind-browser.js?v=20261202r"></script>
-<link rel="stylesheet" href="css/app.css?v=20261212p">
+<link rel="stylesheet" href="css/app.css?v=20261215a">
 <link rel="stylesheet" href="css/kanji.css?v=20261202r">
 <!-- Ẩn menu và tên app cho tới khi JS áp đúng ngôn ngữ, tránh chớp chữ cũ (Flashcard, Kanji…) khi tải lại trang lúc đổi Nhật/Trung. Tự hiện sau 3 giây nếu JS lỗi. -->
 <style>
@@ -576,10 +576,10 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <script src="data/grammar.js?v=20261202r"></script>
 <script src="data/grammar-zh.js?v=20261202r"></script>
 <script src="data/grammar-zh-detail.js?v=20261209a"></script>
-<script src="data/grammar-ja-detail.js?v=20261212g"></script>
+<script src="data/grammar-ja-detail.js?v=20261215a"></script>
 <script src="data/audio-dialogs.js?v=20261209a"></script>
 <script src="data/audio-examples.js?v=20261209a"></script>
-<script src="data/audio-grammar.js?v=20261212g"></script>
+<script src="data/audio-grammar.js?v=20261215b"></script>
 <script src="data/audio-words.js?v=20261212a"></script>
 <script src="data/dialogs-zh-hsk1.js?v=20261209a"></script>
 <script src="data/dialogs-zh-hsk2.js?v=20261209b"></script>
@@ -588,12 +588,13 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <script src="data/dialogs-ja-n4.js?v=20261209e"></script>
 <script src="data/dialogs-ja-n3.js?v=20261209e"></script>
 <script src="data/dialogs-ja-n2.js?v=20261209e"></script>
-<script src="data/furigana.js?v=20261212g"></script>
+<script src="data/furigana.js?v=20261215a"></script>
 <script src="data/examples-ja-n5.js?v=20261209d"></script>
 <script src="data/examples-ja-n4.js?v=20261209e"></script>
 <script src="data/examples-ja-n3.js?v=20261209e"></script>
 <script src="data/examples-ja-n2.js?v=20261209e"></script>
 <script src="data/kana-ja.js?v=20261209c"></script>
+<script src="data/topics-ja.js?v=20261215a"></script>
 <script src="js/config.js?v=20261202r"></script>
 <!-- Lõi: không phụ thuộc giao diện -->
 <script src="js/core/namespace.js?v=20261202r"></script>
@@ -620,6 +621,7 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <script src="vendor/wanakana.js?v=20261202r"></script>
 <script src="js/core/srs.js?v=20261212m"></script>
 <script src="js/core/progress.js?v=20261212v"></script>
+<script src="js/core/topics.js?v=20261215a"></script>
 <script src="js/core/learnflow.js?v=20261212s"></script>
 <script src="js/core/forecast.js?v=20261208a"></script>
 <script src="js/core/guided-state.js?v=20261209c"></script>
@@ -628,7 +630,7 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <!-- Thành phần giao diện dùng chung -->
 <script src="js/ui/theme.js?v=20261202r"></script>
 <script src="js/ui/lang-switch.js?v=20261209c"></script>
-<script src="js/ui/components.js?v=20261212a"></script>
+<script src="js/ui/components.js?v=20261215a"></script>
 <script src="vendor/hanzi-writer.min.js?v=20261202r"></script>
 <script src="js/ui/hanzi-writer.js?v=20261202r"></script>
 <script src="js/ui/kanji-trace.js?v=20261209c"></script>
@@ -637,16 +639,16 @@ html:not(.nav-ready) .main-menu, html:not(.nav-ready) nav.dock, html:not(.nav-re
 <!-- Từng trang -->
 <script src="js/views/today.js?v=20261212d"></script>
 <script src="js/views/review.js?v=20261212m"></script>
-<script src="js/views/session.js?v=20261212y"></script>
+<script src="js/views/session.js?v=20261215a"></script>
 <script>if (window.Minna.core.lang.getCode() === 'zh') document.write('<script src="js/views/hardcheck.js?v=20261212f"></scr' + 'ipt>');</script>
 <script src="js/views/learn.js?v=20261212y"></script>
 <script>if (window.Minna.core.lang.getCode() === 'zh') document.write('<script src="js/views/pinyin.js?v=20261208a"></scr' + 'ipt>');</script>
 <script src="js/views/quiz.js?v=20261212y"></script>
 <script src="js/views/cards.js?v=20261212c"></script>
-<script src="js/views/kana.js?v=20261209c"></script>
+<script src="js/views/kana.js?v=20261215a"></script>
 <script src="js/views/kanji.js?v=20261209c"></script>
 <script src="js/views/radicals.js?v=20261202r"></script>
-<script src="js/views/grammar.js?v=20261212g"></script>
+<script src="js/views/grammar.js?v=20261215b"></script>
 <script src="js/views/listen-zh.js?v=20261209b"></script>
 <script src="js/views/listen-ja.js?v=20261209d"></script>
 <script src="js/views/stats.js?v=20261202r"></script>
