@@ -1917,7 +1917,7 @@ test('E (021): pics.js, VOCAB_PICS bài 26–30, file SVG và showPics', () => {
   const root = path.join(__dirname, '..');
   const { ctx, Minna } = loadApp({ 'mnn-lang': JSON.stringify('ja') });
   vm.runInContext(fs.readFileSync(path.join(root, 'js/ui/components.js'), 'utf8'), ctx, { filename: 'js/ui/components.js' });
-  const { pics, vocab, progress } = Minna.core;
+  const { pics, vocab, progress, topics } = Minna.core;
   const { vocabPic } = Minna.ui.components;
 
   assert.strictEqual(pics.fileName('🍎'), '1f34e');
@@ -1929,7 +1929,7 @@ test('E (021): pics.js, VOCAB_PICS bài 26–30, file SVG và showPics', () => {
 
   const table = ctx.window.VOCAB_PICS || {};
   const keys = Object.keys(table);
-  assert.ok(keys.length >= 83);
+  assert.ok(keys.length >= 164);
   const perLesson = {};
   for (const id of keys) {
     assert.ok(vocab.byId[id], `VOCAB_PICS chứa id không tồn tại: ${id}`);
@@ -1940,6 +1940,18 @@ test('E (021): pics.js, VOCAB_PICS bài 26–30, file SVG và showPics', () => {
     if (!perLesson[lesson]) perLesson[lesson] = new Set();
     assert.ok(!perLesson[lesson].has(fn), `Trùng hình ${fn} trong bài ${lesson}`);
     perLesson[lesson].add(fn);
+  }
+
+  // Không có hai từ trùng hình trong cùng một chủ đề (bỏ qua mã màu #…)
+  for (const t of topics.list()) {
+    const seen = new Set();
+    for (const w of t.words) {
+      if (!w.pic || w.picType === 'color' || w.pic[0] === '#') continue;
+      const fn = pics.fileName(w.pic);
+      assert.ok(fn && fs.existsSync(path.join(root, 'vendor/pics', `${fn}.svg`)), `Thiếu SVG chủ đề ${t.key}: ${w.pic}`);
+      assert.ok(!seen.has(fn), `Trùng hình ${fn} trong chủ đề ${t.key}`);
+      seen.add(fn);
+    }
   }
 
   assert.strictEqual(progress.config.showPics, true);
