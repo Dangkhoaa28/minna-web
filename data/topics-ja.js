@@ -3,7 +3,8 @@
 //   name (tên hiện trên app), icon (emoji đại diện), bg (màu nền thẻ chủ đề), words (danh sách từ).
 // Mỗi dòng từ: kanji|cách đọc|nghĩa tiếng Việt|hình
 //   - Để trống kanji nếu từ chỉ viết bằng kana.
-//   - hình = một emoji (ảnh SVG tương ứng nằm ở vendor/twemoji/), hoặc mã màu #rrggbb (chủ đề Màu sắc),
+//   - hình = một emoji (ảnh SVG ở vendor/pics/, Fluent Emoji Flat), hoặc tên hình tự vẽ dạng ve-ten-hinh (vendor/pics/ve-ten-hinh.svg),
+//     hoặc mã màu #rrggbb (chủ đề Màu sắc),
 //     hoặc để trống nếu từ không vẽ được (chỉ học bằng thẻ chữ, không vào trò chơi hình).
 // QUAN TRỌNG: id thẻ gắn với vị trí dòng, nên chỉ THÊM TỪ Ở CUỐI chủ đề, không chèn giữa, không đổi thứ tự.
 // Thêm emoji mới thì chạy: node tools/topic-pics.js (tải ảnh), python tools/tts_words.py (sinh MP3).
@@ -63,7 +64,7 @@ window.TOPICS_JA = [
 唐辛子|とうがらし|ớt|🌶️
 |ブロッコリー|súp lơ xanh|🥦
 大根|だいこん|củ cải trắng|
-野菜|やさい|rau củ|🥗
+野菜|やさい|rau củ|ve-rau-cu
 豆|まめ|đậu|🫘
 生姜|しょうが|gừng|🫚
 葱|ねぎ|hành lá|` },
@@ -144,7 +145,7 @@ window.TOPICS_JA = [
 口|くち|miệng|👄
 歯|は|răng|🦷
 手|て|tay|✋
-足|あし|chân|🦶
+足|あし|chân|ve-chan
 髪|かみ|tóc|
 首|くび|cổ|
 肩|かた|vai|
@@ -158,9 +159,9 @@ window.TOPICS_JA = [
 腕|うで|cánh tay|💪
 膝|ひざ|đầu gối|
 喉|のど|họng|
-舌|した|lưỡi|👅` },
+舌|した|lưỡi|ve-luoi` },
 { key:'family', group:'life', name:'Gia đình', icon:'👨‍👩‍👧', bg:'#fdeedb', words:`
-家族|かぞく|gia đình|👨‍👩‍👧
+家族|かぞく|gia đình|ve-gia-dinh
 父|ちち|bố (của mình)|👨
 母|はは|mẹ (của mình)|👩
 お父さん|おとうさん|bố (người khác, gọi bố)|
@@ -408,7 +409,7 @@ window.TOPICS_JA = [
 店員|てんいん|nhân viên cửa hàng|
 大工|だいく|thợ mộc|
 美容師|びようし|thợ làm tóc|💇
-歯医者|はいしゃ|nha sĩ|🦷
+歯医者|はいしゃ|nha sĩ|ve-nha-si
 銀行員|ぎんこういん|nhân viên ngân hàng|
 科学者|かがくしゃ|nhà khoa học|🧑‍🔬
 |パイロット|phi công|🧑‍✈️
@@ -419,39 +420,39 @@ window.TOPICS_JA = [
 { key:'it', group:'work', name:'IT · phần mềm', icon:'💻', bg:'#dde9fb', words:`
 |パソコン|máy tính cá nhân|💻
 |キーボード|bàn phím|⌨️
-|マウス|chuột máy tính|🖱️
+|マウス|chuột máy tính|ve-chuot
 画面|がめん|màn hình|🖥️
 |プログラム|chương trình|
 |プログラマー|lập trình viên|🧑‍💻
 |ソフトウェア|phần mềm|
 |ハードウェア|phần cứng|
 |サーバー|máy chủ|
-|データベース|cơ sở dữ liệu|🗄️
-|ネットワーク|mạng|🌐
+|データベース|cơ sở dữ liệu|ve-csdl
+|ネットワーク|mạng|ve-mang
 |パスワード|mật khẩu|🔒
 |ファイル|tệp tin|📄
 |フォルダ|thư mục|📁
 |バグ|lỗi phần mềm (bug)|🐛
-|テスト|kiểm thử|🧪
-設計|せっけい|thiết kế|📐
+|テスト|kiểm thử|ve-kiem-thu
+設計|せっけい|thiết kế|ve-thiet-ke
 開発|かいはつ|phát triển (phần mềm)|
 仕様|しよう|đặc tả, yêu cầu|
 仕様書|しようしょ|tài liệu đặc tả|📑
-納期|のうき|hạn giao hàng|📅
+納期|のうき|hạn giao hàng|ve-han-giao
 保存|ほぞん|lưu|💾
 削除|さくじょ|xoá|🗑️
 検索|けんさく|tìm kiếm|🔍
 入力|にゅうりょく|nhập (dữ liệu)|
-出力|しゅつりょく|xuất (dữ liệu)|🖨️
+出力|しゅつりょく|xuất (dữ liệu)|ve-xuat
 更新|こうしん|cập nhật|🔄
-|ログイン|đăng nhập|🔐
+|ログイン|đăng nhập|ve-dang-nhap
 |アプリ|ứng dụng|📱
 |クラウド|đám mây (cloud)|☁️
 |セキュリティ|bảo mật|🛡️
 |メール|thư điện tử|📧
 会議|かいぎ|cuộc họp|
 報告|ほうこく|báo cáo|📊
-顧客|こきゃく|khách hàng|🤝
+顧客|こきゃく|khách hàng|ve-khach-hang
 要件定義|ようけんていぎ|xác định yêu cầu|
 基本設計|きほんせっけい|thiết kế cơ bản|
 詳細設計|しょうさいせっけい|thiết kế chi tiết|
@@ -479,7 +480,7 @@ window.TOPICS_JA = [
 人工知能|じんこうちのう|trí tuệ nhân tạo (AI)|🤖` },
 { key:'construction', group:'work', name:'Xây dựng', icon:'🏗️', bg:'#efe4d8', words:`
 建設|けんせつ|xây dựng|
-現場|げんば|công trường|🚧
+現場|げんば|công trường|ve-cong-truong
 |ヘルメット|mũ bảo hộ|⛑️
 安全帯|あんぜんたい|dây đai an toàn|
 |クレーン|cần cẩu|🏗️
@@ -501,7 +502,7 @@ window.TOPICS_JA = [
 |ボルト|bu lông|🔩
 |ねじ|đinh vít|
 釘|くぎ|cái đinh|
-図面|ずめん|bản vẽ|📐
+図面|ずめん|bản vẽ|ve-ban-ve
 測量|そくりょう|đo đạc|📏
 溶接|ようせつ|hàn|
 危険|きけん|nguy hiểm|⚠️
@@ -518,27 +519,27 @@ window.TOPICS_JA = [
 工場|こうじょう|nhà máy|🏭
 機械|きかい|máy móc|⚙️
 製品|せいひん|sản phẩm|📦
-部品|ぶひん|linh kiện|🔩
+部品|ぶひん|linh kiện|ve-linh-kien
 材料|ざいりょう|nguyên liệu|
 組み立て|くみたて|lắp ráp|
-検品|けんぴん|kiểm hàng|🔍
-不良品|ふりょうひん|hàng lỗi|❌
-包装|ほうそう|đóng gói|🎁
+検品|けんぴん|kiểm hàng|ve-kiem-hang
+不良品|ふりょうひん|hàng lỗi|ve-hang-loi
+包装|ほうそう|đóng gói|ve-dong-goi
 出荷|しゅっか|xuất hàng|🚚
 在庫|ざいこ|hàng tồn kho|
 倉庫|そうこ|nhà kho|
 |ライン|dây chuyền|
 作業|さぎょう|công việc, thao tác|
 残業|ざんぎょう|làm thêm giờ|
-夜勤|やきん|ca đêm|🌙
-交代|こうたい|đổi ca|🔁
+夜勤|やきん|ca đêm|ve-ca-dem
+交代|こうたい|đổi ca|ve-doi-ca
 休憩|きゅうけい|nghỉ giải lao|☕
 安全靴|あんぜんぐつ|giày bảo hộ|
 作業服|さぎょうふく|quần áo bảo hộ|
 |マスク|khẩu trang|😷
 |フォークリフト|xe nâng|
 |ベルトコンベア|băng chuyền|
-|ボタン|nút bấm|🔘
+|ボタン|nút bấm|ve-nut-bam
 |スイッチ|công tắc|
 電源|でんげん|nguồn điện|🔌
 故障|こしょう|hỏng, sự cố|
@@ -591,19 +592,19 @@ window.TOPICS_JA = [
 歩行|ほこう|đi bộ|🚶
 移乗|いじょう|chuyển chỗ (giường ↔ xe lăn)|
 体位変換|たいいへんかん|đổi tư thế nằm|
-血圧|けつあつ|huyết áp|🩺
+血圧|けつあつ|huyết áp|ve-huyet-ap
 転倒|てんとう|té ngã|
-見守り|みまもり|trông chừng|👀
-声かけ|こえかけ|hỏi han, bắt chuyện|💬
+見守り|みまもり|trông chừng|ve-trong-chung
+声かけ|こえかけ|hỏi han, bắt chuyện|ve-hoi-han
 記録|きろく|ghi chép|📝
 申し送り|もうしおくり|bàn giao ca|
 杖|つえ|cây gậy|🦯
 入れ歯|いれば|răng giả|
 口腔ケア|こうくうケア|vệ sinh răng miệng|🪥
-水分補給|すいぶんほきゅう|bổ sung nước|💧
+水分補給|すいぶんほきゅう|bổ sung nước|ve-bo-sung-nuoc
 認知症|にんちしょう|chứng sa sút trí tuệ|
 お年寄り|おとしより|người cao tuổi|👴
-介助|かいじょ|hỗ trợ, giúp đỡ|🤝
+介助|かいじょ|hỗ trợ, giúp đỡ|ve-ho-tro
 褥瘡|じょくそう|loét do nằm lâu|
 誤嚥|ごえん|sặc, nuốt nhầm|` },
 ];
